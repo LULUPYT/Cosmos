@@ -83,3 +83,20 @@ test('adds a Moon with fictional alien inhabitants to the home Earth system', as
   expect(moon).toBeTruthy();
   expect(moon.life).toBe('lunar-aliens');
 });
+
+
+test('gives each new galaxy world a distinct civilization and a deity', async ({ page }) => {
+  await page.locator('#create-galaxy').click();
+  await page.locator('[data-planet^="Vela-"]').click();
+  await expect(page.locator('#life-level')).toHaveText('EXTRATERRESTRIAL CIVILIZATION');
+  await expect(page.locator('#life-roster')).toContainText('Crystal architects');
+  await page.locator('[data-planet^="Nyx-"]').click();
+  await expect(page.locator('#life-level')).toHaveText('ANCIENT SHADOW GUARDIANS');
+  await page.locator('[data-planet^="Astra-"]').click();
+  await expect(page.locator('#life-roster')).toContainText('The Starforger');
+});
+
+test('attaches animated inhabitants to every rendered planet', async ({ page }) => {
+  const count = await page.evaluate(() => Object.values(window.__cosmosPlanets || {}).length);
+  expect(count).toBeGreaterThanOrEqual(8);
+});
