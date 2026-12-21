@@ -253,6 +253,34 @@ test('rejects malformed imports without destroying the current universe', async 
   await expect(page.locator('#star-editor')).toBeVisible();
 });
 
+test('rejects imported planets with unsafe coordinates or invalid colors before changing the universe', async ({ page }) => {
+  await page.locator('#create-star').click();
+  const before = await page.locator('#object-count').textContent();
+  await page.locator('#import-file').setInputFiles({
+    name: 'out-of-bounds-universe.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      planets: [{ name: 'Far World', radius: 1, position: [1000000, 0, 0], color: '#ffffff' }]
+    }))
+  });
+  await expect(page.locator('#toast')).toContainText('Import failed');
+  await expect(page.locator('#object-count')).toHaveText(before);
+  await expect(page.locator('#star-editor')).toBeVisible();
+
+  await page.locator('#import-file').setInputFiles({
+    name: 'invalid-color-universe.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      planets: [{ name: 'Color World', radius: 1, position: [0, 0, 0], color: 'not-a-real-color' }]
+    }))
+  });
+  await expect(page.locator('#toast')).toContainText('Import failed');
+  await expect(page.locator('#object-count')).toHaveText(before);
+  await expect(page.locator('#star-editor')).toBeVisible();
+});
+
 test('reset universe restores the eight-planet Solar System and clears custom objects', async ({ page }) => {
   await page.locator('#create-star').click();
   await page.locator('#reset-world').click();
