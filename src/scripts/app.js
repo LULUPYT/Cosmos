@@ -74,6 +74,45 @@ function resetUniverse(){
   makePlanet('Earth',{color:0x287cb4,clouds:true,position:[0,0,0]});makePlanet('Mars',{color:0xb65f42,radius:1.5,position:[11,1,-7]});makePlanet('Jupiter',{color:0xc99c70,radius:4.2,position:[-21,-2,-18]});makePlanet('Saturn',{color:0xd1bb88,radius:3.3,position:[25,4,-28],ring:true});
   currentPlanet='Earth';coins=0;energy=100;objects=4;unlocked=new Set(['Earth','Mars']);infinite=false;allTools=false;controls.target.set(0,0,0);camera.position.set(0,9,24);refreshPlanetList();selectPlanet('Earth');updateHud();saveUniverse();toast('Fresh universe initialized');
 }
+
+function exportUniverse(){
+  try{
+    const blob=new Blob([JSON.stringify(universeSnapshot(),null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cosmos-universe.json';a.click();URL.revokeObjectURL(url);
+    toast('Universe exported as a JSON file');
+  }catch(err){toast('Export could not be created')}
+}
+function importUniverseFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(String(reader.result||''));
+      if(!data||data.version!==1||!Array.isArray(data.planets)||data.planets.length<1||data.planets.length>100)throw new Error('Unsupported universe');
+      const clean=data.planets.map(p=>{
+        if(!p||typeof p.name!=='string'||p.name.length>32||!Array.isArray(p.position)||p.position.length!==3||!p.position.every(Number.isFinite)||!Number.isFinite(Number(p.radius))||Number(p.radius)<.25||Number(p.radius)>12)throw new Error('Invalid planet');
+        return {name:p.name,color:new THREE.Color(p.color),radius:Number(p.radius),position:p.position,ring:!!p.ring};
+      });
+      if(new Set(clean.map(p=>p.name)).size!==clean.length)throw new Error('Duplicate planet names');
+      Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
+      if(moon){moonOrbit.remove(moon);moon.geometry.dispose();moon=null}
+      debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
+      clean.forEach(p=>makePlanet(p.name,{...p,clouds:p.name==='Earth'}));
+      coins=Math.max(0,Math.min(100000000,Number(data.coins)||0));energy=THREE.MathUtils.clamp(Number(data.energy)||0,0,100);
+      unlocked=new Set(Array.isArray(data.unlocked)?data.unlocked.filter(n=>clean.some(p=>p.name===n)):['Earth']);
+      if(data.moon)addMoon();
+      objects=Math.max(clean.length,Math.min(1000,Number(data.objects)||clean.length));
+      currentPlanet=planets[data.currentPlanet]?data.currentPlanet:clean[0].name;infinite=false;allTools=false;
+      refreshPlanetList();selectPlanet(currentPlanet);updateHud();saveUniverse();toast('Universe imported successfully');
+    }catch(err){toast('Import failed · file is invalid or unsupported')}
+  };
+  reader.onerror=()=>toast('Could not read the selected file');
+  reader.readAsText(file);
+}
+document.querySelector('#export-world').onclick=exportUniverse;
+document.querySelector('#import-world').onclick=()=>document.querySelector('#import-file').click();
+document.querySelector('#import-file').addEventListener('change',e=>{importUniverseFile(e.target.files?.[0]);e.target.value=''});
+
 document.querySelector('#save-world').onclick=saveUniverse;
 document.querySelector('#load-world').onclick=loadUniverse;
 document.querySelector('#reset-world').onclick=resetUniverse;
