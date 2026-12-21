@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#05050b">
+  <title>COSMOS — Universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+<body>
+  <div id="intro" class="intro"><div class="intro-stars"></div><div class="intro-mark"><span class="intro-kicker">A NEW FRONTIER</span><div class="intro-title">COSMOS</div><span class="intro-sub">UNIVERSE SIMULATOR</span></div><div class="intro-skip">INITIALIZING UNIVERSE</div></div>
+  <canvas id="universe"></canvas>
+  <div class="vignette"></div>
+  <div class="topbar">
+    <a class="brand" href="#"><span class="brand-orbit">◉</span><span>COSMOS<small>UNIVERSE</small></span></a>
+    <div class="top-center"><span class="live-dot"></span> UNIVERSE SIMULATION <span class="separator">/</span> <span id="world-name">EARTH SYSTEM</span></div>
+    <div class="wallet"><span>✧</span><strong id="coins">0</strong><small>CR</small></div>
+  </div>
+  <main class="interface">
+    <aside class="left-panel glass">
+      <div class="eyebrow">EXPLORATION</div>
+      <button class="nav-item active" data-mode="creator"><span>✧</span><span><b>Creator</b><small>Build your universe</small></span></button>
+      <button class="nav-item" data-mode="destroyer"><span>⌁</span><span><b>Destroyer</b><small>Cosmic experiments</small></span></button>
+      <div class="panel-line"></div>
+      <div class="eyebrow">CELESTIAL BODIES</div>
+      <div class="planet-list" id="planet-list">
+        <button class="planet-row selected" data-planet="Earth"><i class="planet-dot earth"></i><span>Earth</span><small>01</small></button>
+        <button class="planet-row" data-planet="Mars"><i class="planet-dot mars"></i><span>Mars</span><small>02</small></button>
+        <button class="planet-row locked" data-planet="Jupiter"><i class="planet-dot jupiter"></i><span>Jupiter</span><small>🔒</small></button>
+        <button class="planet-row locked" data-planet="Saturn"><i class="planet-dot saturn"></i><span>Saturn</span><small>🔒</small></button>
+      </div>
+      <div class="panel-line"></div>
+      <div class="eyebrow">SCENE TOOLS</div>
+      <button class="tool-row" id="add-moon"><span>☾</span> Add moon <kbd>＋</kbd></button>
+      <button class="tool-row" id="add-asteroid"><span>✦</span> Add asteroid <kbd>＋</kbd></button>
+      <button class="tool-row" id="reset-camera"><span>◎</span> Reset view <kbd>R</kbd></button>
+      <div class="side-footer"><span class="live-dot"></span> SYSTEM ONLINE <span>v0.1.0</span></div>
+    </aside>
+    <section class="right-stack">
+      <div class="status-card glass"><div class="eyebrow">CURRENT OBJECT</div><div class="object-title" id="object-title">Earth <span class="object-tag">PLANET</span></div><div class="object-meta">SOL SYSTEM <span>•</span> 1.00 AU</div><div class="statline"><span>ATMOSPHERE</span><b>ACTIVE</b></div><div class="meter"><i style="width:82%"></i></div><div class="statline"><span>SIMULATION SCALE</span><b id="scale-value">1.0×</b></div></div>
+      <div class="action-card glass" id="action-card"><div class="eyebrow" id="action-kicker">CREATOR MODE</div><h2 id="action-title">Shape the<br><em>unknown.</em></h2><p id="action-copy">Place celestial bodies and compose a universe that is yours.</p><div id="creator-actions"><button class="primary-btn" id="create-star">＋ Create star</button><button class="secondary-btn" id="create-planet">＋ Create planet</button></div><div id="destroy-actions" hidden><button class="danger-btn" id="launch-asteroid">↗ Launch asteroid</button><button class="secondary-btn" id="fire-beam">✧ Energy pulse</button><button class="secondary-btn" id="remove-moon">− Remove moon</button></div></div>
+    </section>
+    <div class="bottom-hud glass"><div class="hud-item"><small>OBJECTS</small><b id="object-count">04</b></div><div class="hud-divider"></div><div class="hud-item"><small>ENERGY</small><b id="energy-value">100<span>%</span></b></div><div class="hud-divider"></div><div class="hud-item"><small>DISCOVERY</small><b id="discovery-value">01<span>/04</span></b></div><div class="hud-hint">DRAG TO ORBIT <span>•</span> SCROLL TO ZOOM</div></div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <div class="dev-hotspot" id="dev-hotspot" aria-label="Developer panel"></div>
+  <div class="dev-panel glass" id="dev-panel" hidden><div class="dev-head"><div><span class="eyebrow">DEVELOPER ACCESS</span><h3>Demo controls</h3></div><button id="close-dev">×</button></div><button class="dev-action" id="infinite-coins">∞ &nbsp; Infinite credits</button><button class="dev-action" id="unlock-all">✧ &nbsp; Unlock all planets</button><button class="dev-action" id="unlock-tools">⚡ &nbsp; Unlock all tools</button><button class="dev-action" id="demo-reset">↺ &nbsp; Reset demo</button><small class="dev-note">Local demo panel · changes stay in this browser</small></div>
+  <script type="module" src="./src/scripts/app.js"></script>
+</body></html>
