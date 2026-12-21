@@ -90,7 +90,7 @@ function applyPlanetEdits(){
 document.querySelector('#edit-size').addEventListener('input',e=>document.querySelector('#edit-size-value').textContent=Number(e.target.value).toFixed(1));
 document.querySelector('#apply-planet').addEventListener('click',applyPlanetEdits);
 function universeSnapshot(){
-  return {version:1,coins,energy,unlocked:[...unlocked],currentPlanet,planets:Object.entries(planets).map(([name,p])=>({name,radius:p.radius,color:'#'+p.body.material.color.getHexString(),position:p.group.position.toArray(),ring:name==='Saturn'})),moon:!!moon,objects};
+  return {version:1,coins,energy,unlocked:[...unlocked],currentPlanet,planets:Object.entries(planets).map(([name,p])=>({name,radius:p.radius,color:'#'+p.body.material.color.getHexString(),position:p.group.position.toArray(),ring:p.hasRing,clouds:p.hasClouds})),moon:!!moon,objects};
 }
 function saveUniverse(){
   try{localStorage.setItem('cosmos-universe-v1',JSON.stringify(universeSnapshot()));toast('Universe saved on this device')}catch(err){toast('Save unavailable in this browser')}
