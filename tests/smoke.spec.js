@@ -33,6 +33,19 @@ test('renders each sidebar section heading only once', async ({ page }) => {
   await expect(page.locator('#export-world')).toBeVisible();
 });
 
+test('does not trigger camera shortcuts while typing in an editor', async ({ page }) => {
+  await page.evaluate(() => {
+    window.cameraResetClicks = 0;
+    document.querySelector('#reset-camera').addEventListener('click', () => window.cameraResetClicks++);
+  });
+  const name = page.locator('#edit-name');
+  await name.fill('Planet');
+  await name.focus();
+  await name.press('r');
+  await expect(name).toHaveValue('Planetr');
+  expect(await page.evaluate(() => window.cameraResetClicks)).toBe(0);
+});
+
 test('switches modes and exposes the correct action controls', async ({ page }) => {
   await page.locator('[data-mode="destroyer"]').click();
   await expect(page.locator('#action-kicker')).toHaveText('DESTROYER MODE');
