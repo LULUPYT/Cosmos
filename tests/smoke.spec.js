@@ -209,3 +209,70 @@ test('research unlocks technology eras, spends research and persists progression
   await expect(page.locator('#civilization-tech')).toContainText('TIER 3');
   await expect(page.locator('#civilization-economy')).toContainText('45 RESEARCH');
 });
+
+
+test('renames the active galaxy safely and persists its custom name', async ({ page }) => {
+  await page.locator('#create-galaxy').click();
+  page.once('dialog', dialog => dialog.accept('Deep Field'));
+  await page.locator('#rename-galaxy').click();
+  await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-2');
+  await expect(page.locator('#galaxy-select option:checked')).toHaveText('Deep Field');
+  await page.reload();
+  await expect(page.locator('#galaxy-select option:checked')).toHaveText('Deep Field');
+});
+
+test('deletes the active galaxy only after confirmation and returns to a saved galaxy', async ({ page }) => {
+  await page.locator('#create-galaxy').click();
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('#delete-galaxy').click();
+  await expect(page.locator('#galaxy-count')).toContainText('02 / 12');
+  await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-2');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#delete-galaxy').click();
+  await expect(page.locator('#galaxy-count')).toContainText('01 / 12');
+  await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-home');
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+});
+
+test('rejects malformed imports without destroying the current universe', async ({ page }) => {
+  await page.locator('#create-star').click();
+  const before = await page.locator('#object-count').textContent();
+  await page.locator('#import-file').setInputFiles({
+    name: 'broken-universe.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      planets: [
+        { name: 'Duplicate', radius: 1, position: [0, 0, 0], color: '#ffffff' },
+        { name: 'Duplicate', radius: 1, position: [2, 0, 0], color: '#ffffff' }
+      ]
+    }))
+  });
+  await expect(page.locator('#toast')).toContainText('Import failed');
+  await expect(page.locator('#object-count')).toHaveText(before);
+  await expect(page.locator('#star-editor')).toBeVisible();
+});
+
+test('reset universe restores the eight-planet Solar System and clears custom objects', async ({ page }) => {
+  await page.locator('#create-star').click();
+  await page.locator('#reset-world').click();
+  await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
+  await expect(page.locator('#planet-list .planet-row span').first()).toHaveText('Earth');
+  await expect(page.locator('#object-count')).toHaveText('08');
+  await expect(page.locator('#star-editor')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
+  await expect(page.locator('#object-count')).toHaveText('08');
+});
+
+test('enforces the twelve-galaxy network limit without losing the active galaxy', async ({ page }) => {
+  for (let i = 0; i < 11; i++) {
+    await page.locator('#create-galaxy').click();
+  }
+  await expect(page.locator('#galaxy-count')).toContainText('12 / 12');
+  await expect(page.locator('#galaxy-select option')).toHaveCount(12);
+  await page.locator('#create-galaxy').click();
+  await expect(page.locator('#toast')).toContainText('limit reached');
+  await expect(page.locator('#galaxy-count')).toContainText('12 / 12');
+  await expect(page.locator('#galaxy-select option')).toHaveCount(12);
+});
