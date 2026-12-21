@@ -22,7 +22,7 @@ test('keeps the complete sidebar reachable on a desktop-height viewport', async 
   const metrics = await panel.evaluate(el => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
   expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
   await panel.evaluate(el => { el.scrollTop = el.scrollHeight; });
-  await expect(page.locator('#side-footer')).toBeVisible().catch(() => {});
+  await expect(page.locator('.side-footer')).toBeVisible();
   await expect(page.locator('#import-world')).toBeVisible();
 });
 
