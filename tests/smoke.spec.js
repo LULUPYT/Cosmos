@@ -126,3 +126,25 @@ test('cosmic civilizations can interact with their deity profile', async ({ page
   await page.locator('#civilization-contact').click();
   await expect(page.locator('#civilization-level')).toHaveText('DEVELOPMENT · LEVEL 2/5');
 });
+
+
+test('records civilization events and simulates modest offline population growth', async ({ page }) => {
+  await page.locator('[data-planet="Earth"]').click();
+  await page.locator('#civilization-contact').click();
+  await expect(page.locator('#civilization-events')).toContainText('First contact strengthened the community');
+  const before = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    return data.galaxies.find(g => g.id === 'galaxy-home').data.civilizations.Earth.population;
+  });
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const state = data.galaxies.find(g => g.id === 'galaxy-home').data.civilizations.Earth;
+    state.lastUpdated = Date.now() - 3 * 60 * 60 * 1000;
+    localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(data));
+  });
+  await page.reload();
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-events')).toContainText('Population grew');
+  const after = await page.locator('#civilization-population').textContent();
+  expect(Number(after.replace(/[^0-9]/g, ''))).toBeGreaterThan(before);
+});
