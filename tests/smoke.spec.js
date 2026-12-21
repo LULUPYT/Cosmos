@@ -103,3 +103,26 @@ test('shows a life profile for every Solar System planet', async ({ page }) => {
     expect(await page.locator('#life-roster .life-entry').count()).toBeGreaterThan(0);
   }
 });
+
+
+test('develops a civilization and saves its settlements and population', async ({ page }) => {
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-level')).toHaveText('DEVELOPMENT · LEVEL 1/5');
+  await page.locator('#civilization-contact').click();
+  await expect(page.locator('#civilization-level')).toHaveText('DEVELOPMENT · LEVEL 2/5');
+  await expect(page.locator('#civilization-population')).toContainText('1,900 inhabitants');
+  await page.reload();
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-level')).toHaveText('DEVELOPMENT · LEVEL 2/5');
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-galaxies-v1')).galaxies.find(g => g.id === 'galaxy-home').data.civilizations.Earth);
+  expect(state.contacts).toBe(1);
+  expect(state.settlements).toBe(3);
+});
+
+test('cosmic civilizations can interact with their deity profile', async ({ page }) => {
+  await page.locator('#create-galaxy').click();
+  await page.locator('[data-planet^="Astra-"]').click();
+  await expect(page.locator('#civilization-contact')).toContainText('Seek a cosmic pact');
+  await page.locator('#civilization-contact').click();
+  await expect(page.locator('#civilization-level')).toHaveText('DEVELOPMENT · LEVEL 2/5');
+});
