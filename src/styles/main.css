@@ -47,3 +47,6 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 
 /* Civilization history and offline growth */
 .civilization-events{display:grid;gap:5px;margin-top:9px}.civilization-event{display:grid;grid-template-columns:5px minmax(0,1fr) auto;align-items:center;gap:7px;padding:5px 6px;border-radius:5px;background:#ffffff05;color:#aab0c9;font-size:8px;line-height:1.35}.civilization-event i{width:4px;height:4px;border-radius:50%;background:#a99aff;box-shadow:0 0 7px #a99aff}.civilization-event time{font:7px 'DM Mono';color:#6f7694;white-space:nowrap}
+
+/* Civilization technology and inter-world commerce */
+.civilization-tech{margin-top:7px;color:#a9d8ee;font:8px 'DM Mono';letter-spacing:.1em}.civilization-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.civilization-actions button{margin-top:0;min-width:0;font-size:8px;padding:8px 5px}.civilization-trade{border-color:rgba(169,216,238,.28);background:linear-gradient(100deg,#8bcce812,#ffffff06)}.civilization-trade:hover{border-color:#9bd9ed88}
