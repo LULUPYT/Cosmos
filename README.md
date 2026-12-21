@@ -9,7 +9,7 @@ A browser-based 3D universe playground built with Three.js.
 - Up to 12 independent saved galaxies.
 - Eight procedural galaxy atmospheres.
 - Living civilizations with surface settlements, animated beacons, population growth, and deity-contact progression.
-- Civilization progress and settlement counts persist in each local galaxy save.
+- Civilization progress, settlement counts, event history, and modest capped offline population growth persist in each local galaxy save.
 - Local save/restore and JSON universe import/export.
 - Responsive glass-style interface and cinematic intro.
 
