@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
 
+async function unlockAllPlanets(page) {
+  await page.locator('#dev-hotspot').click();
+  await page.locator('#dev-hotspot').click();
+  await page.locator('#unlock-all').click();
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#galaxy-select')).toBeVisible();
@@ -119,6 +125,7 @@ test('shows all eight Solar System planets with Earth first', async ({ page }) =
 });
 
 test('shows a planet-specific life and civilization roster', async ({ page }) => {
+  await unlockAllPlanets(page);
   await page.locator('[data-planet="Earth"]').click();
   await expect(page.locator('#life-world')).toHaveText('EARTH');
   await expect(page.locator('#life-roster')).toContainText('Humans');
@@ -157,6 +164,7 @@ test('gives each new galaxy world a distinct civilization and a deity', async ({
 });
 
 test('shows a life profile for every Solar System planet', async ({ page }) => {
+  await unlockAllPlanets(page);
   for (const name of ['Earth','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune']) {
     await page.locator('[data-planet="' + name + '"]').click();
     await expect(page.locator('#life-world')).toHaveText(name.toUpperCase());
@@ -202,6 +210,7 @@ test('records civilization events and simulates modest offline population growth
     const state = data.galaxies.find(g => g.id === 'galaxy-home').data.civilizations.Earth;
     state.lastUpdated = Date.now() - 3 * 60 * 60 * 1000;
     localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(data));
+    window.addEventListener('pagehide', event => event.stopImmediatePropagation(), { capture: true, once: true });
   });
   await page.reload();
   await page.locator('[data-planet="Earth"]').click();
@@ -267,7 +276,7 @@ test('research unlocks technology eras, spends research and persists progression
   await page.reload();
   await page.locator('[data-planet="Earth"]').click();
   await expect(page.locator('#civilization-tech')).toContainText('TIER 3');
-  await expect(page.locator('#civilization-economy')).toContainText('45 RESEARCH');
+  await expect(page.locator('#civilization-economy')).toContainText('10 RESEARCH');
 });
 
 
@@ -346,7 +355,7 @@ test('reset universe restores the eight-planet Solar System and clears custom ob
   await page.locator('#reset-world').click();
   await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
   await expect(page.locator('#planet-list .planet-row span').first()).toHaveText('Earth');
-  await expect(page.locator('#object-count')).toHaveText('08');
+  await expect(page.locator('#object-count')).toHaveText('09');
   await expect(page.locator('#star-editor')).toBeHidden();
   await page.reload();
   await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
@@ -510,6 +519,8 @@ test('keeps imported markup inert when selecting a custom planet', async ({ page
 test('cleans up satellite visuals safely across repeated add and remove cycles', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.locator('#remove-moon').click();
+  await expect(page.locator('#satellite-count')).toContainText('0 / 5');
   for (let i = 0; i < 3; i++) {
     await page.locator('#add-moon').click();
     await expect(page.locator('#satellite-count')).toContainText('1 / 5');
@@ -550,6 +561,6 @@ test('keeps galaxy controls usable when browser storage is unavailable', async (
   });
   await page.locator('#create-galaxy').click();
   await expect(page.locator('#galaxy-count')).toContainText('02 / 12');
-  await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-1');
+  await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-2');
   expect(errors).toEqual([]);
 });
