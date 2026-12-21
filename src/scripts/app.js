@@ -30,4 +30,59 @@ let taps=0,tapTimer;document.querySelector('#dev-hotspot').addEventListener('cli
 canvas.addEventListener('pointerdown',e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(Object.values(planets).map(p=>p.body));if(hits.length){const name=Object.keys(planets).find(k=>planets[k].body===hits[0].object);if(name)selectPlanet(name)}});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')document.querySelector('#reset-camera').click();if(e.key==='Escape')document.querySelector('#dev-panel').hidden=true});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+
+/* Universe persistence, dynamic catalog and keyboard shortcuts */
+function refreshPlanetList(){
+  const list=document.querySelector('#planet-list');list.innerHTML='';
+  Object.keys(planets).forEach((name,index)=>{
+    const row=document.createElement('button');row.className='planet-row'+(name===currentPlanet?' selected':'')+(!unlocked.has(name)&&!allTools?' locked':'');row.dataset.planet=name;
+    const dot=document.createElement('i');dot.className='planet-dot '+(name==='Earth'?'earth':name==='Mars'?'mars':name==='Jupiter'?'jupiter':name==='Saturn'?'saturn':'custom');if(!['Earth','Mars','Jupiter','Saturn'].includes(name)){dot.style.background= '#aaa0ff';dot.style.color='#aaa0ff'}
+    const label=document.createElement('span');label.textContent=name;const meta=document.createElement('small');meta.textContent=unlocked.has(name)||allTools?String(index+1).padStart(2,'0'):'LOCK';
+    row.append(dot,label,meta);row.addEventListener('click',()=>selectPlanet(name));list.append(row);
+  });
+}
+function selectPlanet(name){
+  if(!planets[name])return;
+  if(!unlocked.has(name)&&!allTools){const cost=name==='Jupiter'?400:name==='Saturn'?700:300;if(coins<cost){toast('Not enough credits · need '+cost+' CR');return}coins-=cost;unlocked.add(name);toast(name+' unlocked')}
+  currentPlanet=name;refreshPlanetList();document.querySelector('#object-title').innerHTML=name+' <span class="object-tag">PLANET</span>';document.querySelector('#world-name').textContent=name.toUpperCase()+' SYSTEM';controls.target.copy(planets[name].group.position);updateHud();
+}
+function createPlanet(){
+  const name='World-'+(Object.keys(planets).length+1);const color=new THREE.Color().setHSL(Math.random(),.55,.55);
+  makePlanet(name,{color,radius:THREE.MathUtils.randFloat(1,2),position:[THREE.MathUtils.randFloat(-17,17),THREE.MathUtils.randFloat(-8,8),THREE.MathUtils.randFloat(-18,18)]});
+  unlocked.add(name);objects++;selectPlanet(name);updateHud();toast('New world created · universe expanded');
+}
+function universeSnapshot(){
+  return {version:1,coins,energy,unlocked:[...unlocked],currentPlanet,planets:Object.entries(planets).map(([name,p])=>({name,radius:p.radius,color:'#'+p.body.material.color.getHexString(),position:p.group.position.toArray(),ring:name==='Saturn'})),moon:!!moon,objects};
+}
+function saveUniverse(){
+  try{localStorage.setItem('cosmos-universe-v1',JSON.stringify(universeSnapshot()));toast('Universe saved on this device')}catch(err){toast('Save unavailable in this browser')}
+}
+function loadUniverse(){
+  let data;try{const raw=localStorage.getItem('cosmos-universe-v1');if(!raw){toast('No saved universe found yet');return}data=JSON.parse(raw)}catch(err){toast('Could not read the saved universe');return}
+  if(!data||data.version!==1||!Array.isArray(data.planets)){toast('Save file is not supported');return}
+  Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
+  if(moon){moonOrbit.remove(moon);moon.geometry.dispose();moon=null}
+  debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
+  data.planets.forEach(p=>makePlanet(p.name,{color:new THREE.Color(p.color),radius:p.radius,position:p.position,ring:p.ring,clouds:p.name==='Earth'}));
+  coins=Math.max(0,Number(data.coins)||0);energy=THREE.MathUtils.clamp(Number(data.energy)||0,0,100);unlocked=new Set(Array.isArray(data.unlocked)?data.unlocked:['Earth','Mars']);objects=Number(data.objects)||Object.keys(planets).length;
+  if(data.moon)addMoon();currentPlanet=planets[data.currentPlanet]?data.currentPlanet:Object.keys(planets)[0];allTools=false;infinite=false;refreshPlanetList();selectPlanet(currentPlanet);updateHud();toast('Saved universe restored');
+}
+function resetUniverse(){
+  Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
+  if(moon){moonOrbit.remove(moon);moon.geometry.dispose();moon=null}
+  debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
+  makePlanet('Earth',{color:0x287cb4,clouds:true,position:[0,0,0]});makePlanet('Mars',{color:0xb65f42,radius:1.5,position:[11,1,-7]});makePlanet('Jupiter',{color:0xc99c70,radius:4.2,position:[-21,-2,-18]});makePlanet('Saturn',{color:0xd1bb88,radius:3.3,position:[25,4,-28],ring:true});
+  currentPlanet='Earth';coins=0;energy=100;objects=4;unlocked=new Set(['Earth','Mars']);infinite=false;allTools=false;controls.target.set(0,0,0);camera.position.set(0,9,24);refreshPlanetList();selectPlanet('Earth');updateHud();toast('Fresh universe initialized');
+}
+document.querySelector('#save-world').onclick=saveUniverse;
+document.querySelector('#load-world').onclick=loadUniverse;
+document.querySelector('#reset-world').onclick=resetUniverse;
+document.querySelector('#infinite-coins').onclick=()=>{infinite=true;coins=999999;updateHud();toast('Infinite credits enabled')};
+document.querySelector('#unlock-all').onclick=()=>{allTools=true;Object.keys(planets).forEach(n=>unlocked.add(n));refreshPlanetList();updateHud();toast('All celestial bodies unlocked')};
+document.querySelector('#demo-reset').onclick=()=>{infinite=false;allTools=false;coins=0;energy=100;unlocked=new Set(['Earth','Mars']);refreshPlanetList();updateHud();toast('Demo credits and unlocks reset')};
+document.querySelector('#add-asteroid').onclick=()=>{addAsteroid();coins+=5;updateHud();toast('Asteroid added · +5 CR')};
+addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;const key=e.key.toLowerCase();if(key==='s'){e.preventDefault();saveUniverse()}if(key==='l'){e.preventDefault();loadUniverse()}});
+refreshPlanetList();
+try{if(localStorage.getItem('cosmos-universe-v1'))loadUniverse()}catch(err){/* storage is optional */}
+
 let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();stars.rotation.y+=.000035;nebula.rotation.y+=.00008;sunGlow.scale.setScalar(1+Math.sin(t*1.5)*.035);Object.entries(planets).forEach(([name,p])=>{p.group.rotation.y+=name==='Earth'?.0018:.0008});if(moon){moonOrbit.rotation.y+=.009}debris.forEach(d=>{d.mesh.rotation.x+=d.spin.x;d.mesh.rotation.y+=d.spin.y;if(d.mesh.userData.velocity){d.mesh.position.add(d.mesh.userData.velocity);const target=planets[currentPlanet].group.position;if(d.mesh.position.distanceTo(target)<planets[currentPlanet].radius){d.mesh.userData.velocity=null;destroyPlanet();d.mesh.visible=false}}});if(flash>0)flash*=.91;renderer.render(scene,camera)}animate();updateHud();setTimeout(()=>document.querySelector('#intro').classList.add('hide'),3200);
