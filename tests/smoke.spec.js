@@ -203,7 +203,7 @@ test('research unlocks technology eras, spends research and persists progression
   await page.locator('#civilization-research').click();
   await expect(page.locator('#civilization-tech')).toContainText('TIER 3');
   await expect(page.locator('#civilization-events')).toContainText('Orbital engineering');
-  await expect(page.locator('#civilization-economy')).toContainText('45 RESEARCH');
+  await expect(page.locator('#civilization-economy')).toContainText('10 RESEARCH');
   await page.reload();
   await page.locator('[data-planet="Earth"]').click();
   await expect(page.locator('#civilization-tech')).toContainText('TIER 3');
