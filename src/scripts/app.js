@@ -125,7 +125,7 @@ function loadUniverse(){
   debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
   data.planets.forEach(p=>makePlanet(p.name,{color:new THREE.Color(p.color),radius:p.radius,position:p.position,ring:p.ring,clouds:!!p.clouds}));
   coins=Math.max(0,Number(data.coins)||0);energy=THREE.MathUtils.clamp(Number(data.energy)||0,0,100);unlocked=new Set(Array.isArray(data.unlocked)?data.unlocked:['Earth','Mars']);objects=Number(data.objects)||Object.keys(planets).length;
-  if(Array.isArray(data.satellites))data.satellites.forEach(s=>{if(planets[s.owner])addSatellite(s.owner,s)});else if(Array.isArray(data.satellites))data.satellites.forEach(s=>{if(planets[s.owner])addSatellite(s.owner,s)});else if(data.moon)addMoon();objects=Math.max(Object.keys(planets).length,Number(data.objects)||Object.keys(planets).length);currentPlanet=planets[data.currentPlanet]?data.currentPlanet:Object.keys(planets)[0];allTools=false;infinite=false;refreshPlanetList();selectPlanet(currentPlanet);updateHud();toast('Saved universe restored');
+  if(Array.isArray(data.satellites))data.satellites.slice(0,500).forEach(s=>{if(s&&typeof s.owner==='string'&&planets[s.owner])addSatellite(s.owner,s)});else if(data.moon)addMoon();objects=Math.max(Object.keys(planets).length,Number(data.objects)||Object.keys(planets).length);currentPlanet=planets[data.currentPlanet]?data.currentPlanet:Object.keys(planets)[0];allTools=false;infinite=false;refreshPlanetList();selectPlanet(currentPlanet);updateHud();toast('Saved universe restored');
 }
 function resetUniverse(){
   Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
@@ -160,7 +160,7 @@ function importUniverseFile(file){
       clean.forEach(p=>makePlanet(p.name,{...p,clouds:p.clouds}));
       coins=Math.max(0,Math.min(100000000,Number(data.coins)||0));energy=THREE.MathUtils.clamp(Number(data.energy)||0,0,100);
       unlocked=new Set(Array.isArray(data.unlocked)?data.unlocked.filter(n=>clean.some(p=>p.name===n)):['Earth']);
-      if(data.moon)addMoon();
+      if(Array.isArray(data.satellites))data.satellites.slice(0,500).forEach(s=>{if(s&&typeof s.owner==='string'&&planets[s.owner])addSatellite(s.owner,s)});else if(data.moon)addMoon();
       objects=Math.max(clean.length,Math.min(1000,Number(data.objects)||clean.length));
       currentPlanet=planets[data.currentPlanet]?data.currentPlanet:clean[0].name;infinite=false;allTools=false;
       refreshPlanetList();selectPlanet(currentPlanet);updateHud();saveUniverse();toast('Universe imported successfully');
@@ -185,4 +185,4 @@ refreshPlanetList();populatePlanetEditor();
 try{if(localStorage.getItem('cosmos-universe-v1'))loadUniverse()}catch(err){/* storage is optional */}
 addEventListener('pagehide',()=>{try{localStorage.setItem('cosmos-universe-v1',JSON.stringify(universeSnapshot()))}catch(err){/* storage is optional */}});
 
-let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();stars.rotation.y+=.000035;nebula.rotation.y+=.00008;sunGlow.scale.setScalar(1+Math.sin(t*1.5)*.035);Object.entries(planets).forEach(([name,p])=>{p.group.rotation.y+=name==='Earth'?.0018:.0008});satellites.forEach(s=>{s.pivot.rotation.y+=s.speed})debris.forEach(d=>{d.mesh.rotation.x+=d.spin.x;d.mesh.rotation.y+=d.spin.y;if(d.mesh.userData.velocity){d.mesh.position.add(d.mesh.userData.velocity);const target=planets[currentPlanet].group.position;if(d.mesh.position.distanceTo(target)<planets[currentPlanet].radius){d.mesh.userData.velocity=null;destroyPlanet();d.mesh.visible=false}}});if(flash>0)flash*=.91;renderer.render(scene,camera)}animate();updateHud();setTimeout(()=>document.querySelector('#intro').classList.add('hide'),3200);
+let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();stars.rotation.y+=.000035;nebula.rotation.y+=.00008;sunGlow.scale.setScalar(1+Math.sin(t*1.5)*.035);Object.entries(planets).forEach(([name,p])=>{p.group.rotation.y+=name==='Earth'?.0018:.0008});satellites.forEach(s=>{s.pivot.rotation.y+=s.speed});debris.forEach(d=>{d.mesh.rotation.x+=d.spin.x;d.mesh.rotation.y+=d.spin.y;if(d.mesh.userData.velocity){d.mesh.position.add(d.mesh.userData.velocity);const target=planets[currentPlanet].group.position;if(d.mesh.position.distanceTo(target)<planets[currentPlanet].radius){d.mesh.userData.velocity=null;destroyPlanet();d.mesh.visible=false}}});if(flash>0)flash*=.91;renderer.render(scene,camera)}animate();updateHud();setTimeout(()=>document.querySelector('#intro').classList.add('hide'),3200);
