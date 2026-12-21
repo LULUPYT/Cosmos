@@ -16,6 +16,13 @@ test('boots the universe without uncaught browser errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('renders each sidebar section heading only once', async ({ page }) => {
+  await expect(page.locator('.left-panel .eyebrow', { hasText: 'SCENE TOOLS' })).toHaveCount(1);
+  await expect(page.locator('#create-galaxy')).toBeVisible();
+  await expect(page.locator('#add-moon')).toBeVisible();
+  await expect(page.locator('#export-world')).toBeVisible();
+});
+
 test('switches modes and exposes the correct action controls', async ({ page }) => {
   await page.locator('[data-mode="destroyer"]').click();
   await expect(page.locator('#action-kicker')).toHaveText('DESTROYER MODE');
