@@ -10,6 +10,15 @@ scene.add(new THREE.AmbientLight(0x8190bd,.65));const sunLight=new THREE.PointLi
 const starGeo=new THREE.BufferGeometry(),starCount=4200,starPos=new Float32Array(starCount*3);for(let i=0;i<starCount;i++){const r=THREE.MathUtils.randFloat(65,500),u=Math.random()*Math.PI*2,v=Math.acos(2*Math.random()-1);starPos[i*3]=r*Math.sin(v)*Math.cos(u);starPos[i*3+1]=r*Math.cos(v);starPos[i*3+2]=r*Math.sin(v)*Math.sin(u)}starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xc9d2ff,size:.7,sizeAttenuation:true,transparent:true,opacity:.85}));scene.add(stars);
 const nebula=new THREE.Mesh(new THREE.SphereGeometry(125,32,32),new THREE.MeshBasicMaterial({color:0x171333,side:THREE.BackSide,transparent:true,opacity:.16}));scene.add(nebula);
 const sun=new THREE.Mesh(new THREE.SphereGeometry(2.1,48,48),new THREE.MeshBasicMaterial({color:0xffd9a1}));sun.position.set(-15,8,-12);scene.add(sun);const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(3.2,32,32),new THREE.MeshBasicMaterial({color:0xffb76b,transparent:true,opacity:.09}));sunGlow.position.copy(sun.position);scene.add(sunGlow);
+
+const orbitGuides=[];
+function addOrbitGuide(radius,opacity=.16){
+  const points=[];for(let i=0;i<=180;i++){const a=i/180*Math.PI*2;points.push(new THREE.Vector3(sun.position.x+Math.cos(a)*radius,sun.position.y+Math.sin(a)*radius*.16,sun.position.z+Math.sin(a)*radius))}
+  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x9c94d7,transparent:true,opacity,depthWrite:false}));
+  scene.add(line);orbitGuides.push(line);
+}
+[10,17,27,39].forEach((r,i)=>addOrbitGuide(r,.10+i*.025));
+
 const planets={};let currentPlanet='Earth',mode='creator',coins=0,objects=4,energy=100,unlocked=new Set(['Earth','Mars']),infinite=false,allTools=false,moon=null;
 function makePlanet(name,opts={}){const g=new THREE.Group();const radius=opts.radius||2.4;const mat=new THREE.MeshStandardMaterial({color:opts.color||0x347eb2,roughness:.82,metalness:.04,emissive:opts.emissive||0x071323,emissiveIntensity:.3});const body=new THREE.Mesh(new THREE.SphereGeometry(radius,64,64),mat);g.add(body);const cloud=new THREE.Mesh(new THREE.SphereGeometry(radius*1.012,48,48),new THREE.MeshStandardMaterial({color:0xc6e8ff,transparent:true,opacity:opts.clouds?.13:0,roughness:1}));g.add(cloud);if(opts.ring){const ring=new THREE.Mesh(new THREE.RingGeometry(radius*1.35,radius*2.05,96),new THREE.MeshBasicMaterial({color:0xd9c69d,side:THREE.DoubleSide,transparent:true,opacity:.65}));ring.rotation.x=Math.PI/2.35;g.add(ring)}g.position.set(...(opts.position||[0,0,0]));scene.add(g);planets[name]={group:g,body,radius,base:mat.color.clone()};return planets[name]}
 makePlanet('Earth',{color:0x287cb4,clouds:true,position:[0,0,0]});makePlanet('Mars',{color:0xb65f42,radius:1.5,position:[11,1,-7]});makePlanet('Jupiter',{color:0xc99c70,radius:4.2,position:[-21,-2,-18]});makePlanet('Saturn',{color:0xd1bb88,radius:3.3,position:[25,4,-28],ring:true});
