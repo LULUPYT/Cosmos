@@ -24,6 +24,23 @@ test('switches modes and exposes the correct action controls', async ({ page }) 
   await expect(page.locator('#creator-actions')).toBeVisible();
 });
 
+test('switches between galaxies repeatedly without browser runtime errors', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.locator('#create-galaxy').click();
+  await page.locator('#create-galaxy').click();
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
+  await page.locator('#galaxy-select').selectOption('galaxy-2');
+  await expect(page.locator('#galaxy-world-list .planet-row')).toHaveCount(4);
+  await page.locator('#galaxy-select').selectOption('galaxy-3');
+  await expect(page.locator('#galaxy-world-list .planet-row')).toHaveCount(4);
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await page.waitForTimeout(250);
+  expect(errors).toEqual([]);
+});
+
 test('creates galaxies and remembers their selected atmosphere', async ({ page }) => {
   await page.locator('#create-galaxy').click();
   await expect(page.locator('#galaxy-count')).toContainText('02 / 12');
