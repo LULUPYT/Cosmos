@@ -54,3 +54,6 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 .civilization-city{margin-top:5px;color:#b9a9ff;font:8px 'DM Mono';letter-spacing:.1em}
 
 .civilization-economy{margin-top:5px;color:#a8d8c7;font:7px 'DM Mono';letter-spacing:.075em;line-height:1.6}
+
+/* Diplomatic alliances */
+.civilization-diplomacy-status{margin-top:6px;color:#e4c98e;font:8px 'DM Mono';letter-spacing:.09em}.civilization-diplomacy{grid-column:1/-1;border-color:rgba(228,201,142,.3);background:linear-gradient(100deg,#d9b96b12,#ffffff06)}.civilization-diplomacy:hover{border-color:#e4c98e88}
