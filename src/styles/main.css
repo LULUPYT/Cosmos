@@ -23,3 +23,6 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 #move-mode.move-active{background:linear-gradient(100deg,rgba(146,127,255,.22),rgba(146,127,255,.08));border:1px solid rgba(172,157,255,.38);color:#f1edff}
 #move-mode.move-active kbd{color:#c9bdff}
 #universe{user-select:none;-webkit-user-select:none}
+
+/* Star editor */
+.star-editor .secondary-btn{padding:8px;margin-top:7px;font-size:9px}
