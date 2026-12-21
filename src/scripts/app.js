@@ -70,10 +70,10 @@ function setMoveMode(enabled){
   const button=document.querySelector('#move-mode');
   button.setAttribute('aria-pressed',String(moveMode));
   button.classList.toggle('move-active',moveMode);
-  button.innerHTML='<span>↔</span> Move planets <kbd>'+(moveMode?'ON':'OFF')+'</kbd>';
+  button.innerHTML='<span>↔</span> Move objects <kbd>'+(moveMode?'ON':'OFF')+'</kbd>';
   canvas.style.cursor=moveMode?'crosshair':'grab';controls.autoRotate=moveMode?false:defaultAutoRotate;
   if(!moveMode&&dragState){dragState=null;controls.enabled=true}
-  toast(moveMode?'Move mode enabled · drag a planet':'Move mode disabled');
+  toast(moveMode?'Move mode enabled · drag a planet or star':'Move mode disabled');
 }
 function updatePlanetEditorPosition(planet){
   ['x','y','z'].forEach((axis,i)=>{const input=document.querySelector('#edit-'+axis);if(input)input.value=planet.group.position.toArray()[i].toFixed(1)});
@@ -206,7 +206,7 @@ function importUniverseFile(file){
         return {name:p.name,color:new THREE.Color(p.color),radius:Number(p.radius),position:p.position,ring:!!p.ring,clouds:!!p.clouds};
       });
       if(new Set(clean.map(p=>p.name)).size!==clean.length)throw new Error('Duplicate planet names');
-      Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
+      clearCreatedStars();Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
       clearSatellites()
       debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
       clean.forEach(p=>makePlanet(p.name,{...p,clouds:p.clouds}));
