@@ -252,7 +252,7 @@ function applyPlanetEdits(){
   if(p.ringMesh){p.ringMesh.geometry.dispose();p.ringMesh.geometry=new THREE.RingGeometry(radius*1.35,radius*2.05,96)}
   p.radius=radius;p.body.material.color.set(color);p.base=p.body.material.color.clone();
   p.group.position.set(...coords);
-  if(name!==currentPlanet){const entries=Object.entries(planets);delete planets[currentPlanet];const rebuilt={};entries.forEach(([key,value])=>rebuilt[key===currentPlanet?name:key]=value);Object.keys(planets).forEach(key=>delete planets[key]);Object.assign(planets,rebuilt);if(unlocked.has(currentPlanet)){unlocked.delete(currentPlanet);unlocked.add(name)}currentPlanet=name}
+  if(name!==currentPlanet){const entries=Object.entries(planets);delete planets[currentPlanet];const rebuilt={};entries.forEach(([key,value])=>rebuilt[key===currentPlanet?name:key]=value);Object.keys(planets).forEach(key=>delete planets[key]);Object.assign(planets,rebuilt);if(unlocked.has(currentPlanet)){unlocked.delete(currentPlanet);unlocked.add(name)}if(civilizationStates[currentPlanet]){civilizationStates[name]=civilizationStates[currentPlanet];delete civilizationStates[currentPlanet]}currentPlanet=name}
   controls.target.copy(p.group.position);refreshPlanetList();document.querySelector('#object-title').innerHTML=currentPlanet+' <span class="object-tag">PLANET</span>';document.querySelector('#world-name').textContent=currentPlanet.toUpperCase()+' SYSTEM';populatePlanetEditor();updateHud();saveUniverse();toast('Planet updated · changes saved');
 }
 document.querySelector('#edit-size').addEventListener('input',e=>document.querySelector('#edit-size-value').textContent=Number(e.target.value).toFixed(1));
@@ -279,7 +279,7 @@ function deleteGalaxy(){if(galaxies.length<=1){toast('Keep at least one galaxy')
 function initializeGalaxySystem(){let stored=null;try{stored=JSON.parse(localStorage.getItem('cosmos-galaxies-v1')||'null')}catch(err){}if(stored&&stored.version===1&&Array.isArray(stored.galaxies)&&stored.galaxies.length&&stored.galaxies.length<=12&&stored.galaxies.every(g=>g&&typeof g.id==='string'&&typeof g.name==='string'&&validGalaxySnapshot(g.data))){galaxies=stored.galaxies.map((g,i)=>({...g,data:g.id==='galaxy-home'?mergeSolarSystemPlanets(g.data):g.data,theme:galaxyThemes[g.theme]?g.theme:Object.keys(galaxyThemes)[i%Object.keys(galaxyThemes).length]}));activeGalaxyId=galaxies.some(g=>g.id===stored.activeGalaxyId)?stored.activeGalaxyId:galaxies[0].id;galaxySequence=Math.max(1,...galaxies.map(g=>Number(g.id.replace('galaxy-',''))||1));applyGalaxySnapshot(galaxies.find(g=>g.id===activeGalaxyId).data);updateGalaxyUI();setGalaxyAppearance(galaxies.find(g=>g.id===activeGalaxyId)?.theme||'violet',false);return}let initial=null;try{initial=JSON.parse(localStorage.getItem('cosmos-universe-v1')||'null')}catch(err){}if(!validGalaxySnapshot(initial))initial=universeSnapshot();initial=mergeSolarSystemPlanets(initial);galaxies=[{id:'galaxy-home',name:'Home Galaxy',data:initial,theme:'violet'}];activeGalaxyId='galaxy-home';galaxySequence=1;applyGalaxySnapshot(initial);updateGalaxyUI();setGalaxyAppearance('violet',false);persistGalaxyCatalog()}
 function loadUniverse(){try{const data=JSON.parse(localStorage.getItem('cosmos-universe-v1')||'null');if(!validGalaxySnapshot(data)){toast('No supported saved universe found');return}applyGalaxySnapshot(data);const active=galaxies.find(g=>g.id===activeGalaxyId);if(active)active.data=data;persistGalaxyCatalog();toast('Saved universe restored')}catch(err){toast('Could not restore saved universe')}}
 function resetUniverse(){
-  clearCreatedStars();Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
+  clearCreatedStars();Object.keys(civilizationStates).forEach(k=>delete civilizationStates[k]);Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
   clearSatellites()
   debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
   createSolarSystem();currentPlanet='Earth';coins=0;energy=100;objects=Object.keys(planets).length;unlocked=new Set(['Earth','Mars']);infinite=false;allTools=false;controls.target.set(0,0,0);camera.position.set(0,9,24);refreshPlanetList();selectPlanet('Earth');updateHud();saveUniverse();toast('Fresh universe initialized');
@@ -304,7 +304,7 @@ function importUniverseFile(file){
         return {name:p.name,color:new THREE.Color(p.color),radius:Number(p.radius),position:p.position,ring:!!p.ring,clouds:!!p.clouds};
       });
       if(new Set(clean.map(p=>p.name)).size!==clean.length)throw new Error('Duplicate planet names');
-      clearCreatedStars();Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
+      clearCreatedStars();Object.keys(civilizationStates).forEach(k=>delete civilizationStates[k]);Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
       clearSatellites()
       debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
       clean.forEach(p=>makePlanet(p.name,{...p,clouds:p.clouds}));
