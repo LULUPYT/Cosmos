@@ -17,7 +17,8 @@ A browser-based 3D universe playground built with Three.js.
 - Local save/restore and JSON universe import/export with malformed-file rejection, shared validation for imported and saved planet names, coordinates and colors, safe text rendering for imported names, recovery from corrupted galaxy saves, and preservation of zero-valued civilization resources and diplomatic alliances.
 - Replaced planet scene objects and removed asteroids release their Three.js geometries, materials, and textures when switching galaxies, resetting, or importing a universe.
 - The sidebar remains scrollable on short and tall desktop viewports; keyboard camera shortcuts do not fire while editing text fields.
-- Responsive glass-style interface and cinematic intro.
+- Responsive glass-style interface and cinematic intro, with a mobile viewport regression check.
+- Keyboard-visible focus indicators and support for the operating system's reduced-motion preference, covered by browser tests.
 
 ## Run locally
 

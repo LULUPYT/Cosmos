@@ -60,3 +60,10 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 
 /* Technology research progression */
 .civilization-research{grid-column:1/-1;border-color:rgba(160,218,190,.3);background:linear-gradient(100deg,#8bd9b012,#ffffff06)}.civilization-research:hover:not(:disabled){border-color:#9be2bc88}.civilization-research:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.45)}
+
+
+/* Accessibility: visible keyboard focus and reduced-motion support */
+:where(button,a,input,select):focus-visible{outline:2px solid rgba(190,178,255,.95);outline-offset:3px;box-shadow:0 0 0 4px rgba(151,130,255,.16)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

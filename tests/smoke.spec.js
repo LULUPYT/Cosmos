@@ -455,3 +455,31 @@ test('retains zero prosperity and alliance links when switching galaxies', async
   await expect(page.locator('#civilization-economy')).toContainText('0% PROSPERITY');
   await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
 });
+
+
+test('keeps the interface within a narrow mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const selector of ['.topbar', '.left-panel', '.right-stack', '.bottom-hud']) {
+    const rect = await page.locator(selector).evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, width: r.width };
+    });
+    expect(rect.width).toBeGreaterThan(0);
+    expect(rect.left).toBeGreaterThanOrEqual(-1);
+    expect(rect.right).toBeLessThanOrEqual(391);
+  }
+  await expect(page.locator('#create-star')).toBeVisible();
+  await expect(page.locator('#galaxy-select')).toBeVisible();
+});
+
+test('provides a visible keyboard focus indicator', async ({ page }) => {
+  await page.keyboard.press('Tab');
+  const outline = await page.locator('.brand').evaluate(el => getComputedStyle(el).outlineStyle);
+  expect(outline).toBe('solid');
+});
+
+test('respects the operating system reduced-motion preference', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const duration = await page.locator('.intro-mark').evaluate(el => getComputedStyle(el).animationDuration);
+  expect(parseFloat(duration)).toBeLessThan(0.001);
+});
