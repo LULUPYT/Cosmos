@@ -71,3 +71,15 @@ test('shows ancient cosmic entities in newly created galaxies', async ({ page })
   await expect(page.locator('#galaxy-world-list .planet-row')).toHaveCount(4);
   await expect(page.locator('#life-roster')).toContainText('Ancient guardians');
 });
+
+
+test('adds a Moon with fictional alien inhabitants to the home Earth system', async ({ page }) => {
+  await expect(page.locator('#satellite-count')).toContainText('1 / 5');
+  const moon = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const home = data.galaxies.find(g => g.id === 'galaxy-home');
+    return home.data.satellites.find(s => s.name === 'Moon');
+  });
+  expect(moon).toBeTruthy();
+  expect(moon.life).toBe('lunar-aliens');
+});
