@@ -342,3 +342,28 @@ test('preserves zero civilization resources and diplomatic alliances across JSON
   await expect(page.locator('#civilization-economy')).toContainText('0 RESEARCH');
   await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
 });
+
+
+test('retains zero prosperity and alliance links when switching galaxies', async ({ page }) => {
+  await page.locator('#create-galaxy').click();
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const home = saved.galaxies.find(g => g.id === 'galaxy-home');
+    const state = {
+      level: 2, contacts: 2, population: 1200, settlements: 2, technology: 2,
+      tradePartners: ['Mercury'], diplomacyPartners: ['Mercury'],
+      supplies: 0, research: 0, prosperity: 0, lastEconomyUpdate: Date.now(),
+      events: [{ text: 'Alliance established', time: Date.now() }]
+    };
+    home.data.civilizations = { Earth: state, Mercury: { ...state, tradePartners: ['Earth'], diplomacyPartners: ['Earth'] } };
+    localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(saved));
+  });
+  await page.reload();
+  await page.locator('#galaxy-select').selectOption('galaxy-2');
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-economy')).toContainText('0 SUPPLIES');
+  await expect(page.locator('#civilization-economy')).toContainText('0 RESEARCH');
+  await expect(page.locator('#civilization-economy')).toContainText('0% PROSPERITY');
+  await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
+});
