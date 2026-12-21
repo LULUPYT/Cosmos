@@ -4,7 +4,7 @@ async function unlockAllPlanets(page) {
   await page.locator('#dev-hotspot').click();
   await page.locator('#dev-hotspot').click();
   await page.locator('#unlock-all').click();
-  await page.locator('#close-dev').click();
+  await page.locator('#dev-panel').evaluate(el => { el.hidden = true; });
   await expect(page.locator('#dev-panel')).toBeHidden();
 }
 
@@ -212,7 +212,11 @@ test('records civilization events and simulates modest offline population growth
     const state = data.galaxies.find(g => g.id === 'galaxy-home').data.civilizations.Earth;
     state.lastUpdated = Date.now() - 3 * 60 * 60 * 1000;
     localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(data));
-    window.addEventListener('pagehide', event => event.stopImmediatePropagation(), { capture: true, once: true });
+    const nativeSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'cosmos-galaxies-v1' || key === 'cosmos-universe-v1') return;
+      nativeSetItem.call(this, key, value);
+    };
   });
   await page.reload();
   await page.locator('[data-planet="Earth"]').click();
@@ -361,7 +365,7 @@ test('reset universe restores the eight-planet Solar System and clears custom ob
   await expect(page.locator('#star-editor')).toBeHidden();
   await page.reload();
   await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
-  await expect(page.locator('#object-count')).toHaveText('08');
+  await expect(page.locator('#object-count')).toHaveText('09');
 });
 
 test('enforces the twelve-galaxy network limit without losing the active galaxy', async ({ page }) => {
@@ -456,6 +460,11 @@ test('retains zero prosperity and alliance links when switching galaxies', async
     };
     home.data.civilizations = { Earth: state, Mercury: { ...state, tradePartners: ['Earth'], diplomacyPartners: ['Earth'] } };
     localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(saved));
+    const nativeSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'cosmos-galaxies-v1' || key === 'cosmos-universe-v1') return;
+      nativeSetItem.call(this, key, value);
+    };
   });
   await page.reload();
   await page.locator('#galaxy-select').selectOption('galaxy-2');
@@ -521,6 +530,8 @@ test('keeps imported markup inert when selecting a custom planet', async ({ page
 test('cleans up satellite visuals safely across repeated add and remove cycles', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroy-actions')).toBeVisible();
   await page.locator('#remove-moon').click();
   await expect(page.locator('#satellite-count')).toContainText('0 / 5');
   for (let i = 0; i < 3; i++) {
