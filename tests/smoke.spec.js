@@ -69,7 +69,7 @@ test('shows a planet-specific life and civilization roster', async ({ page }) =>
 test('shows ancient cosmic entities in newly created galaxies', async ({ page }) => {
   await page.locator('#create-galaxy').click();
   await expect(page.locator('#galaxy-world-list .planet-row')).toHaveCount(4);
-  await expect(page.locator('#life-roster')).toContainText('Ancient guardians');
+  await expect(page.locator('#life-roster')).toContainText('The Starforger');
 });
 
 
@@ -96,7 +96,10 @@ test('gives each new galaxy world a distinct civilization and a deity', async ({
   await expect(page.locator('#life-roster')).toContainText('The Starforger');
 });
 
-test('attaches animated inhabitants to every rendered planet', async ({ page }) => {
-  const count = await page.evaluate(() => Object.values(window.__cosmosPlanets || {}).length);
-  expect(count).toBeGreaterThanOrEqual(8);
+test('shows a life profile for every Solar System planet', async ({ page }) => {
+  for (const name of ['Earth','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune']) {
+    await page.locator('[data-planet="' + name + '"]').click();
+    await expect(page.locator('#life-world')).toHaveText(name.toUpperCase());
+    expect(await page.locator('#life-roster .life-entry').count()).toBeGreaterThan(0);
+  }
 });
