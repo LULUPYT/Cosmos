@@ -50,3 +50,24 @@ test('creates a star and restores it from the local galaxy save', async ({ page 
   });
   expect(savedStars).toBe(1);
 });
+
+
+test('shows all eight Solar System planets with Earth first', async ({ page }) => {
+  const names = await page.locator('#planet-list .planet-row span').allTextContents();
+  expect(names).toEqual(['Earth','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune']);
+  await expect(page.locator('#galaxy-world-list')).toBeEmpty();
+});
+
+test('shows a planet-specific life and civilization roster', async ({ page }) => {
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#life-world')).toHaveText('EARTH');
+  await expect(page.locator('#life-roster')).toContainText('Humans');
+  await page.locator('[data-planet="Neptune"]').click();
+  await expect(page.locator('#life-roster')).toContainText('Ocean entities');
+});
+
+test('shows ancient cosmic entities in newly created galaxies', async ({ page }) => {
+  await page.locator('#create-galaxy').click();
+  await expect(page.locator('#galaxy-world-list .planet-row')).toHaveCount(4);
+  await expect(page.locator('#life-roster')).toContainText('Ancient guardians');
+});
