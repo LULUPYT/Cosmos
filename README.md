@@ -8,6 +8,8 @@ A browser-based 3D universe playground built with Three.js.
 - Editable planets, stars, satellites and orbital paths.
 - Up to 12 independent saved galaxies.
 - Eight procedural galaxy atmospheres.
+- Living civilizations with surface settlements, animated beacons, population growth, and deity-contact progression.
+- Civilization progress and settlement counts persist in each local galaxy save.
 - Local save/restore and JSON universe import/export.
 - Responsive glass-style interface and cinematic intro.
 
