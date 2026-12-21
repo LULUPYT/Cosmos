@@ -174,3 +174,21 @@ test('opens persistent trade routes and advances technology between worlds', asy
   await expect(page.locator('#civilization-economy')).toContainText('144 SUPPLIES');
   await expect(page.locator('#civilization-economy')).toContainText('34 RESEARCH');
 });
+
+
+test('forms persistent diplomatic alliances between trading civilizations', async ({ page }) => {
+  await page.locator('[data-planet="Earth"]').click();
+  await page.locator('#civilization-diplomacy').click();
+  await expect(page.locator('#toast')).toContainText('Open a trade route');
+  await page.locator('#civilization-trade').click();
+  await page.locator('#civilization-diplomacy').click();
+  await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
+  await expect(page.locator('#civilization-economy')).toContainText('37 RESEARCH');
+  const states = await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-galaxies-v1')).galaxies.find(g => g.id === 'galaxy-home').data.civilizations);
+  expect(states.Earth.diplomacyPartners).toContain('Mercury');
+  expect(states.Mercury.diplomacyPartners).toContain('Earth');
+  expect(states.Earth.prosperity).toBe(58);
+  await page.reload();
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
+});
