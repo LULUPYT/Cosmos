@@ -111,6 +111,7 @@ test('develops a civilization and saves its settlements and population', async (
   await page.locator('#civilization-contact').click();
   await expect(page.locator('#civilization-level')).toHaveText('DEVELOPMENT · LEVEL 2/5');
   await expect(page.locator('#civilization-population')).toContainText('1,900 inhabitants');
+  await expect(page.locator('#civilization-tech')).toContainText('TIER 2');
   await page.reload();
   await page.locator('[data-planet="Earth"]').click();
   await expect(page.locator('#civilization-level')).toHaveText('DEVELOPMENT · LEVEL 2/5');
@@ -147,4 +148,19 @@ test('records civilization events and simulates modest offline population growth
   await expect(page.locator('#civilization-events')).toContainText('Population grew');
   const after = await page.locator('#civilization-population').textContent();
   expect(Number(after.replace(/[^0-9]/g, ''))).toBeGreaterThan(before);
+});
+
+
+test('opens persistent trade routes and advances technology between worlds', async ({ page }) => {
+  await page.locator('[data-planet="Earth"]').click();
+  await page.locator('#civilization-trade').click();
+  await expect(page.locator('#civilization-population')).toContainText('1 trade links');
+  await expect(page.locator('#civilization-tech')).toContainText('TIER 2');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-galaxies-v1')).galaxies.find(g => g.id === 'galaxy-home').data.civilizations);
+  expect(saved.Earth.tradePartners).toContain('Mercury');
+  expect(saved.Mercury.tradePartners).toContain('Earth');
+  await page.reload();
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-population')).toContainText('1 trade links');
+  await expect(page.locator('#civilization-tech')).toContainText('TIER 2');
 });
