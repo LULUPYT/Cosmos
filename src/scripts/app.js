@@ -354,7 +354,7 @@ function resetUniverse(){
   clearCreatedStars();Object.keys(civilizationStates).forEach(k=>delete civilizationStates[k]);Object.values(planets).forEach(p=>disposeObjectTree(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
   clearSatellites()
   clearDebris();
-  createSolarSystem();currentPlanet='Earth';coins=0;energy=100;objects=Object.keys(planets).length;unlocked=new Set(['Earth','Mars']);infinite=false;allTools=false;controls.target.set(0,0,0);camera.position.set(0,9,24);refreshPlanetList();selectPlanet('Earth');updateHud();saveUniverse();toast('Fresh universe initialized');
+  createSolarSystem();currentPlanet='Earth';coins=0;energy=100;objects=Object.keys(planets).length;addSatellite('Earth',{name:'Moon',life:'lunar-aliens',orbitRadius:5.2,size:.55,color:0xb8bdc9,silent:true});unlocked=new Set(['Earth','Mars']);infinite=false;allTools=false;controls.target.set(0,0,0);camera.position.set(0,9,24);refreshPlanetList();selectPlanet('Earth');updateHud();saveUniverse();toast('Fresh universe initialized');
 }
 
 function exportUniverse(){
