@@ -10,6 +10,8 @@ A browser-based 3D universe playground built with Three.js.
 - Eight procedural galaxy atmospheres.
 - Living civilizations with surface settlements, animated beacons, population growth, and deity-contact progression.
 - Civilization progress, settlement counts, event history, and modest capped offline population growth persist in each local galaxy save.
+- Five city architecture styles, resident movement, technology tiers, and interplanetary trade routes.
+- Trade routes deliver supplies and research over time; civilization economies and prosperity persist locally, with offline deliveries capped to eight hours.
 - Local save/restore and JSON universe import/export.
 - Responsive glass-style interface and cinematic intro.
 
