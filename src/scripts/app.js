@@ -65,14 +65,14 @@ function loadUniverse(){
   debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
   data.planets.forEach(p=>makePlanet(p.name,{color:new THREE.Color(p.color),radius:p.radius,position:p.position,ring:p.ring,clouds:p.name==='Earth'}));
   coins=Math.max(0,Number(data.coins)||0);energy=THREE.MathUtils.clamp(Number(data.energy)||0,0,100);unlocked=new Set(Array.isArray(data.unlocked)?data.unlocked:['Earth','Mars']);objects=Number(data.objects)||Object.keys(planets).length;
-  if(data.moon)addMoon();currentPlanet=planets[data.currentPlanet]?data.currentPlanet:Object.keys(planets)[0];allTools=false;infinite=false;refreshPlanetList();selectPlanet(currentPlanet);updateHud();toast('Saved universe restored');
+  if(data.moon)addMoon();objects=Math.max(Object.keys(planets).length,Number(data.objects)||Object.keys(planets).length);currentPlanet=planets[data.currentPlanet]?data.currentPlanet:Object.keys(planets)[0];allTools=false;infinite=false;refreshPlanetList();selectPlanet(currentPlanet);updateHud();toast('Saved universe restored');
 }
 function resetUniverse(){
   Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
   if(moon){moonOrbit.remove(moon);moon.geometry.dispose();moon=null}
   debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
   makePlanet('Earth',{color:0x287cb4,clouds:true,position:[0,0,0]});makePlanet('Mars',{color:0xb65f42,radius:1.5,position:[11,1,-7]});makePlanet('Jupiter',{color:0xc99c70,radius:4.2,position:[-21,-2,-18]});makePlanet('Saturn',{color:0xd1bb88,radius:3.3,position:[25,4,-28],ring:true});
-  currentPlanet='Earth';coins=0;energy=100;objects=4;unlocked=new Set(['Earth','Mars']);infinite=false;allTools=false;controls.target.set(0,0,0);camera.position.set(0,9,24);refreshPlanetList();selectPlanet('Earth');updateHud();toast('Fresh universe initialized');
+  currentPlanet='Earth';coins=0;energy=100;objects=4;unlocked=new Set(['Earth','Mars']);infinite=false;allTools=false;controls.target.set(0,0,0);camera.position.set(0,9,24);refreshPlanetList();selectPlanet('Earth');updateHud();saveUniverse();toast('Fresh universe initialized');
 }
 document.querySelector('#save-world').onclick=saveUniverse;
 document.querySelector('#load-world').onclick=loadUniverse;
@@ -84,5 +84,6 @@ document.querySelector('#add-asteroid').onclick=()=>{addAsteroid();coins+=5;upda
 addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;const key=e.key.toLowerCase();if(key==='s'){e.preventDefault();saveUniverse()}if(key==='l'){e.preventDefault();loadUniverse()}});
 refreshPlanetList();
 try{if(localStorage.getItem('cosmos-universe-v1'))loadUniverse()}catch(err){/* storage is optional */}
+addEventListener('pagehide',()=>{try{localStorage.setItem('cosmos-universe-v1',JSON.stringify(universeSnapshot()))}catch(err){/* storage is optional */}});
 
 let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();stars.rotation.y+=.000035;nebula.rotation.y+=.00008;sunGlow.scale.setScalar(1+Math.sin(t*1.5)*.035);Object.entries(planets).forEach(([name,p])=>{p.group.rotation.y+=name==='Earth'?.0018:.0008});if(moon){moonOrbit.rotation.y+=.009}debris.forEach(d=>{d.mesh.rotation.x+=d.spin.x;d.mesh.rotation.y+=d.spin.y;if(d.mesh.userData.velocity){d.mesh.position.add(d.mesh.userData.velocity);const target=planets[currentPlanet].group.position;if(d.mesh.position.distanceTo(target)<planets[currentPlanet].radius){d.mesh.userData.velocity=null;destroyPlanet();d.mesh.visible=false}}});if(flash>0)flash*=.91;renderer.render(scene,camera)}animate();updateHud();setTimeout(()=>document.querySelector('#intro').classList.add('hide'),3200);
