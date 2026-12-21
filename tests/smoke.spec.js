@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/test';
 
 async function unlockAllPlanets(page) {
-  await page.locator('#dev-hotspot').click();
-  await page.locator('#dev-hotspot').click();
+  await page.evaluate(() => {
+    const hotspot = document.querySelector('#dev-hotspot');
+    hotspot.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    hotspot.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+  await expect(page.locator('#dev-panel')).toBeVisible();
   await page.locator('#unlock-all').click();
-  await page.locator('#dev-panel').evaluate(el => { el.hidden = true; });
+  await page.locator('#close-dev').click();
   await expect(page.locator('#dev-panel')).toBeHidden();
 }
 
