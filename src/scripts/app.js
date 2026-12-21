@@ -48,7 +48,7 @@ function toggleOrbitGuides(){showOrbits=!showOrbits;satellites.forEach(s=>s.guid
 const debris=[];function addAsteroid(position){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(THREE.MathUtils.randFloat(.22,.62),1),new THREE.MeshStandardMaterial({color:0x8c8790,roughness:1,flatShading:true}));mesh.position.copy(position||new THREE.Vector3(THREE.MathUtils.randFloat(-13,13),THREE.MathUtils.randFloat(-7,7),THREE.MathUtils.randFloat(-13,13)));mesh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(mesh);debris.push({mesh,spin:new THREE.Vector3(Math.random()*.01,Math.random()*.015,Math.random()*.01)});objects++;updateHud();return mesh}
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let beam=null,flash=0;
 const selectionHalo=new THREE.Mesh(new THREE.TorusGeometry(1.16,.018,8,96),new THREE.MeshBasicMaterial({color:0xc9bdff,transparent:true,opacity:.9,depthWrite:false}));selectionHalo.rotation.x=Math.PI/2;selectionHalo.visible=false;
-let moveMode=false,dragState=null;
+let moveMode=false,dragState=null;const defaultAutoRotate=controls.autoRotate;
 function pulse(){if(beam)scene.remove(beam);const from=new THREE.Vector3(-15,8,-12),to=planets[currentPlanet]?.group.position.clone()||new THREE.Vector3();const geo=new THREE.BufferGeometry().setFromPoints([from,to]);beam=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xb7a5ff,transparent:true,opacity:1}));scene.add(beam);flash=1;setTimeout(()=>{if(beam){scene.remove(beam);beam=null}},650);coins+=infinite?0:25;energy=Math.max(0,energy-8);updateHud();toast('Energy pulse simulated · +25 CR')}
 function launchAsteroid(){const p=planets[currentPlanet].group.position;const a=addAsteroid(new THREE.Vector3(p.x+THREE.MathUtils.randFloat(-12,12),p.y+THREE.MathUtils.randFloat(7,12),p.z+THREE.MathUtils.randFloat(8,14)));const target=p.clone();const direction=target.sub(a.position).normalize();a.userData.velocity=direction.multiplyScalar(.24);coins+=infinite?0:40;updateHud();toast('Asteroid launched · +40 CR')}
 function destroyPlanet(){const p=planets[currentPlanet];if(!p)return;p.body.material.emissive.set(0x6a1725);p.body.material.emissiveIntensity=2;flash=1.5;coins+=infinite?0:250;energy=Math.max(0,energy-25);updateHud();toast('Planetary impact simulation · +250 CR');setTimeout(()=>{p.body.material.emissive.set(0x071323);p.body.material.emissiveIntensity=.3},1300)}
@@ -67,7 +67,7 @@ function setMoveMode(enabled){
   button.setAttribute('aria-pressed',String(moveMode));
   button.classList.toggle('move-active',moveMode);
   button.innerHTML='<span>↔</span> Move planets <kbd>'+(moveMode?'ON':'OFF')+'</kbd>';
-  canvas.style.cursor=moveMode?'crosshair':'grab';
+  canvas.style.cursor=moveMode?'crosshair':'grab';controls.autoRotate=moveMode?false:defaultAutoRotate;
   if(!moveMode&&dragState){dragState=null;controls.enabled=true}
   toast(moveMode?'Move mode enabled · drag a planet':'Move mode disabled');
 }
@@ -106,7 +106,6 @@ canvas.addEventListener('pointermove',e=>{
   const planet=planets[dragState.name];if(!planet){dragState=null;controls.enabled=true;return}
   planet.group.position.copy(point.add(dragState.offset));
   updatePlanetEditorPosition(planet);
-  controls.target.copy(planet.group.position);
   updateHud();
 });
 function finishPlanetDrag(e){
