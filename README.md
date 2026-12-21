@@ -1,1 +1,36 @@
-# Cosmos
+# COSMOS — Universe Simulator
+
+A browser-based 3D universe playground built with Three.js.
+
+## Features
+
+- Creator and Destroyer simulation modes.
+- Editable planets, stars, satellites and orbital paths.
+- Up to 12 independent saved galaxies.
+- Eight procedural galaxy atmospheres.
+- Local save/restore and JSON universe import/export.
+- Responsive glass-style interface and cinematic intro.
+
+## Run locally
+
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+npm run start:test
+```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). Three.js and OrbitControls are loaded from jsDelivr, so an internet connection is needed.
+
+## Browser checks
+
+```bash
+npx playwright install chromium
+npm run test:ci
+```
+
+GitHub Actions runs browser smoke tests on pushes and pull requests to `main`.
+
+## Saves and privacy
+
+Universe saves are stored locally in the browser using localStorage. Exported universes are JSON files created on the user's device. This project does not currently include accounts or cloud synchronization.
