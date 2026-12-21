@@ -27,12 +27,12 @@ function addSatellite(owner=currentPlanet,opts={}){
   const owned=satellites.filter(s=>s.owner===owner);if(owned.length>=5){toast('This planet already has 5 satellites');return}
   const orbitRadius=THREE.MathUtils.clamp(Number(opts.orbitRadius)||Number(document.querySelector('#orbit-radius')?.value)||4,Math.max(planet.radius+1,2),18);
   const pivot=new THREE.Group();planet.group.add(pivot);
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(opts.size||.48,28,28),new THREE.MeshStandardMaterial({color:opts.color||0xb8bdc9,roughness:1}));
+  const satelliteSize=THREE.MathUtils.clamp(Number(opts.size)||.48,.12,1.5);const mesh=new THREE.Mesh(new THREE.SphereGeometry(satelliteSize,28,28),new THREE.MeshStandardMaterial({color:opts.color||0xb8bdc9,roughness:1}));
   mesh.position.set(orbitRadius,0,0);pivot.add(mesh);
   const points=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;points.push(new THREE.Vector3(Math.cos(a)*orbitRadius,0,Math.sin(a)*orbitRadius))}
   const guide=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0xb4a8ff,transparent:true,opacity:showOrbits?.36:0,depthWrite:false}));
   planet.group.add(guide);
-  const record={owner,pivot,mesh,guide,orbitRadius,speed:Number(opts.speed)||THREE.MathUtils.randFloat(.004,.012)};
+  const record={owner,pivot,mesh,guide,orbitRadius,speed:THREE.MathUtils.clamp(Math.abs(Number(opts.speed))||THREE.MathUtils.randFloat(.004,.012),.001,.03)};
   pivot.rotation.y=Number(opts.phase)||Math.random()*Math.PI*2;satellites.push(record);objects++;updateSatelliteHud();updateHud();toast('Satellite added to '+owner+' orbit');
 }
 function removeSatellite(){
@@ -125,7 +125,7 @@ function loadUniverse(){
   debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
   data.planets.forEach(p=>makePlanet(p.name,{color:new THREE.Color(p.color),radius:p.radius,position:p.position,ring:p.ring,clouds:!!p.clouds}));
   coins=Math.max(0,Number(data.coins)||0);energy=THREE.MathUtils.clamp(Number(data.energy)||0,0,100);unlocked=new Set(Array.isArray(data.unlocked)?data.unlocked:['Earth','Mars']);objects=Number(data.objects)||Object.keys(planets).length;
-  if(Array.isArray(data.satellites))data.satellites.slice(0,500).forEach(s=>{if(s&&typeof s.owner==='string'&&planets[s.owner])addSatellite(s.owner,s)});else if(data.moon)addMoon();objects=Math.max(Object.keys(planets).length,Number(data.objects)||Object.keys(planets).length);currentPlanet=planets[data.currentPlanet]?data.currentPlanet:Object.keys(planets)[0];allTools=false;infinite=false;refreshPlanetList();selectPlanet(currentPlanet);updateHud();toast('Saved universe restored');
+  if(Array.isArray(data.satellites))data.satellites.slice(0,500).forEach(s=>{if(s&&typeof s.owner==='string'&&planets[s.owner])addSatellite(s.owner,s)});else if(data.moon)addSatellite(data.currentPlanet&&planets[data.currentPlanet]?data.currentPlanet:Object.keys(planets)[0]);objects=Math.max(Object.keys(planets).length,Number(data.objects)||Object.keys(planets).length);currentPlanet=planets[data.currentPlanet]?data.currentPlanet:Object.keys(planets)[0];allTools=false;infinite=false;refreshPlanetList();selectPlanet(currentPlanet);updateHud();toast('Saved universe restored');
 }
 function resetUniverse(){
   Object.values(planets).forEach(p=>scene.remove(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
