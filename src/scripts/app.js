@@ -37,7 +37,7 @@ function refreshPlanetList(){
   Object.keys(planets).forEach((name,index)=>{
     const row=document.createElement('button');row.className='planet-row'+(name===currentPlanet?' selected':'')+(!unlocked.has(name)&&!allTools?' locked':'');row.dataset.planet=name;
     const dot=document.createElement('i');dot.className='planet-dot '+(name==='Earth'?'earth':name==='Mars'?'mars':name==='Jupiter'?'jupiter':name==='Saturn'?'saturn':'custom');if(!['Earth','Mars','Jupiter','Saturn'].includes(name)){dot.style.background= '#aaa0ff';dot.style.color='#aaa0ff'}
-    const label=document.createElement('span');label.textContent=name;const meta=document.createElement('small');meta.textContent=unlocked.has(name)||allTools?String(index+1).padStart(2,'0'):'LOCK';
+    const label=document.createElement('span');label.textContent=name;const meta=document.createElement('small');const price=name==='Jupiter'?400:name==='Saturn'?700:300;meta.textContent=unlocked.has(name)||allTools?String(index+1).padStart(2,'0'):price+' CR';
     row.append(dot,label,meta);row.addEventListener('click',()=>selectPlanet(name));list.append(row);
   });
 }
