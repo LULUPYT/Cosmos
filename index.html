@@ -39,6 +39,16 @@
     </aside>
     <section class="right-stack">
       <div class="status-card glass"><div class="eyebrow">CURRENT OBJECT</div><div class="object-title" id="object-title">Earth <span class="object-tag">PLANET</span></div><div class="object-meta">SOL SYSTEM <span>•</span> 1.00 AU</div><div class="statline"><span>ATMOSPHERE</span><b>ACTIVE</b></div><div class="meter"><i style="width:82%"></i></div><div class="statline"><span>SIMULATION SCALE</span><b id="scale-value">1.0×</b></div></div>
+      <div class="editor-card glass" id="planet-editor">
+        <div class="editor-heading"><div><div class="eyebrow">PLANET EDITOR</div><div class="editor-title">Customize world</div></div><span class="editor-icon">✧</span></div>
+        <label class="editor-field"><span>NAME</span><input id="edit-name" maxlength="24" autocomplete="off" spellcheck="false"></label>
+        <div class="editor-grid">
+          <label class="editor-field"><span>SIZE <b id="edit-size-value">2.4</b></span><input id="edit-size" type="range" min="0.5" max="8" step="0.1" value="2.4"></label>
+          <label class="editor-field"><span>COLOR</span><input id="edit-color" type="color" value="#287cb4"></label>
+        </div>
+        <div class="editor-coords"><label class="editor-field"><span>POSITION X</span><input id="edit-x" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Y</span><input id="edit-y" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Z</span><input id="edit-z" type="number" min="-100" max="100" step="0.5"></label></div>
+        <button class="primary-btn editor-apply" id="apply-planet">Apply changes</button>
+      </div>
       <div class="action-card glass" id="action-card"><div class="eyebrow" id="action-kicker">CREATOR MODE</div><h2 id="action-title">Shape the<br><em>unknown.</em></h2><p id="action-copy">Place celestial bodies and compose a universe that is yours.</p><div id="creator-actions"><button class="primary-btn" id="create-star">＋ Create star</button><button class="secondary-btn" id="create-planet">＋ Create planet</button></div><div id="destroy-actions" hidden><button class="danger-btn" id="launch-asteroid">↗ Launch asteroid</button><button class="secondary-btn" id="fire-beam">✧ Energy pulse</button><button class="secondary-btn" id="remove-moon">− Remove moon</button></div></div>
     </section>
     <div class="bottom-hud glass"><div class="hud-item"><small>OBJECTS</small><b id="object-count">04</b></div><div class="hud-divider"></div><div class="hud-item"><small>ENERGY</small><b id="energy-value">100<span>%</span></b></div><div class="hud-divider"></div><div class="hud-item"><small>DISCOVERY</small><b id="discovery-value">01<span>/04</span></b></div><div class="hud-hint">DRAG TO ORBIT <span>•</span> SCROLL TO ZOOM <span>•</span> S SAVE</div></div>
