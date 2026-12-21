@@ -36,3 +36,8 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 .life-card{padding:12px 14px;border-radius:11px;max-width:100%}.life-world{margin-top:5px;font-size:13px;font-weight:700;letter-spacing:.04em}.life-level{margin-top:4px;color:#b9a9ff;font:8px 'DM Mono';letter-spacing:.1em}.life-roster{display:grid;gap:7px;margin-top:10px}.life-entry{display:flex;flex-direction:column;gap:2px;padding:7px 8px;border:1px solid rgba(201,190,255,.1);border-radius:7px;background:#ffffff06}.life-entry b{font-size:10px;font-weight:600;color:#eeeaff}.life-entry small{font-size:8px;color:#9299b6;line-height:1.4}
 .planet-list{max-height:230px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff20 transparent}
 @media(max-width:850px){.life-card{padding:10px}.life-entry{padding:6px}}
+
+/* Living-world animation details */
+.life-card{position:relative;overflow:hidden}.life-card::after{content:"";position:absolute;top:0;right:0;width:54px;height:54px;background:radial-gradient(circle,rgba(170,150,255,.13),transparent 72%);pointer-events:none}
+.life-entry{transition:background .2s ease,border-color .2s ease,transform .2s ease}.life-entry:hover{background:#ffffff0b;border-color:#b9a9ff35;transform:translateX(2px)}
+.life-level{display:flex;align-items:center;gap:6px}.life-level::before{content:"";width:5px;height:5px;border-radius:50%;background:#a99aff;box-shadow:0 0 9px #a99aff;flex:none}
