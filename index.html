@@ -24,6 +24,11 @@
       <button class="nav-item" data-mode="destroyer"><span>⌁</span><span><b>Destroyer</b><small>Cosmic experiments</small></span></button>
 
       <div class="panel-line"></div>
+      <div class="eyebrow">SOLAR SYSTEM · 8 WORLDS</div>
+      <div class="planet-list" id="planet-list"></div>
+      <div class="eyebrow life-section-label">GALAXY WORLDS</div>
+      <div class="planet-list galaxy-world-list" id="galaxy-world-list"></div>
+      <div class="panel-line"></div>
       <div class="galaxy-manager">
         <div class="eyebrow">GALAXY NETWORK</div>
         <select id="galaxy-select" aria-label="Active galaxy"></select>
@@ -31,14 +36,9 @@
         <div class="galaxy-meta"><span id="galaxy-count">01 / 12 GALAXIES</span><b id="galaxy-multiplier">×1.0 CREDITS</b></div>
         <div class="galaxy-actions"><button class="tool-row" id="create-galaxy"><span>＋</span> New galaxy</button><button class="tool-row" id="rename-galaxy"><span>✎</span> Rename</button><button class="tool-row" id="delete-galaxy"><span>−</span> Delete galaxy</button></div>
       </div>
+
       <div class="panel-line"></div>
-      <div class="eyebrow">CELESTIAL BODIES</div>
-      <div class="planet-list" id="planet-list">
-        <button class="planet-row selected" data-planet="Earth"><i class="planet-dot earth"></i><span>Earth</span><small>01</small></button>
-        <button class="planet-row" data-planet="Mars"><i class="planet-dot mars"></i><span>Mars</span><small>02</small></button>
-        <button class="planet-row locked" data-planet="Jupiter"><i class="planet-dot jupiter"></i><span>Jupiter</span><small>🔒</small></button>
-        <button class="planet-row locked" data-planet="Saturn"><i class="planet-dot saturn"></i><span>Saturn</span><small>🔒</small></button>
-      </div>
+      <div class="eyebrow">SCENE TOOLS</div>
       <div class="panel-line"></div>
       <div class="eyebrow">SCENE TOOLS</div>
       <button class="tool-row" id="add-moon"><span>☾</span> Add satellite <kbd>＋</kbd></button>
@@ -67,6 +67,12 @@
         <label class="editor-field"><span>BRIGHTNESS <b id="star-brightness-value">1.0×</b></span><input id="star-brightness" type="range" min="0.2" max="3" step="0.1" value="1"></label>
         <div class="editor-coords"><label class="editor-field"><span>POSITION X</span><input id="star-x" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Y</span><input id="star-y" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Z</span><input id="star-z" type="number" min="-100" max="100" step="0.5"></label></div>
         <button class="primary-btn editor-apply" id="apply-star">Apply star changes</button><button class="secondary-btn" id="remove-star">Remove star</button>
+      </div>
+      <div class="life-card glass" id="life-card">
+        <div class="eyebrow">LIFE &amp; CIVILIZATIONS</div>
+        <div class="life-world" id="life-world">EARTH</div>
+        <div class="life-level" id="life-level">INTELLIGENT LIFE DETECTED</div>
+        <div class="life-roster" id="life-roster"></div>
       </div>
       <div class="action-card glass" id="action-card"><div class="eyebrow" id="action-kicker">CREATOR MODE</div><h2 id="action-title">Shape the<br><em>unknown.</em></h2><p id="action-copy">Place celestial bodies and compose a universe that is yours.</p><div id="creator-actions"><button class="primary-btn" id="create-star">＋ Create star</button><button class="secondary-btn" id="create-planet">＋ Create planet</button></div><div id="destroy-actions" hidden><button class="danger-btn" id="launch-asteroid">↗ Launch asteroid</button><button class="secondary-btn" id="fire-beam">✧ Energy pulse</button><button class="secondary-btn" id="remove-moon">− Remove moon</button></div></div>
     </section>
