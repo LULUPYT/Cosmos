@@ -58,6 +58,19 @@ test('switches between galaxies repeatedly without browser runtime errors', asyn
   expect(errors).toEqual([]);
 });
 
+test('rejects a corrupted saved galaxy and recovers from the local universe backup', async ({ page }) => {
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const active = saved.galaxies.find(galaxy => galaxy.id === saved.activeGalaxyId);
+    active.data.planets[0].color = 'not-a-color';
+    localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(saved));
+  });
+  await page.reload();
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
+  await expect(page.locator('#planet-list .planet-row').first()).toContainText('Earth');
+});
+
 test('creates galaxies and remembers their selected atmosphere', async ({ page }) => {
   await page.locator('#create-galaxy').click();
   await expect(page.locator('#galaxy-count')).toContainText('02 / 12');
