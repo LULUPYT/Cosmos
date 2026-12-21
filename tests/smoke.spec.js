@@ -297,3 +297,48 @@ test('renders imported celestial names as text instead of interpreting markup', 
   await expect(page.locator('#object-title img')).toHaveCount(0);
   await expect(page.locator('#planet-list img')).toHaveCount(0);
 });
+
+
+test('preserves zero civilization resources and diplomatic alliances across JSON import', async ({ page }) => {
+  const state = {
+    level: 2,
+    contacts: 3,
+    population: 1200,
+    settlements: 2,
+    technology: 2,
+    tradePartners: ['Mercury'],
+    diplomacyPartners: ['Mercury'],
+    supplies: 0,
+    research: 0,
+    prosperity: 0,
+    lastEconomyUpdate: Date.now(),
+    events: [{ text: 'Alliance established', time: Date.now() }]
+  };
+  await page.locator('#import-file').setInputFiles({
+    name: 'diplomatic-universe.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      planets: [
+        { name: 'Earth', radius: 1, position: [0, 0, 0], color: '#4d8bd6' },
+        { name: 'Mercury', radius: 0.6, position: [4, 0, 0], color: '#a99b8c' }
+      ],
+      civilizations: { Earth: state, Mercury: { ...state, diplomacyPartners: ['Earth'], tradePartners: ['Earth'] } },
+      currentPlanet: 'Earth',
+      unlocked: ['Earth', 'Mercury'],
+      coins: 0,
+      energy: 100,
+      objects: 2
+    }))
+  });
+  await expect(page.locator('#toast')).toContainText('imported successfully');
+  await expect(page.locator('#civilization-economy')).toContainText('0 SUPPLIES');
+  await expect(page.locator('#civilization-economy')).toContainText('0 RESEARCH');
+  await expect(page.locator('#civilization-economy')).toContainText('0% PROSPERITY');
+  await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
+  await page.reload();
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-economy')).toContainText('0 SUPPLIES');
+  await expect(page.locator('#civilization-economy')).toContainText('0 RESEARCH');
+  await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
+});
