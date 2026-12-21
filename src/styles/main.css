@@ -57,3 +57,6 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 
 /* Diplomatic alliances */
 .civilization-diplomacy-status{margin-top:6px;color:#e4c98e;font:8px 'DM Mono';letter-spacing:.09em}.civilization-diplomacy{grid-column:1/-1;border-color:rgba(228,201,142,.3);background:linear-gradient(100deg,#d9b96b12,#ffffff06)}.civilization-diplomacy:hover{border-color:#e4c98e88}
+
+/* Technology research progression */
+.civilization-research{grid-column:1/-1;border-color:rgba(160,218,190,.3);background:linear-gradient(100deg,#8bd9b012,#ffffff06)}.civilization-research:hover:not(:disabled){border-color:#9be2bc88}.civilization-research:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.45)}
