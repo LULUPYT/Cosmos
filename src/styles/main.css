@@ -18,3 +18,8 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 
 /* Satellite and orbital controls */
 .satellite-tools{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}.satellite-heading{display:flex;justify-content:space-between;align-items:center;color:#9299b6;font:8px 'DM Mono';letter-spacing:.13em}.satellite-heading b{color:#c9c1ff;font-weight:400}.satellite-tools .editor-field{margin-top:8px}.satellite-tools .secondary-btn{padding:8px;margin-top:8px;font-size:9px}
+
+/* Scene object selection and direct manipulation */
+#move-mode.move-active{background:linear-gradient(100deg,rgba(146,127,255,.22),rgba(146,127,255,.08));border:1px solid rgba(172,157,255,.38);color:#f1edff}
+#move-mode.move-active kbd{color:#c9bdff}
+#universe{user-select:none;-webkit-user-select:none}
