@@ -168,7 +168,7 @@ function addSatellite(owner=currentPlanet,opts={}){
 }
 function removeSatellite(){
   const index=satellites.map(s=>s.owner).lastIndexOf(currentPlanet);if(index<0){toast('No satellite around this planet');return}
-  const s=satellites[index];s.pivot.remove(s.mesh);s.mesh.geometry.dispose();s.mesh.material.dispose();s.owner&&planets[s.owner]?.group.remove(s.guide);s.guide.geometry.dispose();s.guide.material.dispose();s.owner&&planets[s.owner]?.group.remove(s.pivot);satellites.splice(index,1);objects=Math.max(Object.keys(planets).length,objects-1);updateSatelliteHud();updateHud();toast('Satellite removed');
+  const s=satellites[index];disposeObjectTree(s.pivot);disposeObjectTree(s.guide);satellites.splice(index,1);objects=Math.max(Object.keys(planets).length,objects-1);updateSatelliteHud();updateHud();toast('Satellite removed');
 }
 function disposeObjectTree(root){
   if(!root)return;
@@ -185,7 +185,7 @@ function disposeObjectTree(root){
   });
   root.parent?.remove(root);
 }
-function clearSatellites(){satellites.forEach(s=>{s.mesh.geometry.dispose();s.mesh.material.dispose();s.guide.geometry.dispose();s.guide.material.dispose();s.pivot.parent?.remove(s.pivot);s.guide.parent?.remove(s.guide)});satellites=[];updateSatelliteHud()}
+function clearSatellites(){satellites.forEach(s=>{disposeObjectTree(s.pivot);disposeObjectTree(s.guide)});satellites=[];updateSatelliteHud()}
 function updateSatelliteHud(){const count=satellites.filter(s=>s.owner===currentPlanet).length;const el=document.querySelector('#satellite-count');if(el)el.textContent=count+' / 5 SATELLITES';const btn=document.querySelector('#add-moon');if(btn)btn.innerHTML='<span>☾</span> Add satellite <kbd>＋</kbd>'}
 function addMoon(){addSatellite(currentPlanet)}
 function removeMoon(){removeSatellite()}

@@ -505,3 +505,20 @@ test('keeps imported markup inert when selecting a custom planet', async ({ page
   await expect(page.locator('#object-title img')).toHaveCount(0);
   await expect(page.locator('body img')).toHaveCount(0);
 });
+
+
+test('cleans up satellite visuals safely across repeated add and remove cycles', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#add-moon').click();
+    await expect(page.locator('#satellite-count')).toContainText('1 / 5');
+    await page.locator('#remove-moon').click();
+    await expect(page.locator('#satellite-count')).toContainText('0 / 5');
+  }
+  await page.locator('#add-moon').click();
+  await page.locator('#create-galaxy').click();
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  expect(errors).toEqual([]);
+});
