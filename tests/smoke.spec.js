@@ -156,9 +156,12 @@ test('opens persistent trade routes and advances technology between worlds', asy
   await page.locator('#civilization-trade').click();
   await expect(page.locator('#civilization-population')).toContainText('1 trade links');
   await expect(page.locator('#civilization-tech')).toContainText('TIER 2');
+  await expect(page.locator('#civilization-city')).toContainText('DOME');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-galaxies-v1')).galaxies.find(g => g.id === 'galaxy-home').data.civilizations);
   expect(saved.Earth.tradePartners).toContain('Mercury');
   expect(saved.Mercury.tradePartners).toContain('Earth');
+  expect(saved.Earth.cityStyle).toBe('dome');
+  expect(saved.Mercury.cityStyle).toBe('terrace');
   await page.reload();
   await page.locator('[data-planet="Earth"]').click();
   await expect(page.locator('#civilization-population')).toContainText('1 trade links');
