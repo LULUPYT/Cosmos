@@ -166,7 +166,7 @@ test('opens persistent trade routes and advances technology between worlds', asy
   expect(saved.Earth.research).toBe(32);
   expect(saved.Earth.prosperity).toBe(55);
   saved.Earth.lastEconomyUpdate = Date.now() - 60 * 60 * 1000;
-  await page.evaluate((civilizations) => { const data = JSON.parse(localStorage.getItem('cosmos-galaxies-v1')); data.galaxies.find(g => g.id === 'galaxy-home').data.civilizations = civilizations; localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(data)); }, saved);
+  await page.evaluate((civilizations) => { const data = JSON.parse(localStorage.getItem('cosmos-galaxies-v1')); data.galaxies.find(g => g.id === 'galaxy-home').data.civilizations = civilizations; localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(data)); const nativeSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key === 'cosmos-galaxies-v1' || key === 'cosmos-universe-v1') return; nativeSetItem.call(this, key, value); }; }, saved);
   await page.reload();
   await page.locator('[data-planet="Earth"]').click();
   await expect(page.locator('#civilization-population')).toContainText('1 trade link');
