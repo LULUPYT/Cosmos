@@ -483,3 +483,25 @@ test('respects the operating system reduced-motion preference', async ({ page })
   const duration = await page.locator('.intro-mark').evaluate(el => getComputedStyle(el).animationDuration);
   expect(parseFloat(duration)).toBeLessThan(0.001);
 });
+
+
+test('keeps imported markup inert when selecting a custom planet', async ({ page }) => {
+  const name = '<img src=x>';
+  await page.locator('#import-file').setInputFiles({
+    name: 'markup-planet.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      planets: [{ name, radius: 1, position: [0, 0, 0], color: '#ffffff' }],
+      currentPlanet: name,
+      unlocked: [name],
+      coins: 0,
+      energy: 100,
+      objects: 1
+    }))
+  });
+  await page.locator('.planet-row').filter({ hasText: name }).click();
+  await expect(page.locator('#object-title')).toContainText(name);
+  await expect(page.locator('#object-title img')).toHaveCount(0);
+  await expect(page.locator('body img')).toHaveCount(0);
+});

@@ -14,7 +14,7 @@ A browser-based 3D universe playground built with Three.js.
 - Trade routes deliver supplies and research over time; civilization economies and prosperity persist locally, with offline deliveries capped to eight hours.
 - Civilizations can form persistent diplomatic alliances through established trade partners; alliances grant a small research and prosperity bonus and are recorded in event history.
 - Technology can also be advanced through dedicated research spending, with tier-specific milestones, prosperity rewards, and persistent progression up to tier five.
-- Local save/restore and JSON universe import/export with malformed-file rejection, shared validation for imported and saved planet names, coordinates and colors, safe text rendering for imported names, recovery from corrupted galaxy saves, and preservation of zero-valued civilization resources and diplomatic alliances.
+- Local save/restore and JSON universe import/export with malformed-file rejection, shared validation for imported and saved planet names, coordinates and colors, safe text rendering for imported names during both initial import and later planet selection, recovery from corrupted galaxy saves, and preservation of zero-valued civilization resources and diplomatic alliances.
 - Replaced planet scene objects and removed asteroids release their Three.js geometries, materials, and textures when switching galaxies, resetting, or importing a universe.
 - The sidebar remains scrollable on short and tall desktop viewports; keyboard camera shortcuts do not fire while editing text fields.
 - Responsive glass-style interface and cinematic intro, with a mobile viewport regression check.

@@ -271,7 +271,7 @@ function selectPlanet(name){
   if(!planets[name])return;
   if(!unlocked.has(name)&&!allTools){const cost=name==='Jupiter'?400:name==='Saturn'?700:300;if(coins<cost){toast('Not enough credits · need '+cost+' CR');return}coins-=cost;unlocked.add(name);toast(name+' unlocked')}
   currentPlanet=name;selectedStarId=null;document.querySelector('#star-editor').hidden=true;document.querySelector('#planet-editor').hidden=false;refreshPlanetList();populatePlanetEditor();updateSatelliteHud();
-  document.querySelector('#object-title').innerHTML=name+' <span class="object-tag">PLANET</span>';
+  setObjectTitle(name,'PLANET');
   document.querySelector('#world-name').textContent=name.toUpperCase()+' SYSTEM';
   controls.target.copy(planets[name].group.position);
   selectionHalo.parent?.remove(selectionHalo);planets[name].group.add(selectionHalo);selectionHalo.scale.setScalar(planets[name].radius*1.28);selectionHalo.visible=true;
