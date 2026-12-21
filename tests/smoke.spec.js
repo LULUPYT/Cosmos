@@ -192,3 +192,20 @@ test('forms persistent diplomatic alliances between trading civilizations', asyn
   await page.locator('[data-planet="Earth"]').click();
   await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
 });
+
+
+test('research unlocks technology eras, spends research and persists progression', async ({ page }) => {
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-research')).toBeDisabled();
+  await page.locator('#civilization-contact').click();
+  await expect(page.locator('#civilization-tech')).toContainText('TIER 2');
+  await expect(page.locator('#civilization-research')).toBeEnabled();
+  await page.locator('#civilization-research').click();
+  await expect(page.locator('#civilization-tech')).toContainText('TIER 3');
+  await expect(page.locator('#civilization-events')).toContainText('Orbital engineering');
+  await expect(page.locator('#civilization-economy')).toContainText('45 RESEARCH');
+  await page.reload();
+  await page.locator('[data-planet="Earth"]').click();
+  await expect(page.locator('#civilization-tech')).toContainText('TIER 3');
+  await expect(page.locator('#civilization-economy')).toContainText('45 RESEARCH');
+});
