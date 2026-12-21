@@ -191,7 +191,8 @@ function addMoon(){addSatellite(currentPlanet)}
 function removeMoon(){removeSatellite()}
 function toggleOrbitGuides(){showOrbits=!showOrbits;satellites.forEach(s=>s.guide.material.opacity=showOrbits?.36:0);document.querySelector('#toggle-orbits').textContent=showOrbits?'◎ Hide orbital paths':'◎ Show orbital paths';toast(showOrbits?'Orbital paths visible':'Orbital paths hidden')}
 
-const debris=[];function addAsteroid(position){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(THREE.MathUtils.randFloat(.22,.62),1),new THREE.MeshStandardMaterial({color:0x8c8790,roughness:1,flatShading:true}));mesh.position.copy(position||new THREE.Vector3(THREE.MathUtils.randFloat(-13,13),THREE.MathUtils.randFloat(-7,7),THREE.MathUtils.randFloat(-13,13)));mesh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(mesh);debris.push({mesh,spin:new THREE.Vector3(Math.random()*.01,Math.random()*.015,Math.random()*.01)});objects++;updateHud();return mesh}
+const debris=[];function clearDebris(){debris.forEach(({mesh})=>{scene.remove(mesh);mesh.geometry.dispose();const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];materials.forEach(material=>material.dispose())});debris.length=0}
+function addAsteroid(position){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(THREE.MathUtils.randFloat(.22,.62),1),new THREE.MeshStandardMaterial({color:0x8c8790,roughness:1,flatShading:true}));mesh.position.copy(position||new THREE.Vector3(THREE.MathUtils.randFloat(-13,13),THREE.MathUtils.randFloat(-7,7),THREE.MathUtils.randFloat(-13,13)));mesh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(mesh);debris.push({mesh,spin:new THREE.Vector3(Math.random()*.01,Math.random()*.015,Math.random()*.01)});objects++;updateHud();return mesh}
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let beam=null,flash=0;
 const selectionHalo=new THREE.Mesh(new THREE.TorusGeometry(1.16,.018,8,96),new THREE.MeshBasicMaterial({color:0xc9bdff,transparent:true,opacity:.9,depthWrite:false}));selectionHalo.rotation.x=Math.PI/2;selectionHalo.visible=false;
 let moveMode=false,dragState=null;const defaultAutoRotate=controls.autoRotate;
@@ -253,7 +254,7 @@ canvas.addEventListener('pointerup',finishPlanetDrag);
 canvas.addEventListener('pointercancel',finishPlanetDrag);
 document.querySelector('#move-mode').addEventListener('click',()=>setMoveMode(!moveMode));
 document.querySelector('#star-size').addEventListener('input',e=>document.querySelector('#star-size-value').textContent=Number(e.target.value).toFixed(2));document.querySelector('#star-brightness').addEventListener('input',e=>document.querySelector('#star-brightness-value').textContent=Number(e.target.value).toFixed(1)+'×');document.querySelector('#apply-star').addEventListener('click',applyStarEdits);document.querySelector('#remove-star').addEventListener('click',removeStar);
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')document.querySelector('#reset-camera').click();if(e.key==='Escape')document.querySelector('#dev-panel').hidden=true});
+addEventListener('keydown',e=>{const target=e.target,typing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='r')document.querySelector('#reset-camera').click();if(e.key==='Escape')document.querySelector('#dev-panel').hidden=true});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 
 /* Universe persistence, dynamic catalog and keyboard shortcuts */
@@ -347,7 +348,7 @@ function loadUniverse(){try{const data=JSON.parse(localStorage.getItem('cosmos-u
 function resetUniverse(){
   clearCreatedStars();Object.keys(civilizationStates).forEach(k=>delete civilizationStates[k]);Object.values(planets).forEach(p=>disposeObjectTree(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
   clearSatellites()
-  debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
+  clearDebris();
   createSolarSystem();currentPlanet='Earth';coins=0;energy=100;objects=Object.keys(planets).length;unlocked=new Set(['Earth','Mars']);infinite=false;allTools=false;controls.target.set(0,0,0);camera.position.set(0,9,24);refreshPlanetList();selectPlanet('Earth');updateHud();saveUniverse();toast('Fresh universe initialized');
 }
 
@@ -373,7 +374,7 @@ function importUniverseFile(file){
       if(new Set(clean.map(p=>p.name)).size!==clean.length)throw new Error('Duplicate planet names');
       clearCreatedStars();Object.keys(civilizationStates).forEach(k=>delete civilizationStates[k]);Object.values(planets).forEach(p=>disposeObjectTree(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
       clearSatellites()
-      debris.forEach(d=>scene.remove(d.mesh));debris.length=0;
+      clearDebris();
       clean.forEach(p=>makePlanet(p.name,{...p,clouds:p.clouds}));if(data.civilizations&&typeof data.civilizations==='object')Object.entries(data.civilizations).forEach(([name,state])=>{if(planets[name]&&state&&Number.isFinite(Number(state.level)))civilizationStates[name]={level:THREE.MathUtils.clamp(Number(state.level),1,5),contacts:Math.max(0,Math.min(99999,Number(state.contacts)||0)),population:Math.max(0,Math.min(999999,Number(state.population)||0)),settlements:THREE.MathUtils.clamp(Number(state.settlements)||2,2,6),lastContact:typeof state.lastContact==='string'?state.lastContact:null,lastUpdated:Number.isFinite(Number(state.lastUpdated))?Number(state.lastUpdated):Date.now(),events:Array.isArray(state.events)?state.events.filter(e=>e&&typeof e.text==='string'&&Number.isFinite(Number(e.time))).slice(0,8):[],technology:THREE.MathUtils.clamp(Number(state.technology)||Number(state.level)||1,1,5),tradePartners:Array.isArray(state.tradePartners)?state.tradePartners.filter(n=>typeof n==='string'&&n!==name&&clean.some(p=>p.name===n)).slice(0,100):[],diplomacyPartners:Array.isArray(state.diplomacyPartners)?state.diplomacyPartners.filter(n=>typeof n==='string'&&n!==name&&clean.some(p=>p.name===n)).slice(0,100):[],supplies:THREE.MathUtils.clamp(Number.isFinite(Number(state.supplies))?Number(state.supplies):100,0,999999),research:THREE.MathUtils.clamp(Number.isFinite(Number(state.research))?Number(state.research):20,0,999999),prosperity:THREE.MathUtils.clamp(Number.isFinite(Number(state.prosperity))?Number(state.prosperity):50,0,100),lastEconomyUpdate:Number.isFinite(Number(state.lastEconomyUpdate))?Number(state.lastEconomyUpdate):Date.now(),cityStyle:['dome','spire','terrace','crystal','temple'].includes(state.cityStyle)?state.cityStyle:null}});Object.keys(planets).forEach(rebuildCivilizationSites);rebuildTradeRoutes();
       if(Array.isArray(data.stars))data.stars.slice(0,100).forEach(s=>{if(s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.position)&&s.position.length===3&&s.position.every(v=>Number.isFinite(v)&&Math.abs(v)<=100))createStar({name:s.name,color:s.color,size:s.size,brightness:s.brightness,position:s.position})});
       coins=Math.max(0,Math.min(100000000,Number(data.coins)||0));energy=THREE.MathUtils.clamp(Number(data.energy)||0,0,100);
