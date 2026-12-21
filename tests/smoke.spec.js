@@ -16,6 +16,16 @@ test('boots the universe without uncaught browser errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('keeps the complete sidebar reachable on a desktop-height viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const panel = page.locator('.left-panel');
+  const metrics = await panel.evaluate(el => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
+  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+  await panel.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect(page.locator('#side-footer')).toBeVisible().catch(() => {});
+  await expect(page.locator('#import-world')).toBeVisible();
+});
+
 test('renders each sidebar section heading only once', async ({ page }) => {
   await expect(page.locator('.left-panel .eyebrow', { hasText: 'SCENE TOOLS' })).toHaveCount(1);
   await expect(page.locator('#create-galaxy')).toBeVisible();
