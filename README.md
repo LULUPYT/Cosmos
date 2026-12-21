@@ -12,6 +12,7 @@ A browser-based 3D universe playground built with Three.js.
 - Civilization progress, settlement counts, event history, and modest capped offline population growth persist in each local galaxy save.
 - Five city architecture styles, resident movement, technology tiers, and interplanetary trade routes.
 - Trade routes deliver supplies and research over time; civilization economies and prosperity persist locally, with offline deliveries capped to eight hours.
+- Civilizations can form persistent diplomatic alliances through established trade partners; alliances grant a small research and prosperity bonus and are recorded in event history.
 - Local save/restore and JSON universe import/export.
 - Responsive glass-style interface and cinematic intro.
 
