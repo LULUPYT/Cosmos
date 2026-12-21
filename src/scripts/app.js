@@ -47,6 +47,8 @@ function toggleOrbitGuides(){showOrbits=!showOrbits;satellites.forEach(s=>s.guid
 
 const debris=[];function addAsteroid(position){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(THREE.MathUtils.randFloat(.22,.62),1),new THREE.MeshStandardMaterial({color:0x8c8790,roughness:1,flatShading:true}));mesh.position.copy(position||new THREE.Vector3(THREE.MathUtils.randFloat(-13,13),THREE.MathUtils.randFloat(-7,7),THREE.MathUtils.randFloat(-13,13)));mesh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(mesh);debris.push({mesh,spin:new THREE.Vector3(Math.random()*.01,Math.random()*.015,Math.random()*.01)});objects++;updateHud();return mesh}
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let beam=null,flash=0;
+const selectionHalo=new THREE.Mesh(new THREE.TorusGeometry(1.16,.018,8,96),new THREE.MeshBasicMaterial({color:0xc9bdff,transparent:true,opacity:.9,depthWrite:false}));selectionHalo.rotation.x=Math.PI/2;selectionHalo.visible=false;
+let moveMode=false,dragState=null;
 function pulse(){if(beam)scene.remove(beam);const from=new THREE.Vector3(-15,8,-12),to=planets[currentPlanet]?.group.position.clone()||new THREE.Vector3();const geo=new THREE.BufferGeometry().setFromPoints([from,to]);beam=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xb7a5ff,transparent:true,opacity:1}));scene.add(beam);flash=1;setTimeout(()=>{if(beam){scene.remove(beam);beam=null}},650);coins+=infinite?0:25;energy=Math.max(0,energy-8);updateHud();toast('Energy pulse simulated · +25 CR')}
 function launchAsteroid(){const p=planets[currentPlanet].group.position;const a=addAsteroid(new THREE.Vector3(p.x+THREE.MathUtils.randFloat(-12,12),p.y+THREE.MathUtils.randFloat(7,12),p.z+THREE.MathUtils.randFloat(8,14)));const target=p.clone();const direction=target.sub(a.position).normalize();a.userData.velocity=direction.multiplyScalar(.24);coins+=infinite?0:40;updateHud();toast('Asteroid launched · +40 CR')}
 function destroyPlanet(){const p=planets[currentPlanet];if(!p)return;p.body.material.emissive.set(0x6a1725);p.body.material.emissiveIntensity=2;flash=1.5;coins+=infinite?0:250;energy=Math.max(0,energy-25);updateHud();toast('Planetary impact simulation · +250 CR');setTimeout(()=>{p.body.material.emissive.set(0x071323);p.body.material.emissiveIntensity=.3},1300)}
@@ -56,10 +58,67 @@ function selectPlanetLegacy(name){if(!planets[name])return;if(!unlocked.has(name
 let autosaveTimer;function queueAutosave(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>{try{localStorage.setItem('cosmos-universe-v1',JSON.stringify(universeSnapshot()))}catch(err){/* storage is optional */}},450)}
 function updateHud(){document.querySelector('#coins').textContent=infinite?'∞':coins.toLocaleString('en-US');document.querySelector('#object-count').textContent=String(objects).padStart(2,'0');document.querySelector('#energy-value').innerHTML=energy+'<span>%</span>';document.querySelector('#discovery-value').innerHTML=unlocked.size+'<span>/'+Object.keys(planets).length+'</span>';document.querySelector('#scale-value').textContent=(24/camera.position.distanceTo(controls.target)).toFixed(1)+'×';queueAutosave()}
 let toastTimer;function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100)}
-document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('#action-kicker').textContent=mode.toUpperCase()+' MODE';document.querySelector('#action-title').innerHTML=mode==='creator'?'Shape the<br><em>unknown.</em>':'Test the<br><em>cosmos.</em>';document.querySelector('#action-copy').textContent=mode==='creator'?'Place celestial bodies and compose a universe that is yours.':'Run cinematic cosmic experiments in a safe simulation.';document.querySelector('#creator-actions').hidden=mode!=='creator';document.querySelector('#destroy-actions').hidden=mode!=='destroyer';toast(mode==='creator'?'Creator mode enabled':'Destroyer mode enabled')}));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;if(mode!=='creator'&&moveMode)setMoveMode(false);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('#action-kicker').textContent=mode.toUpperCase()+' MODE';document.querySelector('#action-title').innerHTML=mode==='creator'?'Shape the<br><em>unknown.</em>':'Test the<br><em>cosmos.</em>';document.querySelector('#action-copy').textContent=mode==='creator'?'Place celestial bodies and compose a universe that is yours.':'Run cinematic cosmic experiments in a safe simulation.';document.querySelector('#creator-actions').hidden=mode!=='creator';document.querySelector('#destroy-actions').hidden=mode!=='destroyer';toast(mode==='creator'?'Creator mode enabled':'Destroyer mode enabled')}));
 document.querySelectorAll('[data-planet]').forEach(b=>b.addEventListener('click',()=>selectPlanet(b.dataset.planet)));document.querySelector('#add-moon').onclick=addMoon;document.querySelector('#add-asteroid').onclick=()=>addAsteroid();document.querySelector('#reset-camera').onclick=()=>{camera.position.set(0,9,24);controls.target.set(0,0,0);toast('Camera view reset')};document.querySelector('#create-star').onclick=createStar;document.querySelector('#create-planet').onclick=createPlanet;document.querySelector('#launch-asteroid').onclick=launchAsteroid;document.querySelector('#fire-beam').onclick=pulse;document.querySelector('#remove-moon').onclick=removeMoon;document.querySelector('#toggle-orbits').onclick=toggleOrbitGuides;document.querySelector('#orbit-radius').addEventListener('input',e=>document.querySelector('#orbit-radius-value').textContent=Number(e.target.value).toFixed(1));document.querySelector('#infinite-coins').onclick=()=>{infinite=true;coins=999999;updateHud();toast('Infinite credits enabled')};document.querySelector('#unlock-all').onclick=()=>{allTools=true;Object.keys(planets).forEach(n=>unlocked.add(n));document.querySelectorAll('.planet-row').forEach(b=>b.classList.remove('locked'));updateHud();toast('All celestial bodies unlocked')};document.querySelector('#unlock-tools').onclick=()=>{allTools=true;toast('All demo tools enabled')};document.querySelector('#demo-reset').onclick=()=>{infinite=false;allTools=false;coins=0;energy=100;unlocked=new Set(['Earth','Mars']);updateHud();toast('Demo state reset')};document.querySelector('#close-dev').onclick=()=>document.querySelector('#dev-panel').hidden=true;
 let taps=0,tapTimer;document.querySelector('#dev-hotspot').addEventListener('click',()=>{taps++;clearTimeout(tapTimer);if(taps>=2){const panel=document.querySelector('#dev-panel');panel.hidden=!panel.hidden;taps=0;return}tapTimer=setTimeout(()=>taps=0,850)});
-canvas.addEventListener('pointerdown',e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(Object.values(planets).map(p=>p.body));if(hits.length){const name=Object.keys(planets).find(k=>planets[k].body===hits[0].object);if(name)selectPlanet(name)}});
+function setMoveMode(enabled){
+  moveMode=!!enabled&&mode==='creator';
+  const button=document.querySelector('#move-mode');
+  button.setAttribute('aria-pressed',String(moveMode));
+  button.classList.toggle('move-active',moveMode);
+  button.innerHTML='<span>↔</span> Move planets <kbd>'+(moveMode?'ON':'OFF')+'</kbd>';
+  canvas.style.cursor=moveMode?'crosshair':'grab';
+  if(!moveMode&&dragState){dragState=null;controls.enabled=true}
+  toast(moveMode?'Move mode enabled · drag a planet':'Move mode disabled');
+}
+function updatePlanetEditorPosition(planet){
+  ['x','y','z'].forEach((axis,i)=>{const input=document.querySelector('#edit-'+axis);if(input)input.value=planet.group.position.toArray()[i].toFixed(1)});
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(Object.values(planets).map(p=>p.body),false);
+  if(!hits.length)return;
+  const name=Object.keys(planets).find(k=>planets[k].body===hits[0].object);
+  if(!name)return;
+  selectPlanet(name);
+  if(moveMode&&mode==='creator'){
+    const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-planets[name].group.position.y);
+    const point=new THREE.Vector3();
+    if(raycaster.ray.intersectPlane(plane,point)){
+      dragState={name,plane,offset:planets[name].group.position.clone().sub(point)};
+      controls.enabled=false;
+      canvas.setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }else{
+    e.stopPropagation();
+  }
+},true);
+canvas.addEventListener('pointermove',e=>{
+  if(!dragState)return;
+  pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const point=new THREE.Vector3();
+  if(!raycaster.ray.intersectPlane(dragState.plane,point))return;
+  const planet=planets[dragState.name];if(!planet){dragState=null;controls.enabled=true;return}
+  planet.group.position.copy(point.add(dragState.offset));
+  updatePlanetEditorPosition(planet);
+  controls.target.copy(planet.group.position);
+  updateHud();
+});
+function finishPlanetDrag(e){
+  if(!dragState)return;
+  dragState=null;controls.enabled=true;
+  if(e?.pointerId!==undefined&&canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+  const planet=planets[currentPlanet];if(planet)updatePlanetEditorPosition(planet);
+  saveUniverse();toast('Planet position updated');
+}
+canvas.addEventListener('pointerup',finishPlanetDrag);
+canvas.addEventListener('pointercancel',finishPlanetDrag);
+document.querySelector('#move-mode').addEventListener('click',()=>setMoveMode(!moveMode));
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')document.querySelector('#reset-camera').click();if(e.key==='Escape')document.querySelector('#dev-panel').hidden=true});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 
@@ -76,7 +135,12 @@ function refreshPlanetList(){
 function selectPlanet(name){
   if(!planets[name])return;
   if(!unlocked.has(name)&&!allTools){const cost=name==='Jupiter'?400:name==='Saturn'?700:300;if(coins<cost){toast('Not enough credits · need '+cost+' CR');return}coins-=cost;unlocked.add(name);toast(name+' unlocked')}
-  currentPlanet=name;refreshPlanetList();populatePlanetEditor();updateSatelliteHud();updateSatelliteHud();document.querySelector('#object-title').innerHTML=name+' <span class="object-tag">PLANET</span>';document.querySelector('#world-name').textContent=name.toUpperCase()+' SYSTEM';controls.target.copy(planets[name].group.position);updateHud();
+  currentPlanet=name;refreshPlanetList();populatePlanetEditor();updateSatelliteHud();
+  document.querySelector('#object-title').innerHTML=name+' <span class="object-tag">PLANET</span>';
+  document.querySelector('#world-name').textContent=name.toUpperCase()+' SYSTEM';
+  controls.target.copy(planets[name].group.position);
+  selectionHalo.parent?.remove(selectionHalo);planets[name].group.add(selectionHalo);selectionHalo.scale.setScalar(planets[name].radius*1.28);selectionHalo.visible=true;
+  updateHud();
 }
 function createPlanet(){
   const name='World-'+(Object.keys(planets).length+1);const color=new THREE.Color().setHSL(Math.random(),.55,.55);
