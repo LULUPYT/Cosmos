@@ -154,7 +154,7 @@ test('records civilization events and simulates modest offline population growth
 test('opens persistent trade routes and advances technology between worlds', async ({ page }) => {
   await page.locator('[data-planet="Earth"]').click();
   await page.locator('#civilization-trade').click();
-  await expect(page.locator('#civilization-population')).toContainText('1 trade links');
+  await expect(page.locator('#civilization-population')).toContainText('1 trade link');
   await expect(page.locator('#civilization-tech')).toContainText('TIER 2');
   await expect(page.locator('#civilization-city')).toContainText('DOME');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-galaxies-v1')).galaxies.find(g => g.id === 'galaxy-home').data.civilizations);
@@ -164,6 +164,6 @@ test('opens persistent trade routes and advances technology between worlds', asy
   expect(saved.Mercury.cityStyle).toBe('terrace');
   await page.reload();
   await page.locator('[data-planet="Earth"]').click();
-  await expect(page.locator('#civilization-population')).toContainText('1 trade links');
+  await expect(page.locator('#civilization-population')).toContainText('1 trade link');
   await expect(page.locator('#civilization-tech')).toContainText('TIER 2');
 });
