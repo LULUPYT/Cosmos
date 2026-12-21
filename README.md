@@ -14,7 +14,7 @@ A browser-based 3D universe playground built with Three.js.
 - Trade routes deliver supplies and research over time; civilization economies and prosperity persist locally, with offline deliveries capped to eight hours.
 - Civilizations can form persistent diplomatic alliances through established trade partners; alliances grant a small research and prosperity bonus and are recorded in event history.
 - Technology can also be advanced through dedicated research spending, with tier-specific milestones, prosperity rewards, and persistent progression up to tier five.
-- Local save/restore and JSON universe import/export.
+- Local save/restore and JSON universe import/export with malformed-file rejection and safe text rendering for imported object names.
 - Responsive glass-style interface and cinematic intro.
 
 ## Run locally
