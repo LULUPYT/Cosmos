@@ -522,3 +522,17 @@ test('cleans up satellite visuals safely across repeated add and remove cycles',
   await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
   expect(errors).toEqual([]);
 });
+
+
+test('rejects duplicate galaxy IDs in a corrupted local catalog', async ({ page }) => {
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    saved.galaxies.push({ ...saved.galaxies[0], name: 'Duplicate entry' });
+    localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(saved));
+  });
+  await page.reload();
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#galaxy-count')).toContainText('01 / 12');
+  await expect(page.locator('#galaxy-select option')).toHaveCount(1);
+});
