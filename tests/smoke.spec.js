@@ -536,3 +536,20 @@ test('rejects duplicate galaxy IDs in a corrupted local catalog', async ({ page 
   await expect(page.locator('#galaxy-count')).toContainText('01 / 12');
   await expect(page.locator('#galaxy-select option')).toHaveCount(1);
 });
+
+
+test('keeps galaxy controls usable when browser storage is unavailable', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key === 'cosmos-galaxies-v1') throw new DOMException('Storage quota exceeded', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await page.locator('#create-galaxy').click();
+  await expect(page.locator('#galaxy-count')).toContainText('02 / 12');
+  await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-1');
+  expect(errors).toEqual([]);
+});
