@@ -44,3 +44,6 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 
 /* Civilization development panel and surface settlements */
 .civilization-status{margin-top:11px;padding-top:10px;border-top:1px solid rgba(201,190,255,.13)}.civilization-level{font:8px 'DM Mono';letter-spacing:.1em;color:#c5b7ff}.civilization-population{margin-top:5px;color:#9299b6;font-size:8px}.civilization-contact{padding:8px 9px;margin-top:9px;font-size:9px;border-color:#b9a9ff38;background:linear-gradient(100deg,#a18aff15,#ffffff06)}.civilization-contact:hover{border-color:#b9a9ff88}
+
+/* Civilization history and offline growth */
+.civilization-events{display:grid;gap:5px;margin-top:9px}.civilization-event{display:grid;grid-template-columns:5px minmax(0,1fr) auto;align-items:center;gap:7px;padding:5px 6px;border-radius:5px;background:#ffffff05;color:#aab0c9;font-size:8px;line-height:1.35}.civilization-event i{width:4px;height:4px;border-radius:50%;background:#a99aff;box-shadow:0 0 7px #a99aff}.civilization-event time{font:7px 'DM Mono';color:#6f7694;white-space:nowrap}
