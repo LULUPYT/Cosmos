@@ -351,7 +351,8 @@ function importUniverseFile(file){
       const data=JSON.parse(String(reader.result||''));
       if(!data||data.version!==1||!Array.isArray(data.planets)||data.planets.length<1||data.planets.length>100)throw new Error('Unsupported universe');
       const clean=data.planets.map(p=>{
-        if(!p||typeof p.name!=='string'||p.name.length>32||!Array.isArray(p.position)||p.position.length!==3||!p.position.every(Number.isFinite)||!Number.isFinite(Number(p.radius))||Number(p.radius)<.25||Number(p.radius)>12)throw new Error('Invalid planet');
+        const validColor=(typeof p?.color==='number'&&Number.isInteger(p.color)&&p.color>=0&&p.color<=0xffffff)||(typeof p?.color==='string'&&p.color.length<=40&&CSS.supports('color',p.color));
+        if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.length>32||p.name!==p.name.trim()||/[\\u0000-\\u001f\\u007f]/.test(p.name)||!Array.isArray(p.position)||p.position.length!==3||!p.position.every(v=>Number.isFinite(v)&&Math.abs(v)<=100)||!Number.isFinite(Number(p.radius))||Number(p.radius)<.25||Number(p.radius)>12||!validColor)throw new Error('Invalid planet');
         return {name:p.name,color:new THREE.Color(p.color),radius:Number(p.radius),position:p.position,ring:!!p.ring,clouds:!!p.clouds};
       });
       if(new Set(clean.map(p=>p.name)).size!==clean.length)throw new Error('Duplicate planet names');
