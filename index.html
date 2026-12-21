@@ -22,6 +22,14 @@
       <div class="eyebrow">EXPLORATION</div>
       <button class="nav-item active" data-mode="creator"><span>✧</span><span><b>Creator</b><small>Build your universe</small></span></button>
       <button class="nav-item" data-mode="destroyer"><span>⌁</span><span><b>Destroyer</b><small>Cosmic experiments</small></span></button>
+
+      <div class="panel-line"></div>
+      <div class="galaxy-manager">
+        <div class="eyebrow">GALAXY NETWORK</div>
+        <select id="galaxy-select" aria-label="Active galaxy"></select>
+        <div class="galaxy-meta"><span id="galaxy-count">01 / 12 GALAXIES</span><b id="galaxy-multiplier">×1.0 CREDITS</b></div>
+        <div class="galaxy-actions"><button class="tool-row" id="create-galaxy"><span>＋</span> New galaxy</button><button class="tool-row" id="rename-galaxy"><span>✎</span> Rename</button><button class="tool-row" id="delete-galaxy"><span>−</span> Delete galaxy</button></div>
+      </div>
       <div class="panel-line"></div>
       <div class="eyebrow">CELESTIAL BODIES</div>
       <div class="planet-list" id="planet-list">
