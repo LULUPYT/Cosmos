@@ -4,6 +4,8 @@ async function unlockAllPlanets(page) {
   await page.locator('#dev-hotspot').click();
   await page.locator('#dev-hotspot').click();
   await page.locator('#unlock-all').click();
+  await page.locator('#close-dev').click();
+  await expect(page.locator('#dev-panel')).toBeHidden();
 }
 
 test.beforeEach(async ({ page }) => {
