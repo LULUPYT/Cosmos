@@ -32,7 +32,7 @@
       </div>
       <div class="panel-line"></div>
       <div class="eyebrow">SCENE TOOLS</div>
-      <button class="tool-row" id="add-moon"><span>☾</span> Add moon <kbd>＋</kbd></button>
+      <button class="tool-row" id="add-moon"><span>☾</span> Add satellite <kbd>＋</kbd></button>
       <button class="tool-row" id="add-asteroid"><span>✦</span> Add asteroid <kbd>＋</kbd></button>
       <button class="tool-row" id="reset-camera"><span>◎</span> Reset view <kbd>R</kbd></button><button class="tool-row" id="save-world"><span>▣</span> Save universe <kbd>S</kbd></button><button class="tool-row" id="load-world"><span>↶</span> Load universe <kbd>L</kbd></button><button class="tool-row" id="reset-world"><span>↺</span> New universe</button><button class="tool-row" id="export-world"><span>⇩</span> Export universe</button><button class="tool-row" id="import-world"><span>⇧</span> Import universe</button><input id="import-file" type="file" accept="application/json,.json" hidden>
       <div class="side-footer"><span class="live-dot"></span> SYSTEM ONLINE <span>v0.1.0</span></div>
@@ -47,7 +47,7 @@
           <label class="editor-field"><span>COLOR</span><input id="edit-color" type="color" value="#287cb4"></label>
         </div>
         <div class="editor-coords"><label class="editor-field"><span>POSITION X</span><input id="edit-x" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Y</span><input id="edit-y" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Z</span><input id="edit-z" type="number" min="-100" max="100" step="0.5"></label></div>
-        <button class="primary-btn editor-apply" id="apply-planet">Apply changes</button>
+        <div class="satellite-tools"><div class="satellite-heading"><span>ORBITAL SYSTEM</span><b id="satellite-count">0 SATELLITES</b></div><label class="editor-field"><span>NEXT ORBIT DISTANCE <b id="orbit-radius-value">4.0</b></span><input id="orbit-radius" type="range" min="2" max="12" step="0.5" value="4"></label><button class="secondary-btn" id="toggle-orbits" type="button">◎ Hide orbital paths</button></div><button class="primary-btn editor-apply" id="apply-planet">Apply changes</button>
       </div>
       <div class="action-card glass" id="action-card"><div class="eyebrow" id="action-kicker">CREATOR MODE</div><h2 id="action-title">Shape the<br><em>unknown.</em></h2><p id="action-copy">Place celestial bodies and compose a universe that is yours.</p><div id="creator-actions"><button class="primary-btn" id="create-star">＋ Create star</button><button class="secondary-btn" id="create-planet">＋ Create planet</button></div><div id="destroy-actions" hidden><button class="danger-btn" id="launch-asteroid">↗ Launch asteroid</button><button class="secondary-btn" id="fire-beam">✧ Energy pulse</button><button class="secondary-btn" id="remove-moon">− Remove moon</button></div></div>
     </section>
