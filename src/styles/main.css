@@ -41,3 +41,6 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 .life-card{position:relative;overflow:hidden}.life-card::after{content:"";position:absolute;top:0;right:0;width:54px;height:54px;background:radial-gradient(circle,rgba(170,150,255,.13),transparent 72%);pointer-events:none}
 .life-entry{transition:background .2s ease,border-color .2s ease,transform .2s ease}.life-entry:hover{background:#ffffff0b;border-color:#b9a9ff35;transform:translateX(2px)}
 .life-level{display:flex;align-items:center;gap:6px}.life-level::before{content:"";width:5px;height:5px;border-radius:50%;background:#a99aff;box-shadow:0 0 9px #a99aff;flex:none}
+
+/* Civilization development panel and surface settlements */
+.civilization-status{margin-top:11px;padding-top:10px;border-top:1px solid rgba(201,190,255,.13)}.civilization-level{font:8px 'DM Mono';letter-spacing:.1em;color:#c5b7ff}.civilization-population{margin-top:5px;color:#9299b6;font-size:8px}.civilization-contact{padding:8px 9px;margin-top:9px;font-size:9px;border-color:#b9a9ff38;background:linear-gradient(100deg,#a18aff15,#ffffff06)}.civilization-contact:hover{border-color:#b9a9ff88}
