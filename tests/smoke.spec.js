@@ -276,3 +276,24 @@ test('enforces the twelve-galaxy network limit without losing the active galaxy'
   await expect(page.locator('#galaxy-count')).toContainText('12 / 12');
   await expect(page.locator('#galaxy-select option')).toHaveCount(12);
 });
+
+
+test('renders imported celestial names as text instead of interpreting markup', async ({ page }) => {
+  const name = '<img src=x>';
+  await page.locator('#import-file').setInputFiles({
+    name: 'custom-universe.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      version: 1,
+      planets: [{ name, radius: 1, position: [0, 0, 0], color: '#ffffff' }],
+      currentPlanet: name,
+      unlocked: [name],
+      coins: 0,
+      energy: 100,
+      objects: 1
+    }))
+  });
+  await expect(page.locator('#object-title')).toContainText(name);
+  await expect(page.locator('#object-title img')).toHaveCount(0);
+  await expect(page.locator('#planet-list img')).toHaveCount(0);
+});
