@@ -811,3 +811,18 @@ test('creates, saves and safely removes player-made planets', async ({ page }) =
   await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
 });
 
+
+test('customizes satellite orbit, speed, size and color with persistence', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.addSatellite('Earth', {
+    name: 'Тестовый спутник', orbitRadius: 5, speed: 0.01, size: 0.4, color: '#88ccff', silent: true
+  }));
+  expect(await page.evaluate(() => window.COSMOS_GAME.configureSatellite(0, {
+    orbitRadius: 7.5, speed: 0.02, size: 0.72, color: '#bb88ff'
+  }))).toBe(true);
+  const configured = await page.evaluate(() => window.COSMOS_GAME.getSatellites()[0]);
+  expect(configured).toMatchObject({name:'Тестовый спутник',orbitRadius:7.5,speed:0.02,size:0.72,color:'#bb88ff'});
+  await page.reload();
+  const restored = await page.evaluate(() => window.COSMOS_GAME.getSatellites()[0]);
+  expect(restored).toMatchObject({name:'Тестовый спутник',orbitRadius:7.5,speed:0.02,size:0.72,color:'#bb88ff'});
+});
+
