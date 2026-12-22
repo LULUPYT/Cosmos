@@ -809,6 +809,21 @@ test('creates configurable custom planets and stars with validated names and coo
   });
 });
 
+test('creates comets and asteroid belts with orbital motion and persistence', async ({ page }) => {
+  await page.waitForTimeout(300);
+  const created = await page.evaluate(() => ({
+    comet: window.COSMOS_GAME.createComet({name:'Тестовая комета',center:[2,1,-3],radius:22,speed:.014,size:.4,color:'#aaddff',phase:.7,inclination:18}),
+    belt: window.COSMOS_GAME.createAsteroidBelt({name:'Тестовый пояс',center:[-4,2,5],innerRadius:8,outerRadius:14,count:220,color:'#cbaa88',tilt:12,speed:.003})
+  }));
+  expect(created.comet).toBeTruthy();
+  expect(created.belt).toBeTruthy();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedComets())).some(x => x.name === 'Тестовая комета')).toBeTruthy();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x => x.name === 'Тестовый пояс' && x.count === 220)).toBeTruthy();
+  await page.reload();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedComets())).some(x => x.name === 'Тестовая комета' && x.radius === 22)).toBeTruthy();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x => x.name === 'Тестовый пояс' && x.outerRadius === 14)).toBeTruthy();
+});
+
 test('creates a binary star pair with orbital motion and persistence', async ({ page }) => {
   await page.waitForTimeout(300);
   const result = await page.evaluate(() => window.COSMOS_GAME.createBinaryStarSystem({name:'Тестовая пара',center:[6,2,-4],radius:4,speed:.02,size:.6,brightness:1.4}));
