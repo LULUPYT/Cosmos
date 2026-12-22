@@ -691,6 +691,7 @@ test('lets the destroyer arsenal select an unlocked planet as its target', async
 test('rebirth resets unlock progress but preserves custom galaxies and their worlds', async ({ page }) => {
   const before = await page.evaluate(() => {
     window.COSMOS_GAME.createGalaxy();
+    window.COSMOS_GAME.switchGalaxy('galaxy-home');
     window.COSMOS_GAME.setCoins(98765);
     window.COSMOS_GAME.addWorld('UserWorld-Legacy');
     return window.COSMOS_GAME.getGalaxyCatalog();
@@ -710,4 +711,5 @@ test('rebirth resets unlock progress but preserves custom galaxies and their wor
   const reopened = await page.evaluate(() => window.COSMOS_GAME.unlockProgressionGalaxy(0));
   expect(reopened).toBe(true);
   expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog())).toEqual(before);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getUnlocked())).toContain('Astra-2');
 });
