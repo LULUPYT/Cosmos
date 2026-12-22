@@ -917,3 +917,27 @@ test('generates a complete star system with persistent orbiting planets', async 
   expect(after).toEqual(before);
   expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().map(star => star.name))).toContain(system.star);
 });
+
+test('configures galaxy density, spiral arms and radius with persistence and validation', async ({ page }) => {
+  const configured = await page.evaluate(() => window.COSMOS_GAME.configureGalaxyStructure({
+    density: 3200, arms: 7, radius: 160
+  }));
+  expect(configured).toEqual({ density: 3200, arms: 7, radius: 160 });
+  expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog()[0])).toMatchObject({
+    density: 3200, arms: 7, radius: 160
+  });
+  await page.reload();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog()[0])).toMatchObject({
+    density: 3200, arms: 7, radius: 160
+  });
+  expect(await page.evaluate(() => window.COSMOS_GAME.configureGalaxyStructure({
+    density: 100, arms: 12, radius: 250
+  }))).toBe(false);
+  await page.locator('#galaxy-density').fill('4100');
+  await page.locator('#galaxy-arms').fill('4');
+  await page.locator('#galaxy-radius').fill('90');
+  await page.locator('#apply-galaxy-structure').click();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog()[0])).toMatchObject({
+    density: 4100, arms: 4, radius: 90
+  });
+});
