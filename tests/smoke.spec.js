@@ -845,5 +845,7 @@ test('creates a custom star-centered planet orbit and restores it after reload',
     starName:'Тестовая звезда',radius:18,speed:0.012,inclination:24,phase:0.75
   });
   expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().map(star => star.name))).toContain('Тестовая звезда');
+  expect(await page.evaluate(() => window.COSMOS_GAME.removeCreatedStar('Тестовая звезда'))).toBe(true);
+  expect(await page.evaluate(name => window.COSMOS_GAME.getPlanetOrbit(name), planet)).toBeNull();
 });
 
