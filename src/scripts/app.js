@@ -270,7 +270,7 @@ function refreshPlanetList(){
 function selectPlanet(name){
   if(!planets[name])return;
   if(!unlocked.has(name)&&!allTools){const cost=name==='Jupiter'?400:name==='Saturn'?700:300;if(coins<cost){toast('Not enough credits · need '+cost+' CR');return}coins-=cost;unlocked.add(name);toast(name+' unlocked')}
-  currentPlanet=name;selectedStarId=null;document.querySelector('#star-editor').hidden=true;document.querySelector('#planet-editor').hidden=false;refreshPlanetList();populatePlanetEditor();updateSatelliteHud();
+  currentPlanet=name;selectedStarId=null;document.querySelector('#star-editor').hidden=true;document.querySelector('#planet-editor').hidden=false;document.querySelectorAll('.planet-row').forEach(row=>{const rowName=row.dataset.planet;row.classList.toggle('selected',rowName===name);if(unlocked.has(rowName)||allTools){row.classList.remove('locked');const meta=row.querySelector('small');if(meta){const list=row.closest('#planet-list')||row.closest('#galaxy-world-list');const index=list?[...list.querySelectorAll('.planet-row')].indexOf(row):0;meta.textContent=String(index+1).padStart(2,'0')}}});populatePlanetEditor();updateSatelliteHud();
   setObjectTitle(name,'PLANET');
   document.querySelector('#world-name').textContent=name.toUpperCase()+' SYSTEM';
   controls.target.copy(planets[name].group.position);
