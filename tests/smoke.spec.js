@@ -809,6 +809,44 @@ test('creates configurable custom planets and stars with validated names and coo
   });
 });
 
+test('edits custom planet appearance and star properties with validation and persistence', async ({ page }) => {
+  const planetName = await page.evaluate(() => window.COSMOS_GAME.createPlanet({
+    name: 'Редактор-мир', color: '#55aa88', radius: 2.4, position: [4, 2, -6], ring: false, clouds: true
+  }));
+  expect(planetName).toBe('Редактор-мир');
+  await page.locator('#edit-name').fill('Новый-мир');
+  await page.locator('#edit-size').fill('3.1');
+  await page.locator('#edit-color').fill('#aa66cc');
+  await page.locator('#edit-x').fill('15');
+  await page.locator('#edit-y').fill('-4');
+  await page.locator('#edit-z').fill('8');
+  await page.locator('#edit-ring').check();
+  await page.locator('#edit-clouds').uncheck();
+  await page.locator('#apply-planet').click();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getPlanetDetails())).toEqual({
+    name: 'Новый-мир', radius: 3.1, color: '#aa66cc', position: [15, -4, 8], ring: true, clouds: false
+  });
+  await page.reload();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getPlanetDetails('Новый-мир'))).toEqual({
+    name: 'Новый-мир', radius: 3.1, color: '#aa66cc', position: [15, -4, 8], ring: true, clouds: false
+  });
+
+  await page.evaluate(() => window.COSMOS_GAME.createStar({name:'Редактор-звезда',color:'#ffbb66',size:.7,brightness:1.2,position:[2,3,4]}));
+  await page.locator('#star-name').fill('Новая-звезда');
+  await page.locator('#star-size').fill('1.1');
+  await page.locator('#star-brightness').fill('2.2');
+  await page.locator('#star-color').fill('#66bbff');
+  await page.locator('#star-x').fill('-12');
+  await page.locator('#star-y').fill('5');
+  await page.locator('#star-z').fill('9');
+  await page.locator('#apply-star').click();
+  let star = await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().find(item => item.name === 'Новая-звезда'));
+  expect(star).toEqual({name:'Новая-звезда',position:[-12,5,9],size:1.1,brightness:2.2,color:'#66bbff'});
+  await page.reload();
+  star = await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().find(item => item.name === 'Новая-звезда'));
+  expect(star).toEqual({name:'Новая-звезда',position:[-12,5,9],size:1.1,brightness:2.2,color:'#66bbff'});
+});
+
 test('does not award coins for destroying a player-created planet', async ({ page }) => {
   const result = await page.evaluate(() => {
     const name = window.COSMOS_GAME.createPlanet();
