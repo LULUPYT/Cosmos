@@ -866,6 +866,24 @@ test('creates a custom star-centered planet orbit and restores it after reload',
 });
 
 
+test('creates star clusters with selected shape and restores all member stars after reload', async ({ page }) => {
+  const created = await page.evaluate(() => window.COSMOS_GAME.createStarCluster({
+    name:'Тестовое скопление',count:6,shape:'ring',spread:12,color:'#aabbff',center:[10,3,-7]
+  }));
+  expect(created).toMatchObject({name:'Тестовое скопление',shape:'ring',spread:12});
+  expect(created.stars).toHaveLength(6);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getStarClusters())).toHaveLength(1);
+  await page.reload();
+  const restored = await page.evaluate(() => window.COSMOS_GAME.getStarClusters());
+  expect(restored).toHaveLength(1);
+  expect(restored[0]).toMatchObject({name:'Тестовое скопление',shape:'ring',spread:12,center:[10,3,-7]});
+  expect(restored[0].stars).toEqual(created.stars);
+  expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedStars())).map(star => star.name)).toEqual(expect.arrayContaining(created.stars));
+  expect(await page.evaluate(() => window.COSMOS_GAME.removeStarCluster('Тестовое скопление'))).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getStarClusters())).toEqual([]);
+  expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedStars())).map(star => star.name)).not.toEqual(expect.arrayContaining(created.stars));
+});
+
 test('generates a complete star system with persistent orbiting planets', async ({ page }) => {
   const system = await page.evaluate(() => window.COSMOS_GAME.createStarSystem({
     planetCount: 4, position: [12, 2, -8], starColor: '#ffd28a'
