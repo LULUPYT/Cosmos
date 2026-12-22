@@ -23,7 +23,7 @@ test('boots the universe without uncaught browser errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.reload();
-  await expect(page.locator('#world-name')).toHaveText('СИСТЕМА ЗЕМЛИ');
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
   await expect(page.locator('#object-title')).toContainText('Earth');
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
