@@ -241,11 +241,11 @@ function createPlanetLegacy(){const name='Планета-'+(Object.keys(planets)
 function createStar(opts={}){if(createdStars.length>=100){toast('Достигнут предел звёзд (100)');return}const id=++starSequence,name=typeof opts.name==='string'?opts.name.slice(0,24):'Звезда-'+id,color=new THREE.Color(opts.color||'#dcd4ff'),size=THREE.MathUtils.clamp(Number(opts.size)||.5,.15,1.8),brightness=THREE.MathUtils.clamp(Number(opts.brightness)||1,.2,3),position=Array.isArray(opts.position)&&opts.position.length===3&&opts.position.every(Number.isFinite)?opts.position:[THREE.MathUtils.randFloat(-20,20),THREE.MathUtils.randFloat(-12,12),THREE.MathUtils.randFloat(-20,20)];const orb=new THREE.Mesh(new THREE.SphereGeometry(size,28,28),new THREE.MeshBasicMaterial({color}));orb.position.set(...position);const glow=new THREE.Mesh(new THREE.SphereGeometry(size*2.7,24,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13*brightness,depthWrite:false}));glow.position.copy(orb.position);const light=createdStars.filter(x=>x.light).length<10?new THREE.PointLight(color,18*brightness,32,1.7):null;if(light){light.position.copy(orb.position);scene.add(light)}scene.add(orb,glow);const record={id,name,orb,glow,light,size,brightness,color:'#'+color.getHexString()};createdStars.push(record);objects++;updateHud();selectStar(id);if(!isSwitchingGalaxy)saveUniverse();toast(name+' создана · система расширена');return record}
 function buildStarClusterVisual(record){
  if(record.visual){disposeObjectTree(record.visual);record.visual=null}
- const color=new THREE.Color(record.color||'#c5b5ff'),material=new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:.075,depthWrite:false});
+ const color=new THREE.Color(record.color||'#c5b5ff');
  let visual;
  if(record.shape==='ring'){visual=new THREE.Mesh(new THREE.TorusGeometry(record.spread,.035,6,72),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.18,depthWrite:false}));visual.rotation.x=Math.PI/2}
  else if(record.shape==='line'){const points=[new THREE.Vector3(-record.spread,0,0),new THREE.Vector3(record.spread,0,0)];visual=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color,transparent:true,opacity:.22,depthWrite:false}))}
- else visual=new THREE.Mesh(new THREE.SphereGeometry(record.spread,20,14),material);
+ else visual=new THREE.Mesh(new THREE.SphereGeometry(record.spread,20,14),new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:.075,depthWrite:false}));
  visual.position.set(...record.center);visual.name='star-cluster-'+record.name;visual.userData.starCluster=true;scene.add(visual);record.visual=visual;
 }
 function createStarCluster(opts={}){
