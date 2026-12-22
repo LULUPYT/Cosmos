@@ -355,10 +355,10 @@ function createStarSystem(opts={}){
  const created=[];
  for(let i=0;i<planetCount;i++){
   let index=1;while(planets['World-'+index])index++;
-  const name='World-'+index,radius=THREE.MathUtils.randFloat(.8,2.1),orbitRadius=6+i*4.5,phase=i/planetCount*Math.PI*2;
+  const name='World-'+index,radius=THREE.MathUtils.randFloat(.8,2.1),orbitRadius=6+i*4.5,phase=i/planetCount*Math.PI*2,inclination=(i%3-1)*8,tilt=inclination*Math.PI/180;
   const color=new THREE.Color().setHSL((.08+i*.137)%1,.58,.52);
-  makePlanet(name,{color,radius,position:[position[0]+Math.cos(phase)*orbitRadius,position[1],position[2]+Math.sin(phase)*orbitRadius],ring:i===3,clouds:i%2===0,customCreated:true,orbit:{starName,radius:orbitRadius,speed:.014-i*.0015,inclination:(i%3-1)*8,phase}});
-  unlocked.add(name);created.push(name);
+  makePlanet(name,{color,radius,position:[position[0]+Math.cos(phase)*orbitRadius,position[1]+Math.sin(phase)*Math.sin(tilt)*orbitRadius,position[2]+Math.sin(phase)*Math.cos(tilt)*orbitRadius],ring:i===3,clouds:i%2===0,customCreated:true,orbit:{starName,radius:orbitRadius,speed:.014-i*.0015,inclination,phase}});
+  syncPlanetOrbitGuide(planets[name]);unlocked.add(name);created.push(name);
  }
  objects=Object.keys(planets).length+createdStars.length+satellites.length;
  currentPlanet=created[0];returnToGalaxyView();selectPlanet(currentPlanet);Object.values(planets).forEach(planet=>{planet.group.visible=true});saveUniverse();updateHud();
