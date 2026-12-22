@@ -781,5 +781,7 @@ test('creator constellations persist through autosave and galaxy reload', async 
     { name: 'Тестовое созвездие', stars: ['Звезда-1', 'Звезда-2', 'Звезда-3'] }
   ]);
   expect(await page.evaluate(() => window.COSMOS_GAME.createConstellation('Тестовое созвездие'))).toBe(false);
+  await page.locator('#remove-constellation').click();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getConstellations())).toEqual([]);
 });
 
