@@ -663,3 +663,13 @@ test('gives each destroyer weapon a distinct visual projectile style and activat
   });
   expect(result).toEqual({ comet: 'Ледяная комета', plasma: 'Плазменная сфера', damping: 0.09 });
 });
+
+
+test('creates a temporary fragment burst when a planet is destroyed', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const before = window.COSMOS_GAME.getDestructionBursts();
+    const destroyed = window.COSMOS_GAME.destroyCurrentPlanet();
+    return { destroyed, bursts: window.COSMOS_GAME.getDestructionBursts() - before };
+  });
+  expect(result).toEqual({ destroyed: true, bursts: 1 });
+});
