@@ -827,7 +827,7 @@ test('creates, saves and safely removes player-made planets', async ({ page }) =
 
 
 test('customizes satellite orbit, speed, size and color with persistence', async ({ page }) => {
-  await page.evaluate(() => window.COSMOS_GAME.selectPlanet('Earth'));
+  await page.locator('[data-planet="Earth"]').click();
   await page.evaluate(() => window.COSMOS_GAME.addSatellite('Earth', {
     name: 'Тестовый спутник', orbitRadius: 5, speed: 0.01, size: 0.4, color: '#88ccff', silent: true
   }));
