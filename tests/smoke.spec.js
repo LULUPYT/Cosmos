@@ -703,6 +703,45 @@ test('launches physical projectiles with gravity toward the selected planet', as
   expect(result.after.velocity).not.toEqual(result.before.velocity);
 });
 
+test('gives each destroyer weapon a distinct projectile profile and volley size', async ({ page }) => {
+  const profiles = await page.evaluate(() => {
+    const specs = [
+      ['Астероид', 1],
+      ['Ледяная комета', 1],
+      ['Плазменная сфера', 1],
+      ['Гравитационная волна', 1],
+      ['Метеоритный рой', 5],
+      ['Кристаллический импульс', 3],
+      ['Звёздный разряд', 1]
+    ];
+    const result = [];
+    for (const [name, count] of specs) {
+      window.COSMOS_GAME.setWeaponTarget('Earth');
+      if (['Гравитационная волна', 'Кристаллический импульс'].includes(name)) {
+        window.COSMOS_GAME.armManualWeapon(name);
+        window.COSMOS_GAME.setManualAimTarget('Earth', [0, 0, 0]);
+      }
+      const fired = window.COSMOS_GAME.fire(name);
+      const projectiles = window.COSMOS_GAME.getActiveProjectiles().filter(item => item.weapon === name);
+      result.push({ name, count, fired, actual: projectiles.length, profile: projectiles[0] && {
+        speed: projectiles[0].speed,
+        gravity: projectiles[0].gravity,
+        turnRate: projectiles[0].turnRate,
+        acceleration: projectiles[0].acceleration,
+        curve: projectiles[0].curve
+      }});
+    }
+    return result;
+  });
+  expect(profiles.every(item => item.fired && item.actual === item.count)).toBe(true);
+  expect(profiles.map(item => item.profile.speed)).toEqual([0.27, 0.23, 0.2, 0.16, 0.31, 0.29, 0.46]);
+  expect(profiles.find(item => item.name === 'Плазменная сфера').profile.acceleration).toBeGreaterThan(0);
+  expect(profiles.find(item => item.name === 'Гравитационная волна').profile.curve).toBeGreaterThan(0);
+  expect(profiles.find(item => item.name === 'Кристаллический импульс').actual).toBe(3);
+  expect(profiles.find(item => item.name === 'Метеоритный рой').actual).toBe(5);
+  expect(profiles.find(item => item.name === 'Звёздный разряд').profile.turnRate).toBeGreaterThan(0);
+});
+
 test('registers a planet impact only after a projectile reaches its surface', async ({ page }) => {
   const result = await page.evaluate(() => {
     const before = window.COSMOS_GAME.getDestructionBursts();
