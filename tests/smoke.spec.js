@@ -835,10 +835,10 @@ test('customizes satellite orbit, speed, size and color with persistence', async
   expect(await page.evaluate(() => window.COSMOS_GAME.configureSatellite(1, {
     orbitRadius: 7.5, speed: 0.02, size: 0.72, color: '#bb88ff'
   }))).toBe(true);
-  const configured = await page.evaluate(() => window.COSMOS_GAME.getSatellites()[0]);
+  const configured = await page.evaluate(() => window.COSMOS_GAME.getSatellites()[1]);
   expect(configured).toMatchObject({name:'Тестовый спутник',orbitRadius:7.5,speed:0.02,size:0.72,color:'#bb88ff'});
   await page.reload();
-  const restored = await page.evaluate(() => window.COSMOS_GAME.getSatellites()[0]);
+  const restored = await page.evaluate(() => window.COSMOS_GAME.getSatellites()[1]);
   expect(restored).toMatchObject({name:'Тестовый спутник',orbitRadius:7.5,speed:0.02,size:0.72,color:'#bb88ff'});
 });
 
@@ -878,6 +878,8 @@ test('creates star clusters with selected shape and restores all member stars af
   expect(restored).toHaveLength(1);
   expect(restored[0]).toMatchObject({name:'Тестовое скопление',shape:'ring',spread:12,center:[10,3,-7]});
   expect(restored[0].stars).toEqual(created.stars);
+  const second = await page.evaluate(() => window.COSMOS_GAME.createStarCluster({count:2,shape:'line'}));
+  expect(second.name).toBe('Скопление-2');
   expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedStars())).map(star => star.name)).toEqual(expect.arrayContaining(created.stars));
   expect(await page.evaluate(() => window.COSMOS_GAME.removeStarCluster('Тестовое скопление'))).toBe(true);
   expect(await page.evaluate(() => window.COSMOS_GAME.getStarClusters())).toEqual([]);
