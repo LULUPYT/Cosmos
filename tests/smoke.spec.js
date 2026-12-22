@@ -757,6 +757,55 @@ test('registers a planet impact only after a projectile reaches its surface', as
   expect(result.remaining).toBe(0);
 });
 
+test('creates configurable custom planets and stars with validated names and coordinates', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const star = window.COSMOS_GAME.createStar({
+      name: 'Тестовая звезда',
+      color: '#ffbb66',
+      size: 0.9,
+      brightness: 1.8,
+      position: [12, 4, -7]
+    });
+    const duplicateStar = window.COSMOS_GAME.createStar({ name: 'Тестовая звезда' });
+    const invalidStar = window.COSMOS_GAME.createStar({ name: 'Плохая координата', position: [101, 0, 0] });
+    const planet = window.COSMOS_GAME.createPlanet({
+      name: 'Тестовая планета',
+      color: '#55aa88',
+      radius: 2.4,
+      position: [-8, 3, 14],
+      ring: true,
+      clouds: true
+    });
+    const duplicatePlanet = window.COSMOS_GAME.createPlanet({ name: 'Тестовая планета' });
+    const invalidPlanet = window.COSMOS_GAME.createPlanet({ name: 'Слишком большая', radius: 8 });
+    const planetUnlocked = window.COSMOS_GAME.getUnlocked().includes('Тестовая планета');
+    const removedPlanet = window.COSMOS_GAME.removeCreatedPlanet('Тестовая планета');
+    const removedStar = window.COSMOS_GAME.removeCreatedStar('Тестовая звезда');
+    return {
+      star: star?.name,
+      duplicateStar: !!duplicateStar,
+      invalidStar: !!invalidStar,
+      planet,
+      duplicatePlanet: !!duplicatePlanet,
+      invalidPlanet: !!invalidPlanet,
+      planetUnlocked,
+      removedPlanet,
+      removedStar
+    };
+  });
+  expect(result).toEqual({
+    star: 'Тестовая звезда',
+    duplicateStar: false,
+    invalidStar: false,
+    planet: 'Тестовая планета',
+    duplicatePlanet: false,
+    invalidPlanet: false,
+    planetUnlocked: true,
+    removedPlanet: true,
+    removedStar: true
+  });
+});
+
 test('does not award coins for destroying a player-created planet', async ({ page }) => {
   const result = await page.evaluate(() => {
     const name = window.COSMOS_GAME.createPlanet();
