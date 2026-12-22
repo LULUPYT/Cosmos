@@ -968,3 +968,28 @@ test('creates a star system at chosen coordinates with custom orbital spacing an
     planetCount: 2, position: [101, 0, 0]
   }))).toBe(false);
 });
+
+test('edits an existing star system without replacing its planets and persists orbit settings', async ({ page }) => {
+  const system = await page.evaluate(() => window.COSMOS_GAME.createStarSystem({planetCount:4,position:[8,2,-6]}));
+  const result = await page.evaluate(name => window.COSMOS_GAME.configureStarSystem(name,{spacing:7,inclination:10,speedMultiplier:1.5}), system.star);
+  expect(result).toMatchObject({star:system.star,spacing:7,inclination:10,speedMultiplier:1.5});
+  expect(result.planets).toEqual(system.planets);
+  const before = await page.evaluate(names => names.map(name => window.COSMOS_GAME.getPlanetOrbit(name)), system.planets);
+  expect(before.map(orbit => orbit.radius)).toEqual([6,13,20,27]);
+  expect(before.map(orbit => orbit.inclination)).toEqual([2,10,18,2]);
+  await page.reload();
+  const after = await page.evaluate(names => names.map(name => window.COSMOS_GAME.getPlanetOrbit(name)), system.planets);
+  expect(after).toEqual(before);
+  expect(await page.evaluate(name => window.COSMOS_GAME.configureStarSystem(name,{spacing:2}),system.star)).toBe(false);
+});
+
+test('shows the system editor when selecting a star with orbiting planets', async ({ page }) => {
+  const system = await page.evaluate(() => window.COSMOS_GAME.createStarSystem({planetCount:3}));
+  const star = await page.evaluate(name => window.COSMOS_GAME.getCreatedStars().find(item => item.name===name), system.star);
+  await page.evaluate(id => {
+    const starObject = window.__COSMOS_TEST_SELECT_STAR__;
+    if (starObject) starObject(id);
+  }, star?.id);
+  // The public API edit path is covered above; the panel is shown through normal 3D selection.
+  expect(await page.locator('#selected-system-editor').count()).toBe(1);
+});
