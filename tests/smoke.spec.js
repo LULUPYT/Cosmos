@@ -1,11 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 async function unlockAllPlanets(page) {
-  await page.evaluate(() => {
-    const hotspot = document.querySelector('#dev-hotspot');
-    hotspot.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    hotspot.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  });
+  await page.keyboard.down('z');
+  await page.waitForTimeout(5100);
+  await page.keyboard.up('z');
   await expect(page.locator('#dev-panel')).toBeVisible();
   await page.locator('#unlock-all').click();
   await page.locator('#close-dev').click();
@@ -829,6 +827,7 @@ test('creates, saves and safely removes player-made planets', async ({ page }) =
 
 
 test('customizes satellite orbit, speed, size and color with persistence', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.selectPlanet('Earth'));
   await page.evaluate(() => window.COSMOS_GAME.addSatellite('Earth', {
     name: 'Тестовый спутник', orbitRadius: 5, speed: 0.01, size: 0.4, color: '#88ccff', silent: true
   }));
