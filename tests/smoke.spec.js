@@ -882,6 +882,7 @@ test('creates star clusters with selected shape and restores all member stars af
   expect(second.name).toBe('Скопление-2');
   expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedStars())).map(star => star.name)).toEqual(expect.arrayContaining(created.stars));
   expect(await page.evaluate(() => window.COSMOS_GAME.removeStarCluster('Тестовое скопление'))).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.removeStarCluster('Скопление-2'))).toBe(true);
   expect(await page.evaluate(() => window.COSMOS_GAME.getStarClusters())).toEqual([]);
   expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedStars())).map(star => star.name)).not.toEqual(expect.arrayContaining(created.stars));
 });
