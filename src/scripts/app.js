@@ -402,7 +402,8 @@ function createStarSystem(opts={}){
  if(!Number.isFinite(spacing)||spacing<3||spacing>10||!Number.isFinite(inclinationOffset)||inclinationOffset< -30||inclinationOffset>30){toast('Проверьте расстояние между орбитами и наклон');return false}
  if(createdStars.length>=100||Object.keys(planets).length+planetCount>100){toast('Недостаточно места для новой звёздной системы');return false}
  let systemIndex=1;while(createdStars.some(star=>star.name==='Система-'+systemIndex))systemIndex++;
- const starName='Система-'+systemIndex,position=Array.isArray(opts.position)&&opts.position.length===3&&opts.position.every(Number.isFinite)&&opts.position.every(v=>Math.abs(v)<=100)?opts.position:[THREE.MathUtils.randFloat(-28,28),THREE.MathUtils.randFloat(-10,10),THREE.MathUtils.randFloat(-28,28)];
+ if(opts.position!==undefined&&(!Array.isArray(opts.position)||opts.position.length!==3||!opts.position.every(v=>Number.isFinite(v)&&Math.abs(v)<=100))){toast('Координаты системы должны быть в диапазоне от −100 до 100');return false}
+ const starName='Система-'+systemIndex,position=opts.position?opts.position.slice():[THREE.MathUtils.randFloat(-28,28),THREE.MathUtils.randFloat(-10,10),THREE.MathUtils.randFloat(-28,28)];
  const star=createStar({name:starName,position,size:1.05,color:opts.starColor||'#ffe0a0',brightness:1.35});
  if(!star)return false;
  const created=[];
