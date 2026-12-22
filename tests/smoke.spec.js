@@ -682,6 +682,22 @@ test('gives each destroyer weapon a distinct visual projectile style and activat
 });
 
 
+test('launches physical projectiles with gravity toward the selected planet', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    const fired = window.COSMOS_GAME.fire('Ледяная комета');
+    const before = window.COSMOS_GAME.getActiveProjectiles()[0];
+    window.COSMOS_GAME.stepProjectiles(1);
+    const after = window.COSMOS_GAME.getActiveProjectiles()[0];
+    return { fired, before, after };
+  });
+  expect(result.fired).toBe(true);
+  expect(result.before.target).toBe('Earth');
+  expect(result.before.gravity).toBeGreaterThan(0);
+  expect(result.after.position).not.toEqual(result.before.position);
+  expect(result.after.velocity).not.toEqual(result.before.velocity);
+});
+
 test('creates a temporary fragment burst when a planet is destroyed', async ({ page }) => {
   const result = await page.evaluate(() => {
     const before = window.COSMOS_GAME.getDestructionBursts();
