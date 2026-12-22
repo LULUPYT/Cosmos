@@ -582,3 +582,31 @@ test('keeps galaxy controls usable when browser storage is unavailable', async (
   await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-2');
   expect(errors).toEqual([]);
 });
+
+test('travels only to unlocked planets and can restore the galaxy view', async ({ page }) => {
+  await unlockAllPlanets(page);
+  const travel = await page.evaluate(() => ({
+    first: window.COSMOS_GAME.travelToPlanet('Earth'),
+    activeAfterFirst: window.COSMOS_GAME.isPlanetTravelActive(),
+    currentAfterFirst: window.COSMOS_GAME.getCurrentPlanet(),
+    second: window.COSMOS_GAME.travelToPlanet('Mars'),
+    currentAfterSecond: window.COSMOS_GAME.getCurrentPlanet()
+  }));
+  expect(travel).toEqual({
+    first: true,
+    activeAfterFirst: true,
+    currentAfterFirst: 'Earth',
+    second: true,
+    currentAfterSecond: 'Mars'
+  });
+  await page.evaluate(() => window.COSMOS_GAME.returnToGalaxyView());
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.isPlanetTravelActive())).toBe(false);
+});
+
+test('refuses travel to a planet that has not been unlocked', async ({ page }) => {
+  const result = await page.evaluate(() => ({
+    travelled: window.COSMOS_GAME.travelToPlanet('Jupiter'),
+    current: window.COSMOS_GAME.getCurrentPlanet()
+  }));
+  expect(result).toEqual({ travelled: false, current: 'Earth' });
+});
