@@ -982,3 +982,23 @@ test('edits an existing star system without replacing its planets and persists o
   expect(after).toEqual(before);
   expect(await page.evaluate(name => window.COSMOS_GAME.configureStarSystem(name,{spacing:2}),system.star)).toBe(false);
 });
+
+test('connects multiple star systems into a persistent named galaxy structure', async ({ page }) => {
+  const systems = await page.evaluate(() => [
+    window.COSMOS_GAME.createStarSystem({planetCount:2,position:[-20,0,0]}),
+    window.COSMOS_GAME.createStarSystem({planetCount:3,position:[20,0,0]})
+  ]);
+  const stars = systems.map(item => item.star);
+  const created = await page.evaluate(names => window.COSMOS_GAME.createSystemNetwork({name:'Тестовая сверхструктура',stars:names,color:'#88aaff'}),stars);
+  expect(created).toMatchObject({name:'Тестовая сверхструктура',stars,color:'#88aaff'});
+  await page.reload();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getSystemNetworks())).toContainEqual(created);
+  expect(await page.evaluate(() => window.COSMOS_GAME.removeSystemNetwork('Тестовая сверхструктура'))).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getSystemNetworks())).toEqual([]);
+});
+
+test('rejects invalid star network members and duplicate network names', async ({ page }) => {
+  const system = await page.evaluate(() => window.COSMOS_GAME.createStarSystem({planetCount:2}));
+  expect(await page.evaluate(name => window.COSMOS_GAME.createSystemNetwork({name:'Сеть',stars:[name,'Несуществующая']}),system.star)).toBe(false);
+  expect(await page.evaluate(name => window.COSMOS_GAME.createSystemNetwork({name:'Сеть',stars:[name,'Система-999']}),system.star)).toBe(false);
+});
