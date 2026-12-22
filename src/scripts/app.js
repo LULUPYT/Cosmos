@@ -361,7 +361,7 @@ function createStarSystem(opts={}){
   unlocked.add(name);created.push(name);
  }
  objects=Object.keys(planets).length+createdStars.length+satellites.length;
- currentPlanet=created[0];returnToGalaxyView();selectPlanet(currentPlanet);created.forEach(name=>{planets[name].group.visible=true});saveUniverse();updateHud();
+ currentPlanet=created[0];returnToGalaxyView();selectPlanet(currentPlanet);Object.values(planets).forEach(planet=>{planet.group.visible=true});saveUniverse();updateHud();
  toast(starName+' создана · '+planetCount+' планет на орбитах');return {star:starName,planets:created};
 }
 function createPlanet(){
