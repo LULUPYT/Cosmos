@@ -686,3 +686,28 @@ test('lets the destroyer arsenal select an unlocked planet as its target', async
   await page.locator('[data-hub-tab="weapons"]').click();
   await expect(page.getByLabel('Цель орудий')).toHaveValue('Mars');
 });
+
+
+test('rebirth resets unlock progress but preserves custom galaxies and their worlds', async ({ page }) => {
+  const before = await page.evaluate(() => {
+    window.COSMOS_GAME.createGalaxy();
+    window.COSMOS_GAME.setCoins(98765);
+    window.COSMOS_GAME.addWorld('UserWorld-Legacy');
+    return window.COSMOS_GAME.getGalaxyCatalog();
+  });
+  const result = await page.evaluate(() => {
+    const reset = window.COSMOS_GAME.resetProgression();
+    return {
+      coins: window.COSMOS_GAME.getCoins(),
+      unlocked: window.COSMOS_GAME.getUnlocked(),
+      catalog: window.COSMOS_GAME.getGalaxyCatalog(),
+      reset
+    };
+  });
+  expect(result.coins).toBe(0);
+  expect(result.unlocked).toEqual(['Earth']);
+  expect(result.catalog).toEqual(before);
+  const reopened = await page.evaluate(() => window.COSMOS_GAME.unlockProgressionGalaxy(0));
+  expect(reopened).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog())).toEqual(before);
+});
