@@ -237,6 +237,10 @@ canvas.addEventListener('pointerdown',e=>{
     toast('Нажми непосредственно на видимую планету');e.preventDefault();e.stopPropagation();return;
   }
   pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);
+  if(planetTravelActive&&activeSurfacePatch){
+    const sampleHits=raycaster.intersectObjects(activeSurfacePatch.userData.samples||[],true);
+    if(sampleHits.length){let node=sampleHits[0].object;while(node&&node.userData.sampleId===undefined)node=node.parent;if(node){collectSurfaceSample(currentPlanet,node.userData.sampleId);e.preventDefault();e.stopPropagation();return}}
+  }
   const hits=raycaster.intersectObjects([...Object.values(planets).map(p=>p.body),...createdStars.map(s=>s.orb)],false);if(!hits.length)return;
   const hit=hits[0].object,star=createdStars.find(s=>s.orb===hit),name=Object.keys(planets).find(k=>planets[k].body===hit);if(star)selectStar(star.id);else if(name)selectPlanet(name);else return;
   const target=star?star.orb:planets[name].group;
@@ -423,6 +427,36 @@ function removeSurfacePatch(){
   disposeObjectTree(activeSurfacePatch);
   activeSurfacePatch=null;
 }
+const surfaceSampleState=(()=>{try{const value=JSON.parse(localStorage.getItem('cosmos-surface-samples-v1')||'null');return{collected:value&&typeof value.collected==='object'?value.collected:{},total:Number.isInteger(value?.total)&&value.total>=0?value.total:0}}catch{return{collected:{},total:0}}})();
+function saveSurfaceSamples(){try{localStorage.setItem('cosmos-surface-samples-v1',JSON.stringify(surfaceSampleState))}catch{}}
+function surfaceSampleKey(name){return activeGalaxyId+'|'+name}
+function addSurfaceSamples(name,planet,patch){
+  const key=surfaceSampleKey(name),taken=new Set(Array.isArray(surfaceSampleState.collected[key])?surfaceSampleState.collected[key]:[]);
+  let seed=[...name].reduce((v,ch)=>(v*33+ch.charCodeAt(0))>>>0,7919);
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const samples=[];
+  for(let i=0;i<6;i++){
+    const theta=rand()*Math.PI*2,latitude=(rand()-.5)*.8,direction=new THREE.Vector3(Math.cos(latitude)*Math.cos(theta),Math.sin(latitude),Math.cos(latitude)*Math.sin(theta)).normalize();
+    const group=new THREE.Group();group.name='surface-sample-'+i;
+    const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.12+rand()*.07,0),new THREE.MeshStandardMaterial({color:[0x8feaff,0xb99aff,0x9dffd8,0xffd58f][i%4],emissive:[0x174d69,0x39245e,0x174b3a,0x65431c][i%4],emissiveIntensity:.75,metalness:.28,roughness:.3}));
+    crystal.position.set(0,.15,0);crystal.rotation.set(rand()*Math.PI,rand()*Math.PI,rand()*Math.PI);group.add(crystal);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(.23,.012,6,24),new THREE.MeshBasicMaterial({color:0xb8eaff,transparent:true,opacity:.72}));
+    halo.rotation.x=Math.PI/2;group.add(halo);
+    group.position.copy(direction.clone().multiplyScalar(planet.radius+.035));group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);
+    group.userData.sampleId=i;group.userData.collected=taken.has(i);group.visible=!group.userData.collected;patch.add(group);samples.push(group);
+  }
+  patch.userData.samples=samples;
+}
+function collectSurfaceSample(name,index){
+  if(!planetTravelActive||!activeSurfacePatch||activeSurfacePatch.name!=='surface-exploration-'+name)return false;
+  const node=(activeSurfacePatch.userData.samples||[]).find(item=>item.userData.sampleId===index);
+  if(!node||node.userData.collected)return false;
+  node.userData.collected=true;node.visible=false;
+  const key=surfaceSampleKey(name),taken=new Set(Array.isArray(surfaceSampleState.collected[key])?surfaceSampleState.collected[key]:[]);
+  taken.add(index);surfaceSampleState.collected[key]=[...taken];surfaceSampleState.total++;saveSurfaceSamples();
+  const reward=grantGalaxyCredits(75);updateHud();toast('Образец собран · '+surfaceSampleState.total+' всего'+(reward?' · +'+reward+' монет':''));
+  return true;
+}
 function createPlanetSurface(name,planet){
   removeSurfacePatch();
   const patch=new THREE.Group();
@@ -457,6 +491,7 @@ function createPlanetSurface(name,planet){
   patch.add(terrain);
   const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(planet.radius*1.055,48,32),new THREE.MeshBasicMaterial({color:planet.body.material.color,transparent:true,opacity:.055,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
   atmosphere.name='surface-atmosphere';patch.add(atmosphere);
+  addSurfaceSamples(name,planet,patch);
   planet.group.add(patch);activeSurfacePatch=patch;
   const focus=planet.group.localToWorld(new THREE.Vector3(0,planet.radius*.98,0));
   const eye=planet.group.localToWorld(new THREE.Vector3(0,planet.radius+planet.radius*.95,planet.radius*.8));
@@ -489,7 +524,7 @@ function returnToGalaxyView(){
   sun.visible=true;sunGlow.visible=true;stars.visible=true;nebula.visible=true;if(galaxyVisual)galaxyVisual.visible=true;orbitGuides.forEach(line=>line.visible=true);tradeRouteLines.forEach(line=>line.visible=true);
   planetTravelActive=false;controls.minDistance=5;controls.maxDistance=85;camera.position.set(0,9,24);controls.target.set(0,0,0);controls.update();saveUniverse();toast('Общий вид галактики');
 }
-window.COSMOS_GAME={getCoins:()=>coins,setCoins:v=>{coins=Math.max(0,Math.floor(v));updateHud()},getUnlocked:()=>[...unlocked],getCurrentPlanet:()=>currentPlanet,isPlanetTravelActive:()=>planetTravelActive,getSurfaceInfo:()=>activeSurfacePatch?{name:activeSurfacePatch.name,meshCount:activeSurfacePatch.children.length}:null,setProgressionModifiers,travelToPlanet,returnToGalaxyView,addWorld:name=>{if(planets[name]){unlocked.add(name);refreshPlanetList();updateHud();saveUniverse();return true}const palette=[0x8c79d8,0x4c9eaa,0xd18c66,0x8cae75,0xb67caa,0x7197c9,0xc7a45e,0x7787a0,0x9c6c5a];const i=Object.keys(planets).length;makePlanet(name,{color:new THREE.Color(palette[i%palette.length]),radius:THREE.MathUtils.randFloat(1.3,3.2),position:[THREE.MathUtils.randFloat(-48,48),THREE.MathUtils.randFloat(-12,12),THREE.MathUtils.randFloat(-48,48)]});unlocked.add(name);refreshPlanetList();updateHud();saveUniverse();return true},fire:kind=>launchWeapon(kind==='beam'?'Энергетический луч':kind),armManualWeapon:name=>{if(!['Энергетический луч','Гравитационная волна','Кристаллический импульс'].includes(name))return false;manualWeaponArmed=name;manualAimPoint=null;if(manualAimMarker){scene.remove(manualAimMarker);manualAimMarker.geometry.dispose();manualAimMarker.material.dispose();manualAimMarker=null}toast('Прицеливание: нажми на открытую планету в 3D-сцене');return true},getManualWeaponState:()=>({armed:manualWeaponArmed,aimed:!!manualAimPoint,target:weaponTarget}),setManualAimTarget:(name,point)=>{if(!planets[name]||!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite))return false;weaponTarget=name;manualAimPoint=new THREE.Vector3(...point);return true},resetProgression:()=>{
+window.COSMOS_GAME={getCoins:()=>coins,setCoins:v=>{coins=Math.max(0,Math.floor(v));updateHud()},getUnlocked:()=>[...unlocked],getCurrentPlanet:()=>currentPlanet,isPlanetTravelActive:()=>planetTravelActive,getSurfaceInfo:()=>activeSurfacePatch?{name:activeSurfacePatch.name,meshCount:activeSurfacePatch.children.length}:null,getSurfaceSamples:()=>({total:surfaceSampleState.total,available:(activeSurfacePatch?.userData.samples||[]).filter(x=>!x.userData.collected).length}),collectSurfaceSample,setProgressionModifiers,travelToPlanet,returnToGalaxyView,addWorld:name=>{if(planets[name]){unlocked.add(name);refreshPlanetList();updateHud();saveUniverse();return true}const palette=[0x8c79d8,0x4c9eaa,0xd18c66,0x8cae75,0xb67caa,0x7197c9,0xc7a45e,0x7787a0,0x9c6c5a];const i=Object.keys(planets).length;makePlanet(name,{color:new THREE.Color(palette[i%palette.length]),radius:THREE.MathUtils.randFloat(1.3,3.2),position:[THREE.MathUtils.randFloat(-48,48),THREE.MathUtils.randFloat(-12,12),THREE.MathUtils.randFloat(-48,48)]});unlocked.add(name);refreshPlanetList();updateHud();saveUniverse();return true},fire:kind=>launchWeapon(kind==='beam'?'Энергетический луч':kind),armManualWeapon:name=>{if(!['Энергетический луч','Гравитационная волна','Кристаллический импульс'].includes(name))return false;manualWeaponArmed=name;manualAimPoint=null;if(manualAimMarker){scene.remove(manualAimMarker);manualAimMarker.geometry.dispose();manualAimMarker.material.dispose();manualAimMarker=null}toast('Прицеливание: нажми на открытую планету в 3D-сцене');return true},getManualWeaponState:()=>({armed:manualWeaponArmed,aimed:!!manualAimPoint,target:weaponTarget}),setManualAimTarget:(name,point)=>{if(!planets[name]||!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite))return false;weaponTarget=name;manualAimPoint=new THREE.Vector3(...point);return true},resetProgression:()=>{
   const starterFor=data=>data?.planets?.some(p=>p.name==='Earth')?'Earth':data?.planets?.[0]?.name;
   galaxies.forEach(g=>{if(g.data){g.data.coins=0;g.data.unlocked=[starterFor(g.data)].filter(Boolean)}});
   const activeData=galaxies.find(g=>g.id===activeGalaxyId)?.data;const starter=starterFor(activeData)||(planets.Earth?'Earth':Object.keys(planets)[0]);
