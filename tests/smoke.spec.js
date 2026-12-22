@@ -849,3 +849,22 @@ test('creates a custom star-centered planet orbit and restores it after reload',
   expect(await page.evaluate(name => window.COSMOS_GAME.getPlanetOrbit(name), planet)).toBeNull();
 });
 
+
+test('generates a complete star system with persistent orbiting planets', async ({ page }) => {
+  const system = await page.evaluate(() => window.COSMOS_GAME.createStarSystem({
+    planetCount: 4, position: [12, 2, -8], starColor: '#ffd28a'
+  }));
+  expect(system).toMatchObject({star:'Система-1'});
+  expect(system.planets).toHaveLength(4);
+  const before = await page.evaluate(names => names.map(name => ({
+    name, orbit: window.COSMOS_GAME.getPlanetOrbit(name)
+  })), system.planets);
+  expect(before.every(item => item.orbit?.starName === system.star)).toBe(true);
+  expect(before.map(item => item.orbit.radius)).toEqual([6,10.5,15,19.5]);
+  await page.reload();
+  const after = await page.evaluate(names => names.map(name => ({
+    name, orbit: window.COSMOS_GAME.getPlanetOrbit(name)
+  })), system.planets);
+  expect(after).toEqual(before);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().map(star => star.name))).toContain(system.star);
+});
