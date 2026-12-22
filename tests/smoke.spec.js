@@ -815,7 +815,7 @@ test('edits custom planet appearance and star properties with validation and per
   }));
   expect(planetName).toBe('Редактор-мир');
   await page.locator('#edit-name').fill('Новый-мир');
-  await page.locator('#edit-size').fill('3.1');
+  await page.locator('#edit-size').evaluate(el => { el.value = '3.1'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#edit-color').fill('#aa66cc');
   await page.locator('#edit-x').fill('15');
   await page.locator('#edit-y').fill('-4');
@@ -833,8 +833,8 @@ test('edits custom planet appearance and star properties with validation and per
 
   await page.evaluate(() => window.COSMOS_GAME.createStar({name:'Редактор-звезда',color:'#ffbb66',size:.7,brightness:1.2,position:[2,3,4]}));
   await page.locator('#star-name').fill('Новая-звезда');
-  await page.locator('#star-size').fill('1.1');
-  await page.locator('#star-brightness').fill('2.2');
+  await page.locator('#star-size').evaluate(el => { el.value = '1.1'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#star-brightness').evaluate(el => { el.value = '2.2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#star-color').fill('#66bbff');
   await page.locator('#star-x').fill('-12');
   await page.locator('#star-y').fill('5');
