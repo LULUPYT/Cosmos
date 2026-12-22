@@ -868,6 +868,9 @@ test('renders orbit guides and links comets and asteroid belts to selected stars
   await page.reload();
   expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedComets())).some(x=>x.name==='Комета с орбитой'&&x.starName==='Орбитальный центр')).toBeTruthy();
   expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x=>x.name==='Пояс у звезды'&&x.starName==='Орбитальный центр')).toBeTruthy();
+  expect(await page.evaluate(() => window.COSMOS_GAME.removeCreatedStar('Орбитальный центр'))).toBeTruthy();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedComets())).find(x=>x.name==='Комета с орбитой').starName).toBeNull();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).find(x=>x.name==='Пояс у звезды').starName).toBeNull();
   expect(await page.evaluate(() => window.COSMOS_GAME.removeCreatedComet('Комета с орбитой'))).toBeTruthy();
   expect(await page.evaluate(() => window.COSMOS_GAME.removeAsteroidBelt('Пояс у звезды'))).toBeTruthy();
   expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedComets())).some(x=>x.name==='Комета с орбитой')).toBeFalsy();
