@@ -798,3 +798,16 @@ test('creator constellations stay valid when stars are renamed or removed', asyn
   expect(await page.evaluate(() => window.COSMOS_GAME.getConstellations())).toEqual([]);
 });
 
+
+test('creates, saves and safely removes player-made planets', async ({ page }) => {
+  const created = await page.evaluate(() => window.COSMOS_GAME.createPlanet());
+  expect(created).toMatch(/^World-\d+$/);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getUnlocked())).toContain(created);
+  await page.reload();
+  expect(await page.evaluate(name => window.COSMOS_GAME.getCurrentPlanet() === name, created)).toBe(true);
+  expect(await page.evaluate(name => window.COSMOS_GAME.removeCreatedPlanet(name), created)).toBe(true);
+  expect(await page.evaluate(name => window.COSMOS_GAME.getUnlocked().includes(name), created)).toBe(false);
+  expect(await page.evaluate(name => window.COSMOS_GAME.removeCreatedPlanet(name), created)).toBe(false);
+  await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
+});
+
