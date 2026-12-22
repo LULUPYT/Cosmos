@@ -727,3 +727,19 @@ test('manual weapons require a selected 3D aim point before firing', async ({ pa
   expect(result.firedWithoutAim).toBe(false);
   expect(result.after.aimed).toBe(false);
 });
+
+
+test('manual weapon fires toward the chosen 3D point', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.armManualWeapon('Гравитационная волна');
+    const aimed = window.COSMOS_GAME.setManualAimTarget('Mars', [1, 2, 3]);
+    const state = window.COSMOS_GAME.getManualWeaponState();
+    const fired = window.COSMOS_GAME.fire('Гравитационная волна');
+    return { aimed, state, fired, after: window.COSMOS_GAME.getManualWeaponState(), effect: window.COSMOS_GAME.getLastWeaponEffect() };
+  });
+  expect(result.aimed).toBe(true);
+  expect(result.state).toMatchObject({ aimed: true, target: 'Mars' });
+  expect(result.fired).toBe(true);
+  expect(result.after.aimed).toBe(false);
+  expect(result.effect).toBe('Гравитационная волна');
+});
