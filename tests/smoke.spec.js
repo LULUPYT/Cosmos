@@ -713,3 +713,17 @@ test('rebirth resets unlock progress but preserves custom galaxies and their wor
   expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog())).toEqual(before);
   expect(await page.evaluate(() => window.COSMOS_GAME.getUnlocked())).toContain('Astra-2');
 });
+
+
+test('manual weapons require a selected 3D aim point before firing', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const armed = window.COSMOS_GAME.armManualWeapon('Гравитационная волна');
+    const before = window.COSMOS_GAME.getManualWeaponState();
+    const firedWithoutAim = window.COSMOS_GAME.fire('Гравитационная волна');
+    return { armed, before, firedWithoutAim, after: window.COSMOS_GAME.getManualWeaponState() };
+  });
+  expect(result.armed).toBe(true);
+  expect(result.before.armed).toBe('Гравитационная волна');
+  expect(result.firedWithoutAim).toBe(false);
+  expect(result.after.aimed).toBe(false);
+});
