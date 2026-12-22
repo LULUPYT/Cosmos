@@ -737,13 +737,22 @@ test('persists destroyed planet state and allows explicit restoration', async ({
   expect(result).toEqual({ destroyed: true, hidden: true, persisted: true, restored: true, visible: false });
 });
 
-test('creates a temporary fragment burst when a planet is destroyed', async ({ page }) => {
+test('creates layered expanding shockwaves and gravity-affected debris on impact', async ({ page }) => {
   const result = await page.evaluate(() => {
     const before = window.COSMOS_GAME.getDestructionBursts();
     const destroyed = window.COSMOS_GAME.destroyCurrentPlanet();
-    return { destroyed, bursts: window.COSMOS_GAME.getDestructionBursts() - before };
+    return {
+      destroyed,
+      bursts: window.COSMOS_GAME.getDestructionBursts() - before,
+      effects: window.COSMOS_GAME.getDestructionEffectState()
+    };
   });
-  expect(result).toEqual({ destroyed: true, bursts: 1 });
+  expect(result.destroyed).toBe(true);
+  expect(result.bursts).toBe(1);
+  expect(result.effects.shockwaves).toHaveLength(3);
+  expect(result.effects.shockwaves.every(wave => wave.duration >= 850 && Number.isFinite(wave.expiresAt))).toBe(true);
+  expect(result.effects.fragments).toBeGreaterThan(20);
+  expect(result.effects.gravityFragments).toBe(result.effects.fragments);
 });
 
 
