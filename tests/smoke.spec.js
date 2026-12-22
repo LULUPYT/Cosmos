@@ -785,3 +785,16 @@ test('creator constellations persist through autosave and galaxy reload', async 
   expect(await page.evaluate(() => window.COSMOS_GAME.getConstellations())).toEqual([]);
 });
 
+
+test('creator constellations stay valid when stars are renamed or removed', async ({ page }) => {
+  await page.locator('#create-star').click();
+  await page.locator('#create-star').click();
+  await page.locator('#create-star').click();
+  expect(await page.evaluate(() => window.COSMOS_GAME.createConstellation('Связанные звёзды'))).toBe(true);
+  await page.locator('#star-name').fill('Переименованная звезда');
+  await page.locator('#apply-star').click();
+  await expect.poll(async () => page.evaluate(() => window.COSMOS_GAME.getConstellations()[0]?.stars[2])).toBe('Переименованная звезда');
+  expect(await page.evaluate(() => window.COSMOS_GAME.removeCreatedStar('Звезда-2'))).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getConstellations())).toEqual([]);
+});
+
