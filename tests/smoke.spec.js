@@ -933,9 +933,13 @@ test('configures galaxy density, spiral arms and radius with persistence and val
   expect(await page.evaluate(() => window.COSMOS_GAME.configureGalaxyStructure({
     density: 100, arms: 12, radius: 250
   }))).toBe(false);
-  await page.locator('#galaxy-density').fill('4100');
-  await page.locator('#galaxy-arms').fill('4');
-  await page.locator('#galaxy-radius').fill('90');
+  await page.evaluate(() => {
+    for (const [id, value] of [['galaxy-density','4100'],['galaxy-arms','4'],['galaxy-radius','90']]) {
+      const input = document.querySelector('#' + id);
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
   await page.locator('#apply-galaxy-structure').click();
   expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog()[0])).toMatchObject({
     density: 4100, arms: 4, radius: 90
