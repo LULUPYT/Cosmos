@@ -945,3 +945,26 @@ test('configures galaxy density, spiral arms and radius with persistence and val
     density: 4100, arms: 4, radius: 90
   });
 });
+
+test('creates a star system at chosen coordinates with custom orbital spacing and inclination', async ({ page }) => {
+  const result = await page.evaluate(() => window.COSMOS_GAME.createStarSystem({
+    planetCount: 3, position: [24, 8, -31], spacing: 7, inclination: 12
+  }));
+  expect(result).toBeTruthy();
+  const data = await page.evaluate((starName) => {
+    const stars = window.COSMOS_GAME.getCreatedStars();
+    const star = stars.find(item => item.name === starName);
+    const planets = result.planets.map(name => ({
+      name,
+      orbit: window.COSMOS_GAME.getPlanetOrbit(name)
+    }));
+    return { position: star.position, planets };
+  }, result.star);
+  expect(data.position).toEqual([24, 8, -31]);
+  expect(data.planets).toHaveLength(3);
+  expect(data.planets.map(item => item.orbit.radius)).toEqual([6, 13, 20]);
+  expect(data.planets.map(item => item.orbit.inclination)).toEqual([4, 12, 20]);
+  expect(await page.evaluate(() => window.COSMOS_GAME.createStarSystem({
+    planetCount: 2, position: [101, 0, 0]
+  }))).toBe(false);
+});
