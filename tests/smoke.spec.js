@@ -769,6 +769,21 @@ test('lets the destroyer arsenal select an unlocked planet as its target', async
 });
 
 
+test('rejects destroyed planets as weapon targets and supports cancelling manual aim', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.destroyPlanet('Mars');
+    const rejected = window.COSMOS_GAME.setWeaponTarget('Mars');
+    const armed = window.COSMOS_GAME.armManualWeapon('Гравитационная волна');
+    const cancelled = window.COSMOS_GAME.cancelManualAim();
+    return { rejected, armed, cancelled, state: window.COSMOS_GAME.getManualWeaponState() };
+  });
+  expect(result).toEqual({ rejected: false, armed: true, cancelled: true, state: { armed: '', aimed: false, target: '' } });
+  await page.locator('#open-cosmos-hub').click();
+  await page.locator('[data-hub-tab="weapons"]').click();
+  const values = await page.getByLabel('Цель орудий').locator('option').evaluateAll(options => options.map(option => option.value));
+  expect(values).not.toContain('Mars');
+});
+
 test('rebirth resets unlock progress but preserves custom galaxies and their worlds', async ({ page }) => {
   const before = await page.evaluate(() => {
     window.COSMOS_GAME.createGalaxy();
