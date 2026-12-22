@@ -13,6 +13,7 @@ async function unlockAllPlanets(page) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { window.__COSMOS_TEST_MODE__ = true; });
   await page.goto('/');
   await expect(page.locator('#galaxy-select')).toBeVisible();
   await expect(page.locator('#galaxy-count')).toContainText('01 / 12');
