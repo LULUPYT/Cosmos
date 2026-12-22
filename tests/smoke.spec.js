@@ -851,6 +851,25 @@ test('creates comets and asteroid belts with orbital motion and persistence', as
   expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x => x.name === 'Тестовый пояс' && x.outerRadius === 14)).toBeTruthy();
 });
 
+test('renders orbit guides and links comets and asteroid belts to selected stars', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const star = window.COSMOS_GAME.createStar({name:'Орбитальный центр',position:[7,2,-4],size:.8,color:'#ffdd99',brightness:1.2});
+    const comet = window.COSMOS_GAME.createComet({name:'Комета с орбитой',starName:'Орбитальный центр',radius:24,speed:.012,eccentricity:.7,inclination:24});
+    const belt = window.COSMOS_GAME.createAsteroidBelt({name:'Пояс у звезды',starName:'Орбитальный центр',innerRadius:10,outerRadius:15,count:120});
+    return {star:!!star,comet:!!comet,belt:!!belt,cometData:window.COSMOS_GAME.getCreatedComets().find(x=>x.name==='Комета с орбитой'),beltData:window.COSMOS_GAME.getAsteroidBelts().find(x=>x.name==='Пояс у звезды')};
+  });
+  expect(result.star).toBeTruthy();
+  expect(result.comet).toBeTruthy();
+  expect(result.belt).toBeTruthy();
+  expect(result.cometData.starName).toBe('Орбитальный центр');
+  expect(result.cometData.eccentricity).toBe(.7);
+  expect(result.cometData.orbitGuide).toBeTruthy();
+  expect(result.beltData.starName).toBe('Орбитальный центр');
+  await page.reload();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedComets())).some(x=>x.name==='Комета с орбитой'&&x.starName==='Орбитальный центр')).toBeTruthy();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x=>x.name==='Пояс у звезды'&&x.starName==='Орбитальный центр')).toBeTruthy();
+});
+
 test('creates a binary star pair with orbital motion and persistence', async ({ page }) => {
   await page.waitForTimeout(300);
   const result = await page.evaluate(() => window.COSMOS_GAME.createBinaryStarSystem({name:'Тестовая пара',center:[6,2,-4],radius:4,speed:.02,size:.6,brightness:1.4}));
