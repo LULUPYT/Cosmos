@@ -841,6 +841,17 @@ test('manual weapon fires toward the chosen 3D point', async ({ page }) => {
 });
 
 
+test('energy beam impacts and permanently destroys its selected target', async ({ page }) => {
+  const fired = await page.evaluate(() => {
+    window.COSMOS_GAME.armManualWeapon('Энергетический луч');
+    window.COSMOS_GAME.setManualAimTarget('Mars', [1, 2, 3]);
+    return window.COSMOS_GAME.fire('Энергетический луч');
+  });
+  expect(fired).toBe(true);
+  await page.waitForTimeout(550);
+  expect(await page.evaluate(() => window.COSMOS_GAME.isPlanetDestroyed('Mars'))).toBe(true);
+});
+
 test('collects and persists unique mineral samples during planet surface exploration', async ({ page }) => {
   await page.evaluate(() => {
     window.COSMOS_GAME.addWorld('Earth');
