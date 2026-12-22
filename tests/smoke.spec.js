@@ -766,3 +766,20 @@ test('collects and persists unique mineral samples during planet surface explora
   expect(restored.total).toBe(1);
 });
 
+
+test('creator constellations persist through autosave and galaxy reload', async ({ page }) => {
+  await page.locator('#create-star').click();
+  await page.locator('#create-star').click();
+  await page.locator('#create-star').click();
+  const created = await page.evaluate(() => window.COSMOS_GAME.createConstellation('Тестовое созвездие'));
+  expect(created).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getConstellations())).toEqual([
+    { name: 'Тестовое созвездие', stars: ['Звезда-1', 'Звезда-2', 'Звезда-3'] }
+  ]);
+  await page.reload();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getConstellations())).toEqual([
+    { name: 'Тестовое созвездие', stars: ['Звезда-1', 'Звезда-2', 'Звезда-3'] }
+  ]);
+  expect(await page.evaluate(() => window.COSMOS_GAME.createConstellation('Тестовое созвездие'))).toBe(false);
+});
+
