@@ -73,3 +73,12 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 
 /* Planet navigation: use one scroll container to keep every world reachable */
 .left-panel .planet-list{max-height:none;overflow:visible}
+
+/* COSMOS — улучшенная глубина, читаемость и мобильное управление */
+:root{--panel:rgba(9,11,24,.78);--line:rgba(211,218,255,.17);--violet:#c0b2ff}
+.glass{background:linear-gradient(145deg,rgba(18,20,39,.84),rgba(5,7,17,.76));border-color:rgba(202,207,255,.18);box-shadow:0 24px 80px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.07)}
+.topbar{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:linear-gradient(180deg,rgba(3,4,12,.9),rgba(3,4,12,.22))}
+.primary-btn{background:linear-gradient(115deg,#a18cf4,#6355a8);border-color:#d0c4ff88;box-shadow:0 7px 28px #8872e344,inset 0 1px #ffffff38}
+.nav-item.active{background:linear-gradient(100deg,rgba(163,143,255,.24),rgba(163,143,255,.055));border-color:rgba(190,176,255,.35)}
+@media(max-width:600px){html,body{overflow:hidden}.topbar{height:56px;padding:0 12px}.interface{inset:56px 0 0}.left-panel{left:8px;bottom:8px;top:auto;width:min(48vw,190px);height:34vh;min-height:190px;max-height:300px;padding:11px 8px;border-radius:12px}.right-stack{right:8px;top:8px;width:min(48vw,190px);max-height:calc(66vh - 68px);gap:7px}.action-card{padding:10px;border-radius:10px}.action-card p{font-size:9px;line-height:1.45;margin-bottom:8px}.action-card h2{font-size:18px;margin:6px 0}.primary-btn,.secondary-btn,.danger-btn{font-size:9px;padding:9px 7px}.bottom-hud{bottom:8px;left:auto;right:8px;max-width:48vw;gap:7px;padding:7px 8px}.hud-item small{font-size:6px}.hud-item b{font-size:10px}.hud-divider{height:18px}.planet-row{padding:7px 5px;font-size:9px}.eyebrow{font-size:7px;letter-spacing:.12em;margin-bottom:8px}.wallet{padding:6px 8px;gap:5px}.brand{font-size:10px;letter-spacing:.12em}.brand-orbit{font-size:20px}.dev-panel{left:12px;top:68px;width:min(270px,calc(100vw - 24px))}}
+@media(max-width:380px){.left-panel{width:47vw}.right-stack{width:47vw}.bottom-hud{max-width:45vw}.hud-item:nth-of-type(3){display:none}}
