@@ -402,13 +402,13 @@ function refreshPlanetList(){
   const solarList=document.querySelector('#planet-list'),galaxyList=document.querySelector('#galaxy-world-list');
   solarList.innerHTML='';galaxyList.innerHTML='';
   const names=Object.keys(planets),orderedSolar=solarSystemOrder.filter(n=>planets[n]),custom=names.filter(n=>!solarSystemOrder.includes(n));
-  const appendRow=(list,name,index)=>{const row=document.createElement('button');row.className='planet-row'+(name===currentPlanet?' selected':'')+(!unlocked.has(name)&&!allTools?' locked':'');row.dataset.planet=name;const dot=document.createElement('i');dot.className='planet-dot '+(name==='Earth'?'earth':name==='Mars'?'mars':name==='Jupiter'?'jupiter':name==='Saturn'?'saturn':'custom');if(!solarSystemOrder.includes(name)){dot.style.background='#aaa0ff';dot.style.color='#aaa0ff'}const label=document.createElement('span');label.textContent=name;const meta=document.createElement('small');const price=name==='Jupiter'?400:name==='Saturn'?700:300;meta.textContent=unlocked.has(name)||allTools?String(index+1).padStart(2,'0'):price+' монет';row.append(dot,label,meta);row.addEventListener('click',()=>selectPlanet(name));list.append(row)};
+  const appendRow=(list,name,index)=>{const row=document.createElement('button');row.className='planet-row'+(name===currentPlanet?' selected':'')+(!unlocked.has(name)&&!allTools?' locked':'')+(destroyedPlanets.has(name)?' destroyed':'');row.dataset.planet=name;const dot=document.createElement('i');dot.className='planet-dot '+(name==='Earth'?'earth':name==='Mars'?'mars':name==='Jupiter'?'jupiter':name==='Saturn'?'saturn':'custom');if(!solarSystemOrder.includes(name)){dot.style.background='#aaa0ff';dot.style.color='#aaa0ff'}const label=document.createElement('span');label.textContent=name;const meta=document.createElement('small');const price=name==='Jupiter'?400:name==='Saturn'?700:300;meta.textContent=destroyedPlanets.has(name)?'УНИЧТОЖЕНА':unlocked.has(name)||allTools?String(index+1).padStart(2,'0'):price+' монет';row.append(dot,label,meta);row.addEventListener('click',()=>destroyedPlanets.has(name)?toast('Планета уничтожена · восстановите её в разделе «Орудия»'):selectPlanet(name));list.append(row)};
   orderedSolar.forEach((name,index)=>appendRow(solarList,name,index));
   custom.forEach((name,index)=>appendRow(galaxyList,name,index));
   document.querySelector('.life-section-label').hidden=!custom.length;
 }
 function selectPlanet(name){
-  if(!planets[name])return;
+  if(!planets[name]||destroyedPlanets.has(name)){if(destroyedPlanets.has(name))toast('Планета уничтожена · восстановите её в разделе «Орудия»');return}
   if(!unlocked.has(name)&&!allTools){toast('Планета ещё не куплена · откройте её в магазине');return}
   currentPlanet=name;Object.entries(planets).forEach(([planetName,planet])=>{planet.group.visible=planetName===name});selectedStarId=null;document.querySelector('#star-editor').hidden=true;document.querySelector('#planet-editor').hidden=false;document.querySelectorAll('.planet-row').forEach(row=>{const rowName=row.dataset.planet;row.classList.toggle('selected',rowName===name);if(unlocked.has(rowName)||allTools){row.classList.remove('locked');const meta=row.querySelector('small');if(meta){const list=row.closest('#planet-list')||row.closest('#galaxy-world-list');const index=list?[...list.querySelectorAll('.planet-row')].indexOf(row):0;meta.textContent=String(index+1).padStart(2,'0')}}});populatePlanetEditor();updateSatelliteHud();
   setObjectTitle(name,'PLANET');
@@ -708,6 +708,7 @@ function createPlanetSurface(name,planet){
 function travelToPlanet(name){
   const target=planets[name];
   if(!target){toast('Эта планета ещё не создана');return false}
+  if(destroyedPlanets.has(name)){toast('Планета уничтожена · восстановите её в разделе «Орудия»');return false}
   if(!unlocked.has(name)&&!allTools){toast('Сначала купите эту планету в магазине');return false}
   Object.entries(planets).forEach(([planetName,planet])=>{planet.group.visible=planetName===name});
   createdStars.forEach(star=>{star.orb.visible=false;star.glow.visible=false;if(star.light)star.light.visible=false});starClusters.forEach(cluster=>{if(cluster.visual)cluster.visual.visible=false});
