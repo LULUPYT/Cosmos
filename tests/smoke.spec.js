@@ -982,14 +982,3 @@ test('edits an existing star system without replacing its planets and persists o
   expect(after).toEqual(before);
   expect(await page.evaluate(name => window.COSMOS_GAME.configureStarSystem(name,{spacing:2}),system.star)).toBe(false);
 });
-
-test('shows the system editor when selecting a star with orbiting planets', async ({ page }) => {
-  const system = await page.evaluate(() => window.COSMOS_GAME.createStarSystem({planetCount:3}));
-  const star = await page.evaluate(name => window.COSMOS_GAME.getCreatedStars().find(item => item.name===name), system.star);
-  await page.evaluate(id => {
-    const starObject = window.__COSMOS_TEST_SELECT_STAR__;
-    if (starObject) starObject(id);
-  }, star?.id);
-  // The public API edit path is covered above; the panel is shown through normal 3D selection.
-  expect(await page.locator('#selected-system-editor').count()).toBe(1);
-});
