@@ -19,7 +19,7 @@
   </div>
   <main class="interface">
     <aside class="left-panel glass">
-      <div class="eyebrow">ИССЛЕДОВАНИЕ</div><button class="tool-row" id="open-cosmos-hub"><span>✧</span> Магазин и развитие</button>
+      <div class="eyebrow">ИССЛЕДОВАНИЕ</div><button class="tool-row" id="open-cosmos-hub"><span>✧</span> Магазин и развитие</button><button class="tool-row" id="open-observatory"><span>⌕</span> Космическая обсерватория</button>
       <button class="nav-item active" data-mode="creator"><span>✧</span><span><b>Создатель</b><small>Создай свою вселенную</small></span></button>
       <button class="nav-item" data-mode="destroyer"><span>⌁</span><span><b>Разрушитель</b><small>Космические эксперименты</small></span></button>
 
@@ -95,7 +95,23 @@
     </section>
     <div class="bottom-hud glass"><div class="hud-item"><small>ОБЪЕКТЫ</small><b id="object-count">04</b></div><div class="hud-divider"></div><div class="hud-item"><small>ЭНЕРГИЯ</small><b id="energy-value">100<span>%</span></b></div><div class="hud-divider"></div><div class="hud-item"><small>ОТКРЫТИЯ</small><b id="discovery-value">01<span>/04</span></b></div><div class="hud-hint">ВРАЩАЙ МЫШЬЮ ИЛИ ПАЛЬЦЕМ <span>•</span> ПРОКРУТКА — МАСШТАБ <span>•</span> S SAVE</div></div>
   </main>
-  <section class="cosmos-hub glass" id="cosmos-hub" hidden><header><div><div class="eyebrow">ЦЕНТР УПРАВЛЕНИЯ</div><h2>Магазин и развитие</h2></div><button id="close-cosmos-hub">×</button></header><nav class="hub-tabs"><button data-hub-tab="shop">Магазин</button><button data-hub-tab="travel">Переселение</button><button data-hub-tab="weapons">Орудия</button><button data-hub-tab="research">Исследования</button><button data-hub-tab="achievements">Достижения</button><button data-hub-tab="prestige">Перерождение</button></nav><div id="hub-content"></div></section><div class="toast" id="toast"></div>
+  <section class="cosmos-hub glass" id="cosmos-hub" hidden><header><div><div class="eyebrow">ЦЕНТР УПРАВЛЕНИЯ</div><h2>Магазин и развитие</h2></div><button id="close-cosmos-hub">×</button></header><nav class="hub-tabs"><button data-hub-tab="shop">Магазин</button><button data-hub-tab="travel">Переселение</button><button data-hub-tab="weapons">Орудия</button><button data-hub-tab="research">Исследования</button><button data-hub-tab="achievements">Достижения</button><button data-hub-tab="prestige">Перерождение</button></nav><div id="hub-content"></div></section><section class="observatory glass" id="observatory-panel" role="dialog" aria-modal="true" aria-labelledby="observatory-title" hidden>
+  <header class="observatory-head"><div><div class="eyebrow">НАУЧНЫЙ ЦЕНТР</div><h2 id="observatory-title">Космическая обсерватория</h2><p>Состояние объектов и события текущей галактики</p></div><button id="close-observatory" type="button" aria-label="Закрыть обсерваторию">×</button></header>
+  <div class="observatory-stats" aria-live="polite">
+    <article><span>ЗВЁЗДЫ</span><b id="obs-stars">0</b><small id="obs-binaries">0 двойных систем</small></article>
+    <article><span>КОМЕТЫ</span><b id="obs-comets">0</b><small>активные орбиты</small></article>
+    <article><span>ПОЯСА</span><b id="obs-belts">0</b><small>астероидные структуры</small></article>
+    <article><span>ОРУДИЯ</span><b id="obs-projectiles">0</b><small>снарядов в полёте</small></article>
+    <article><span>МИРЫ</span><b id="obs-destroyed">0</b><small>разрушено планет</small></article>
+    <article><span>ГАЛАКТИКА</span><b id="obs-galaxy">—</b><small id="obs-galaxy-meta">текущая область</small></article>
+  </div>
+  <div class="observatory-columns">
+    <section class="observatory-section"><div class="observatory-section-head"><h3>Небесные тела</h3><span id="obs-body-count">0 объектов</span></div><div class="observatory-list" id="obs-body-list"><p class="observatory-empty">Пока нет пользовательских объектов.</p></div></section>
+    <section class="observatory-section"><div class="observatory-section-head"><h3>Журнал событий</h3><span>ТЕКУЩАЯ СЕССИЯ</span></div><div class="observatory-events" id="obs-events" aria-live="polite"><p class="observatory-empty">Ожидание данных…</p></div></section>
+  </div>
+  <footer class="observatory-foot"><span>Данные обновляются автоматически · сохранения не изменяются</span><button class="secondary-btn" id="refresh-observatory" type="button">Обновить данные</button></footer>
+</section>
+<div class="toast" id="toast"></div>
   <div class="dev-panel glass" id="dev-panel" hidden><div class="dev-head"><div><span class="eyebrow">ДОСТУП РАЗРАБОТЧИКА</span><h3>Панель разработчика</h3></div><button id="close-dev">×</button></div><button class="dev-action" id="infinite-coins">∞ &nbsp; Бесконечные монеты</button><button class="dev-action" id="unlock-all">✧ &nbsp; Открыть все планеты</button><button class="dev-action" id="unlock-tools">⚡ &nbsp; Открыть все инструменты</button><button class="dev-action" id="demo-reset">↺ &nbsp; Сбросить демо</button><small class="dev-note">Локальная панель · изменения только в этом браузере</small></div>
   <script type="importmap">
     {
@@ -104,5 +120,5 @@
       }
     }
   </script>
-  <script type="module" src="./src/scripts/app.js"></script><script type="module" src="./src/scripts/progression.js"></script>
+  <script type="module" src="./src/scripts/app.js"></script><script type="module" src="./src/scripts/progression.js"></script><script type="module" src="./src/scripts/observatory.js"></script>
 </body></html>
