@@ -55,6 +55,13 @@
           <label class="editor-field"><span>ЦВЕТ</span><input id="edit-color" type="color" value="#287cb4"></label>
         </div>
         <div class="editor-coords"><label class="editor-field"><span>ПОЗИЦИЯ X</span><input id="edit-x" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Y</span><input id="edit-y" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Z</span><input id="edit-z" type="number" min="-100" max="100" step="0.5"></label></div>
+        <div class="satellite-tools"><div class="satellite-heading"><span>ОРБИТА ВОКРУГ ЗВЕЗДЫ</span><b>СИСТЕМА</b></div>
+          <label class="editor-field"><span>ЦЕНТРАЛЬНАЯ ЗВЕЗДА</span><select id="planet-orbit-star"><option value="">Без орбиты</option></select></label>
+          <label class="editor-field"><span>РАДИУС ОРБИТЫ <b id="planet-orbit-radius-value">12</b></span><input id="planet-orbit-radius" type="range" min="1" max="100" step="0.5" value="12"></label>
+          <label class="editor-field"><span>СКОРОСТЬ ОБРАЩЕНИЯ</span><input id="planet-orbit-speed" type="range" min="1" max="30" step="1" value="8"></label>
+          <label class="editor-field"><span>НАКЛОН ОРБИТЫ <b id="planet-orbit-inclination-value">0°</b></span><input id="planet-orbit-inclination" type="range" min="-90" max="90" step="1" value="0"></label>
+          <button class="secondary-btn" id="apply-planet-orbit" type="button" disabled>Сохранить орбиту планеты</button>
+        </div>
         <div class="satellite-tools"><div class="satellite-heading"><span>ОРБИТАЛЬНАЯ СИСТЕМА</span><b id="satellite-count">0 SATELLITES</b></div><label class="editor-field"><span>РАДИУС СЛЕДУЮЩЕЙ ОРБИТЫ <b id="orbit-radius-value">4.0</b></span><input id="orbit-radius" type="range" min="2" max="12" step="0.5" value="4"></label><button class="secondary-btn" id="toggle-orbits" type="button">◎ Скрыть орбиты</button>
         <div class="panel-line"></div><div class="eyebrow">НАСТРОЙКА СПУТНИКА</div>
         <label class="editor-field"><span>ВЫБРАТЬ СПУТНИК</span><select id="satellite-select"></select></label>
