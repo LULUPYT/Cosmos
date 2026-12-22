@@ -824,6 +824,7 @@ test('links comets and asteroid belts to moving stars and creates a belt inside 
   expect(result.comet).toBeTruthy();
   expect(result.belt).toBeTruthy();
   expect(result.comets.some(x=>x.name==='Связанная комета'&&x.starName===result.system.star)).toBeTruthy();
+  expect(result.comets.find(x=>x.name==='Связанная комета').eccentricity).toBe(.42);
   expect(result.belts.some(x=>x.name==='Связанный пояс'&&x.starName===result.system.star)).toBeTruthy();
   await page.reload();
   expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x=>x.starName)).toBeTruthy();
