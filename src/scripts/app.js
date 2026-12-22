@@ -410,6 +410,53 @@ const homeGalaxy=galaxies.find(g=>g.id===activeGalaxyId);if(homeGalaxy&&homeGala
 addEventListener('pagehide',()=>{try{localStorage.setItem('cosmos-universe-v1',JSON.stringify(universeSnapshot()));persistGalaxyCatalog()}catch(err){/* storage is optional */}});
 
 let planetTravelActive=false;
+let activeSurfacePatch=null;
+function removeSurfacePatch(){
+  if(!activeSurfacePatch)return;
+  disposeObjectTree(activeSurfacePatch);
+  activeSurfacePatch=null;
+}
+function createPlanetSurface(name,planet){
+  removeSurfacePatch();
+  const patch=new THREE.Group();
+  patch.name='surface-exploration-'+name;
+  const segments=76,span=.78,vertices=[],colors=[],indices=[];
+  let seed=[...name].reduce((v,ch)=>(v*33+ch.charCodeAt(0))>>>0,2166136261);
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const craters=Array.from({length:9},()=>({x:(rand()-.5)*1.15,z:(rand()-.5)*1.15,r:.035+rand()*.09,d:.025+rand()*.055}));
+  const base=new THREE.Color(planet.base||0x6688aa);
+  const low=base.clone().multiplyScalar(.62),mid=base.clone().lerp(new THREE.Color(0x9b9b86),.32),high=base.clone().lerp(new THREE.Color(0xe4e0d4),.62);
+  for(let y=0;y<=segments;y++){
+    const v=y/segments*2-1;
+    for(let x=0;x<=segments;x++){
+      const u=x/segments*2-1,dx=u*span,dz=v*span;
+      let h=.045*Math.sin(dx*18+seed*.00001)*Math.cos(dz*15)+.025*Math.sin(dx*39+dz*21);
+      for(const crater of craters){const dist=Math.hypot(dx-crater.x,dz-crater.z);if(dist<crater.r*1.7){const bowl=Math.max(0,1-dist/(crater.r*1.7));h-=crater.d*bowl*bowl;h+=.012*Math.exp(-Math.pow((dist-crater.r)/.012,2))}}
+      const direction=new THREE.Vector3(dx,1,dz).normalize(),radial=planet.radius+h;
+      vertices.push(direction.x*radial,direction.y*radial,direction.z*radial);
+      const elevation=THREE.MathUtils.clamp((h+.12)/.24,0,1);
+      const color=elevation<.48?low.clone().lerp(mid,elevation/.48):mid.clone().lerp(high,(elevation-.48)/.52);
+      if(h<-.035)color.lerp(new THREE.Color(0x243b52),Math.min(.75,(-h-.035)*7));
+      colors.push(color.r,color.g,color.b);
+      if(x<segments&&y<segments){const a=y*(segments+1)+x,b=a+1,d=a+segments+1,e=d+1;indices.push(a,d,b,b,d,e)}
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const terrain=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,metalness:.015,side:THREE.DoubleSide}));
+  terrain.name='procedural-terrain';
+  patch.add(terrain);
+  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(planet.radius*1.055,48,32),new THREE.MeshBasicMaterial({color:planet.body.material.color,transparent:true,opacity:.055,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+  atmosphere.name='surface-atmosphere';patch.add(atmosphere);
+  planet.group.add(patch);activeSurfacePatch=patch;
+  const focus=planet.group.localToWorld(new THREE.Vector3(0,planet.radius*.98,0));
+  const eye=planet.group.localToWorld(new THREE.Vector3(0,planet.radius+planet.radius*.95,planet.radius*.8));
+  controls.target.copy(focus);camera.position.copy(eye);
+  controls.minDistance=Math.max(.35,planet.radius*.12);controls.maxDistance=planet.radius*5;controls.update();
+  return {vertices:vertices.length/3,triangles:indices.length/3};
+}
 function travelToPlanet(name){
   const target=planets[name];
   if(!target){toast('Эта планета ещё не создана');return false}
@@ -422,17 +469,18 @@ function travelToPlanet(name){
   currentPlanet=name;planetTravelActive=true;selectedStarId=null;
   document.querySelector('#star-editor').hidden=true;document.querySelector('#planet-editor').hidden=false;
   setObjectTitle(name,'ПЛАНЕТА');document.querySelector('#world-name').textContent=name.toUpperCase()+' · ПОВЕРХНОСТЬ';
-  const point=target.group.position;controls.target.copy(point);camera.position.set(point.x+target.radius*.35,point.y+target.radius*2.2,point.z+target.radius*4.8);
+  const surface=createPlanetSurface(name,target);
   controls.minDistance=Math.max(2,target.radius*1.35);controls.maxDistance=Math.max(30,target.radius*12);controls.update();
   document.querySelectorAll('.planet-row').forEach(button=>button.classList.toggle('selected',button.dataset.planet===name));
   updateSatelliteHud();updateHud();saveUniverse();toast('Переселение завершено · '+name);return true;
 }
 function returnToGalaxyView(){
+  removeSurfacePatch();
   Object.values(planets).forEach(planet=>planet.group.visible=true);
   createdStars.forEach(star=>{star.orb.visible=true;star.glow.visible=true;if(star.light)star.light.visible=true});
   debris.forEach(item=>item.mesh.visible=true);satellites.forEach(item=>{item.pivot.visible=true;item.guide.visible=true});
   sun.visible=true;sunGlow.visible=true;stars.visible=true;nebula.visible=true;if(galaxyVisual)galaxyVisual.visible=true;orbitGuides.forEach(line=>line.visible=true);tradeRouteLines.forEach(line=>line.visible=true);
   planetTravelActive=false;controls.minDistance=5;controls.maxDistance=85;camera.position.set(0,9,24);controls.target.set(0,0,0);controls.update();saveUniverse();toast('Общий вид галактики');
 }
-window.COSMOS_GAME={getCoins:()=>coins,setCoins:v=>{coins=Math.max(0,Math.floor(v));updateHud()},getUnlocked:()=>[...unlocked],getCurrentPlanet:()=>currentPlanet,isPlanetTravelActive:()=>planetTravelActive,travelToPlanet,returnToGalaxyView,addWorld:name=>{if(planets[name]){unlocked.add(name);refreshPlanetList();updateHud();saveUniverse();return true}const palette=[0x8c79d8,0x4c9eaa,0xd18c66,0x8cae75,0xb67caa,0x7197c9,0xc7a45e,0x7787a0,0x9c6c5a];const i=Object.keys(planets).length;makePlanet(name,{color:new THREE.Color(palette[i%palette.length]),radius:THREE.MathUtils.randFloat(1.3,3.2),position:[THREE.MathUtils.randFloat(-48,48),THREE.MathUtils.randFloat(-12,12),THREE.MathUtils.randFloat(-48,48)]});unlocked.add(name);refreshPlanetList();updateHud();saveUniverse();return true},fire:kind=>kind==='beam'?pulse():launchAsteroid(),createGalaxy,save:saveUniverse};
+window.COSMOS_GAME={getCoins:()=>coins,setCoins:v=>{coins=Math.max(0,Math.floor(v));updateHud()},getUnlocked:()=>[...unlocked],getCurrentPlanet:()=>currentPlanet,isPlanetTravelActive:()=>planetTravelActive,getSurfaceInfo:()=>activeSurfacePatch?{name:activeSurfacePatch.name,meshCount:activeSurfacePatch.children.length}:null,travelToPlanet,returnToGalaxyView,addWorld:name=>{if(planets[name]){unlocked.add(name);refreshPlanetList();updateHud();saveUniverse();return true}const palette=[0x8c79d8,0x4c9eaa,0xd18c66,0x8cae75,0xb67caa,0x7197c9,0xc7a45e,0x7787a0,0x9c6c5a];const i=Object.keys(planets).length;makePlanet(name,{color:new THREE.Color(palette[i%palette.length]),radius:THREE.MathUtils.randFloat(1.3,3.2),position:[THREE.MathUtils.randFloat(-48,48),THREE.MathUtils.randFloat(-12,12),THREE.MathUtils.randFloat(-48,48)]});unlocked.add(name);refreshPlanetList();updateHud();saveUniverse();return true},fire:kind=>kind==='beam'?pulse():launchAsteroid(),createGalaxy,save:saveUniverse};
 let t=0;function animate(){if(window.__COSMOS_TEST_MODE__){controls.autoRotate=false;renderer.render(scene,camera);return}requestAnimationFrame(animate);t+=.01;controls.update();stars.rotation.y+=.000035;nebula.rotation.y+=.00008;if(galaxyVisual){galaxyVisual.rotation.z+=.000035;const v=galaxyVisual.userData,progress=v.duration?THREE.MathUtils.clamp((performance.now()-v.started)/v.duration,0,1):1,fade=1-Math.pow(1-progress,3);v.points.material.opacity=.48*fade;v.core.material.opacity=.075*fade;v.halo.material.opacity=.035*fade;v.clouds.forEach((sprite,i)=>{sprite.material.opacity=(.13-i*.018)*fade;sprite.material.rotation+=i%2?.00035:-.00025;sprite.scale.multiplyScalar(1+Math.sin(t*.7+i)*.000025)})}sunGlow.scale.setScalar(1+Math.sin(t*1.5)*.035);Object.entries(planets).forEach(([name,p])=>{p.group.rotation.y+=name==='Earth'?.0018:.0008;if(p.lifeGroup){p.lifeGroup.userData.animatedFigures.forEach(f=>{const walk=Math.sin(t*2.2+f.phase),step=Math.cos(t*2.2+f.phase);f.figure.position.set(Math.cos(f.angle+t*.035+Math.sin(t*.4+f.phase)*.12)*Math.cos(f.lat)*f.rad,Math.sin(f.lat)*f.rad+(f.divine?Math.sin(t*1.35+f.phase)*.055:Math.abs(walk)*.018),Math.sin(f.angle+t*.035+Math.sin(t*.4+f.phase)*.12)*Math.cos(f.lat)*f.rad);f.figure.lookAt(f.figure.position.clone().multiplyScalar(2));f.legPivots[0].rotation.x=walk*.38;f.legPivots[1].rotation.x=-walk*.38;f.armPivots[0].rotation.x=-walk*.22;f.armPivots[1].rotation.x=walk*.22;if(f.halo)f.halo.rotation.z+=.012;if(f.aura)f.aura.scale.setScalar(1+Math.sin(t*2+f.phase)*.08)})}});Object.values(planets).forEach(p=>{p.civilizationBeacons?.forEach(site=>{const b=site.userData.beacon;if(b)b.scale.setScalar(.85+Math.sin(t*2.1+(site.userData.phase||0))*.18);site.rotation.y+=.0008})});satellites.forEach(s=>{s.pivot.rotation.y+=s.speed});debris.forEach(d=>{d.mesh.rotation.x+=d.spin.x;d.mesh.rotation.y+=d.spin.y;if(d.mesh.userData.velocity){d.mesh.position.add(d.mesh.userData.velocity);const target=planets[currentPlanet]?.group.position||new THREE.Vector3();if(d.mesh.position.distanceTo(target)<planets[currentPlanet].radius){d.mesh.userData.velocity=null;destroyPlanet();d.mesh.visible=false}}});if(flash>0)flash*=.91;renderer.render(scene,camera)}animate();updateHud();setTimeout(()=>document.querySelector('#intro').classList.add('hide'),3200);
