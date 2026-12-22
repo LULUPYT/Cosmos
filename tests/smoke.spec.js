@@ -626,3 +626,27 @@ test('builds a deterministic 3D terrain patch for the selected planet and cleans
   await page.evaluate(() => window.COSMOS_GAME.returnToGalaxyView());
   await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getSurfaceInfo())).toBeNull();
 });
+
+test('applies permanent rebirth and research bonuses to earned credits', async ({ page }) => {
+  const earned = await page.evaluate(() => {
+    window.COSMOS_GAME.setCoins(0);
+    window.COSMOS_GAME.setProgressionModifiers(0.5, ['Эффективность добычи']);
+    window.COSMOS_GAME.fire('beam');
+    const withBonuses = window.COSMOS_GAME.getCoins();
+    window.COSMOS_GAME.setCoins(0);
+    window.COSMOS_GAME.setProgressionModifiers(0, []);
+    window.COSMOS_GAME.fire('beam');
+    const base = window.COSMOS_GAME.getCoins();
+    return { withBonuses, base };
+  });
+  expect(earned).toEqual({ withBonuses: 41, base: 25 });
+});
+
+test('purchases outer-system planets using their canonical IDs', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.setCoins(1000000));
+  await page.locator('#open-cosmos-hub').click();
+  await page.locator('[data-hub-tab="shop"]').click();
+  const ceres = page.locator('.hub-card').filter({ hasText: 'Церера' });
+  await ceres.getByRole('button', { name: 'Купить' }).click();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getUnlocked())).toContain('Ceres');
+});
