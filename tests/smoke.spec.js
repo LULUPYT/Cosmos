@@ -809,6 +809,25 @@ test('creates configurable custom planets and stars with validated names and coo
   });
 });
 
+test('links comets and asteroid belts to moving stars and creates a belt inside generated systems', async ({ page }) => {
+  await page.waitForTimeout(300);
+  const result = await page.evaluate(() => {
+    const system = window.COSMOS_GAME.createStarSystem({planetCount:3,spacing:4,position:[12,0,-8]});
+    const starName = system.star;
+    const before = window.COSMOS_GAME.getAsteroidBelts().find(b=>b.starName===starName);
+    const comet = window.COSMOS_GAME.createComet({name:'Связанная комета',starName,center:[0,0,0],radius:24,speed:.02,size:.3,color:'#aaddff'});
+    const belt = window.COSMOS_GAME.createAsteroidBelt({name:'Связанный пояс',starName,center:[0,0,0],innerRadius:5,outerRadius:7,count:80});
+    return {system,before,comet:!!comet,belt:!!belt,comets:window.COSMOS_GAME.getCreatedComets(),belts:window.COSMOS_GAME.getAsteroidBelts()};
+  });
+  expect(result.system.planets).toHaveLength(3);
+  expect(result.before).toBeTruthy();
+  expect(result.comet).toBeTruthy();
+  expect(result.belt).toBeTruthy();
+  expect(result.comets.some(x=>x.name==='Связанная комета'&&x.starName===result.system.star)).toBeTruthy();
+  expect(result.belts.some(x=>x.name==='Связанный пояс'&&x.starName===result.system.star)).toBeTruthy();
+  await page.reload();
+  expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x=>x.starName)).toBeTruthy();
+});
 test('creates comets and asteroid belts with orbital motion and persistence', async ({ page }) => {
   await page.waitForTimeout(300);
   const created = await page.evaluate(() => ({
