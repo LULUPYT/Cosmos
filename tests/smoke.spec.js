@@ -817,6 +817,9 @@ test('creates comets and asteroid belts with orbital motion and persistence', as
   }));
   expect(created.comet).toBeTruthy();
   expect(created.belt).toBeTruthy();
+  const invalid = await page.evaluate(() => ({comet:window.COSMOS_GAME.createComet({name:'Неверная комета',radius:2}),belt:window.COSMOS_GAME.createAsteroidBelt({name:'Неверный пояс',innerRadius:12,outerRadius:10,count:20})}));
+  expect(invalid.comet).toBeFalsy();
+  expect(invalid.belt).toBeFalsy();
   expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedComets())).some(x => x.name === 'Тестовая комета')).toBeTruthy();
   expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x => x.name === 'Тестовый пояс' && x.count === 220)).toBeTruthy();
   await page.reload();
