@@ -187,7 +187,7 @@ function disposeObjectTree(root){
   root.parent?.remove(root);
 }
 function clearSatellites(){satellites.forEach(s=>{disposeObjectTree(s.pivot);disposeObjectTree(s.guide)});satellites=[];updateSatelliteHud()}
-function updateSatelliteHud(){const count=satellites.filter(s=>s.owner===currentPlanet).length;const el=document.querySelector('#satellite-count');if(el)el.textContent=count+' / 5 спутников';const btn=document.querySelector('#add-moon');if(btn)btn.innerHTML='<span>☾</span> Добавить спутник <kbd>＋</kbd>'}
+function updateSatelliteHud(){const count=satellites.filter(s=>s.owner===currentPlanet).length;const el=document.querySelector('#satellite-count');if(el)el.textContent=count+' / 5 спутников';const btn=document.querySelector('#add-moon');if(btn)btn.innerHTML='<span>☾</span> Добавить спутник <kbd>＋</kbd>';populateSatelliteEditor()}
 function populateSatelliteEditor(){
  const select=document.querySelector('#satellite-select');if(!select)return;
  const owned=satellites.filter(item=>item.owner===currentPlanet);select.replaceChildren();
