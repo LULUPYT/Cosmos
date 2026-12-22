@@ -9,77 +9,77 @@
   <link rel="stylesheet" href="./src/styles/main.css">
 </head>
 <body>
-  <div id="intro" class="intro"><div class="intro-stars"></div><div class="intro-mark"><span class="intro-kicker">A NEW FRONTIER</span><div class="intro-title">COSMOS</div><span class="intro-sub">UNIVERSE SIMULATOR</span></div><div class="intro-skip">INITIALIZING UNIVERSE</div></div>
+  <div id="intro" class="intro"><div class="intro-stars"></div><div class="intro-mark"><span class="intro-kicker">НОВАЯ ГРАНИЦА ВСЕЛЕННОЙ</span><div class="intro-title">COSMOS</div><span class="intro-sub">СИМУЛЯТОР ВСЕЛЕННОЙ</span></div><div class="intro-skip">СОЗДАЁМ ВСЕЛЕННУЮ</div></div>
   <canvas id="universe"></canvas>
   <div class="vignette"></div>
   <div class="topbar">
-    <a class="brand" href="#"><span class="brand-orbit">◉</span><span>COSMOS<small>UNIVERSE</small></span></a>
-    <div class="top-center"><span class="live-dot"></span> UNIVERSE SIMULATION <span class="separator">/</span> <span id="world-name">EARTH SYSTEM</span></div>
+    <a class="brand" href="#"><span class="brand-orbit">◉</span><span>COSMOS<small>ВСЕЛЕННАЯ</small></span></a>
+    <div class="top-center"><span class="live-dot"></span> СИМУЛЯЦИЯ ВСЕЛЕННОЙ <span class="separator">/</span> <span id="world-name">СИСТЕМА ЗЕМЛИ</span></div>
     <div class="wallet"><span>✧</span><strong id="coins">0</strong><small>CR</small></div>
   </div>
   <main class="interface">
     <aside class="left-panel glass">
-      <div class="eyebrow">EXPLORATION</div>
-      <button class="nav-item active" data-mode="creator"><span>✧</span><span><b>Creator</b><small>Build your universe</small></span></button>
-      <button class="nav-item" data-mode="destroyer"><span>⌁</span><span><b>Destroyer</b><small>Cosmic experiments</small></span></button>
+      <div class="eyebrow">ИССЛЕДОВАНИЕ</div>
+      <button class="nav-item active" data-mode="creator"><span>✧</span><span><b>Создатель</b><small>Создай свою вселенную</small></span></button>
+      <button class="nav-item" data-mode="destroyer"><span>⌁</span><span><b>Разрушитель</b><small>Космические эксперименты</small></span></button>
 
       <div class="panel-line"></div>
-      <div class="eyebrow">SOLAR SYSTEM · 8 WORLDS</div>
+      <div class="eyebrow">СОЛНЕЧНАЯ СИСТЕМА · 8 ПЛАНЕТ</div>
       <div class="planet-list" id="planet-list"></div>
-      <div class="eyebrow life-section-label">GALAXY WORLDS</div>
+      <div class="eyebrow life-section-label">МИРЫ ГАЛАКТИКИ</div>
       <div class="planet-list galaxy-world-list" id="galaxy-world-list"></div>
       <div class="panel-line"></div>
       <div class="galaxy-manager">
-        <div class="eyebrow">GALAXY NETWORK</div>
+        <div class="eyebrow">СЕТЬ ГАЛАКТИК</div>
         <select id="galaxy-select" aria-label="Active galaxy"></select>
-        <label class="galaxy-theme-field"><span>GALAXY ATMOSPHERE</span><select id="galaxy-theme" aria-label="Galaxy atmosphere"><option value="violet">Violet nebula</option><option value="cyan">Azure drift</option><option value="amber">Amber clouds</option><option value="rose">Rose spiral</option><option value="emerald">Emerald veil</option><option value="ice">Ice fields</option><option value="crimson">Crimson rift</option><option value="gold">Golden age</option></select></label>
+        <label class="galaxy-theme-field"><span>АТМОСФЕРА ГАЛАКТИКИ</span><select id="galaxy-theme" aria-label="Galaxy atmosphere"><option value="violet">Фиолетовая туманность</option><option value="cyan">Лазурный поток</option><option value="amber">Янтарные облака</option><option value="rose">Розовая спираль</option><option value="emerald">Изумрудная вуаль</option><option value="ice">Ледяные поля</option><option value="crimson">Багровый разлом</option><option value="gold">Золотая эпоха</option></select></label>
         <div class="galaxy-meta"><span id="galaxy-count">01 / 12 GALAXIES</span><b id="galaxy-multiplier">×1.0 CREDITS</b></div>
-        <div class="galaxy-actions"><button class="tool-row" id="create-galaxy"><span>＋</span> New galaxy</button><button class="tool-row" id="rename-galaxy"><span>✎</span> Rename</button><button class="tool-row" id="delete-galaxy"><span>−</span> Delete galaxy</button></div>
+        <div class="galaxy-actions"><button class="tool-row" id="create-galaxy"><span>＋</span> Новая галактика</button><button class="tool-row" id="rename-galaxy"><span>✎</span> Переименовать</button><button class="tool-row" id="delete-galaxy"><span>−</span> Удалить галактику</button></div>
       </div>
 
       <div class="panel-line"></div>
-      <div class="eyebrow">SCENE TOOLS</div>
-      <button class="tool-row" id="add-moon"><span>☾</span> Add satellite <kbd>＋</kbd></button>
-      <button class="tool-row" id="add-asteroid"><span>✦</span> Add asteroid <kbd>＋</kbd></button>
-      <button class="tool-row" id="move-mode" aria-pressed="false"><span>↔</span> Move planets <kbd>OFF</kbd></button>
-      <button class="tool-row" id="reset-camera"><span>◎</span> Reset view <kbd>R</kbd></button><button class="tool-row" id="save-world"><span>▣</span> Save universe <kbd>S</kbd></button><button class="tool-row" id="load-world"><span>↶</span> Load universe <kbd>L</kbd></button><button class="tool-row" id="reset-world"><span>↺</span> New universe</button><button class="tool-row" id="export-world"><span>⇩</span> Export universe</button><button class="tool-row" id="import-world"><span>⇧</span> Import universe</button><input id="import-file" type="file" accept="application/json,.json" hidden>
+      <div class="eyebrow">ИНСТРУМЕНТЫ СЦЕНЫ</div>
+      <button class="tool-row" id="add-moon"><span>☾</span> Добавить спутник <kbd>＋</kbd></button>
+      <button class="tool-row" id="add-asteroid"><span>✦</span> Добавить астероид <kbd>＋</kbd></button>
+      <button class="tool-row" id="move-mode" aria-pressed="false"><span>↔</span> Перемещать планеты <kbd>OFF</kbd></button>
+      <button class="tool-row" id="reset-camera"><span>◎</span> Сбросить камеру <kbd>R</kbd></button><button class="tool-row" id="save-world"><span>▣</span> Сохранить вселенную <kbd>S</kbd></button><button class="tool-row" id="load-world"><span>↶</span> Загрузить вселенную <kbd>L</kbd></button><button class="tool-row" id="reset-world"><span>↺</span> Новая вселенная</button><button class="tool-row" id="export-world"><span>⇩</span> Экспорт вселенной</button><button class="tool-row" id="import-world"><span>⇧</span> Импорт вселенной</button><input id="import-file" type="file" accept="application/json,.json" hidden>
       <div class="side-footer"><span class="live-dot"></span> SYSTEM ONLINE <span>v0.1.0</span></div>
     </aside>
     <section class="right-stack">
-      <div class="status-card glass"><div class="eyebrow">CURRENT OBJECT</div><div class="object-title" id="object-title">Earth <span class="object-tag">PLANET</span></div><div class="object-meta">SOL SYSTEM <span>•</span> 1.00 AU</div><div class="statline"><span>ATMOSPHERE</span><b>ACTIVE</b></div><div class="meter"><i style="width:82%"></i></div><div class="statline"><span>SIMULATION SCALE</span><b id="scale-value">1.0×</b></div></div>
+      <div class="status-card glass"><div class="eyebrow">ТЕКУЩИЙ ОБЪЕКТ</div><div class="object-title" id="object-title">Earth <span class="object-tag">PLANET</span></div><div class="object-meta">SOL SYSTEM <span>•</span> 1.00 AU</div><div class="statline"><span>ATMOSPHERE</span><b>ACTIVE</b></div><div class="meter"><i style="width:82%"></i></div><div class="statline"><span>SIMULATION SCALE</span><b id="scale-value">1.0×</b></div></div>
       <div class="editor-card glass" id="planet-editor">
-        <div class="editor-heading"><div><div class="eyebrow">PLANET EDITOR</div><div class="editor-title">Customize world</div></div><span class="editor-icon">✧</span></div>
-        <label class="editor-field"><span>NAME</span><input id="edit-name" maxlength="24" autocomplete="off" spellcheck="false"></label>
+        <div class="editor-heading"><div><div class="eyebrow">РЕДАКТОР ПЛАНЕТЫ</div><div class="editor-title">Настроить мир</div></div><span class="editor-icon">✧</span></div>
+        <label class="editor-field"><span>НАЗВАНИЕ</span><input id="edit-name" maxlength="24" autocomplete="off" spellcheck="false"></label>
         <div class="editor-grid">
-          <label class="editor-field"><span>SIZE <b id="edit-size-value">2.4</b></span><input id="edit-size" type="range" min="0.5" max="8" step="0.1" value="2.4"></label>
-          <label class="editor-field"><span>COLOR</span><input id="edit-color" type="color" value="#287cb4"></label>
+          <label class="editor-field"><span>РАЗМЕР <b id="edit-size-value">2.4</b></span><input id="edit-size" type="range" min="0.5" max="8" step="0.1" value="2.4"></label>
+          <label class="editor-field"><span>ЦВЕТ</span><input id="edit-color" type="color" value="#287cb4"></label>
         </div>
-        <div class="editor-coords"><label class="editor-field"><span>POSITION X</span><input id="edit-x" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Y</span><input id="edit-y" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Z</span><input id="edit-z" type="number" min="-100" max="100" step="0.5"></label></div>
-        <div class="satellite-tools"><div class="satellite-heading"><span>ORBITAL SYSTEM</span><b id="satellite-count">0 SATELLITES</b></div><label class="editor-field"><span>NEXT ORBIT DISTANCE <b id="orbit-radius-value">4.0</b></span><input id="orbit-radius" type="range" min="2" max="12" step="0.5" value="4"></label><button class="secondary-btn" id="toggle-orbits" type="button">◎ Hide orbital paths</button></div><button class="primary-btn editor-apply" id="apply-planet">Apply changes</button>
+        <div class="editor-coords"><label class="editor-field"><span>ПОЗИЦИЯ X</span><input id="edit-x" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Y</span><input id="edit-y" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Z</span><input id="edit-z" type="number" min="-100" max="100" step="0.5"></label></div>
+        <div class="satellite-tools"><div class="satellite-heading"><span>ОРБИТАЛЬНАЯ СИСТЕМА</span><b id="satellite-count">0 SATELLITES</b></div><label class="editor-field"><span>РАДИУС СЛЕДУЮЩЕЙ ОРБИТЫ <b id="orbit-radius-value">4.0</b></span><input id="orbit-radius" type="range" min="2" max="12" step="0.5" value="4"></label><button class="secondary-btn" id="toggle-orbits" type="button">◎ Скрыть орбиты</button></div><button class="primary-btn editor-apply" id="apply-planet">Применить изменения</button>
       </div>
 
       <div class="editor-card glass star-editor" id="star-editor" hidden>
-        <div class="editor-heading"><div><div class="eyebrow">STAR EDITOR</div><div class="editor-title">Stellar properties</div></div><span class="editor-icon">✦</span></div>
-        <label class="editor-field"><span>NAME</span><input id="star-name" maxlength="24" autocomplete="off" spellcheck="false"></label>
-        <div class="editor-grid"><label class="editor-field"><span>SIZE <b id="star-size-value">0.50</b></span><input id="star-size" type="range" min="0.15" max="1.8" step="0.05" value="0.5"></label><label class="editor-field"><span>COLOR</span><input id="star-color" type="color" value="#dcd4ff"></label></div>
-        <label class="editor-field"><span>BRIGHTNESS <b id="star-brightness-value">1.0×</b></span><input id="star-brightness" type="range" min="0.2" max="3" step="0.1" value="1"></label>
-        <div class="editor-coords"><label class="editor-field"><span>POSITION X</span><input id="star-x" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Y</span><input id="star-y" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Z</span><input id="star-z" type="number" min="-100" max="100" step="0.5"></label></div>
-        <button class="primary-btn editor-apply" id="apply-star">Apply star changes</button><button class="secondary-btn" id="remove-star">Remove star</button>
+        <div class="editor-heading"><div><div class="eyebrow">РЕДАКТОР ЗВЕЗДЫ</div><div class="editor-title">Свойства звезды</div></div><span class="editor-icon">✦</span></div>
+        <label class="editor-field"><span>НАЗВАНИЕ</span><input id="star-name" maxlength="24" autocomplete="off" spellcheck="false"></label>
+        <div class="editor-grid"><label class="editor-field"><span>РАЗМЕР <b id="star-size-value">0.50</b></span><input id="star-size" type="range" min="0.15" max="1.8" step="0.05" value="0.5"></label><label class="editor-field"><span>ЦВЕТ</span><input id="star-color" type="color" value="#dcd4ff"></label></div>
+        <label class="editor-field"><span>ЯРКОСТЬ <b id="star-brightness-value">1.0×</b></span><input id="star-brightness" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+        <div class="editor-coords"><label class="editor-field"><span>ПОЗИЦИЯ X</span><input id="star-x" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Y</span><input id="star-y" type="number" min="-100" max="100" step="0.5"></label><label class="editor-field"><span>Z</span><input id="star-z" type="number" min="-100" max="100" step="0.5"></label></div>
+        <button class="primary-btn editor-apply" id="apply-star">Применить изменения звезды</button><button class="secondary-btn" id="remove-star">Удалить звезду</button>
       </div>
       <div class="life-card glass" id="life-card">
-        <div class="eyebrow">LIFE &amp; CIVILIZATIONS</div>
+        <div class="eyebrow">ЖИЗНЬ И ЦИВИЛИЗАЦИИ</div>
         <div class="life-world" id="life-world">EARTH</div>
         <div class="life-level" id="life-level">INTELLIGENT LIFE DETECTED</div>
         <div class="life-roster" id="life-roster"></div>
-        <div class="civilization-status"><div class="civilization-level" id="civilization-level">DEVELOPMENT · LEVEL 1/5</div><div class="civilization-population" id="civilization-population">1,200 inhabitants · 2 settlements</div><div class="civilization-tech" id="civilization-tech">TECHNOLOGY · TIER 1 / 5 · NEXT 40 RESEARCH</div><div class="civilization-city" id="civilization-city">CITY DESIGN · DOME</div><div class="civilization-economy" id="civilization-economy">ECONOMY · 100 SUPPLIES · 20 RESEARCH · 50% PROSPERITY</div><div class="civilization-diplomacy-status" id="civilization-diplomacy-status">DIPLOMACY · NO ALLIANCES</div><div class="civilization-events" id="civilization-events" aria-live="polite"></div><div class="civilization-actions"><button class="secondary-btn civilization-contact" id="civilization-contact">✧ Establish contact</button><button class="secondary-btn civilization-trade" id="civilization-trade">⇄ Open trade route</button><button class="secondary-btn civilization-diplomacy" id="civilization-diplomacy">⚖ Form alliance</button><button class="secondary-btn civilization-research" id="civilization-research">⌬ Research next era · 40 RP</button></div></div>
+        <div class="civilization-status"><div class="civilization-level" id="civilization-level">DEVELOPMENT · LEVEL 1/5</div><div class="civilization-population" id="civilization-population">1,200 inhabitants · 2 settlements</div><div class="civilization-tech" id="civilization-tech">TECHNOLOGY · TIER 1 / 5 · NEXT 40 RESEARCH</div><div class="civilization-city" id="civilization-city">CITY DESIGN · DOME</div><div class="civilization-economy" id="civilization-economy">ECONOMY · 100 SUPPLIES · 20 RESEARCH · 50% PROSPERITY</div><div class="civilization-diplomacy-status" id="civilization-diplomacy-status">DIPLOMACY · NO ALLIANCES</div><div class="civilization-events" id="civilization-events" aria-live="polite"></div><div class="civilization-actions"><button class="secondary-btn civilization-contact" id="civilization-contact">✧ Установить контакт</button><button class="secondary-btn civilization-trade" id="civilization-trade">⇄ Открыть торговый путь</button><button class="secondary-btn civilization-diplomacy" id="civilization-diplomacy">⚖ Заключить союз</button><button class="secondary-btn civilization-research" id="civilization-research">⌬ Исследовать следующую эпоху · 40 RP</button></div></div>
       </div>
-      <div class="action-card glass" id="action-card"><div class="eyebrow" id="action-kicker">CREATOR MODE</div><h2 id="action-title">Shape the<br><em>unknown.</em></h2><p id="action-copy">Place celestial bodies and compose a universe that is yours.</p><div id="creator-actions"><button class="primary-btn" id="create-star">＋ Create star</button><button class="secondary-btn" id="create-planet">＋ Create planet</button></div><div id="destroy-actions" hidden><button class="danger-btn" id="launch-asteroid">↗ Launch asteroid</button><button class="secondary-btn" id="fire-beam">✧ Energy pulse</button><button class="secondary-btn" id="remove-moon">− Remove moon</button></div></div>
+      <div class="action-card glass" id="action-card"><div class="eyebrow" id="action-kicker">РЕЖИМ СОЗДАТЕЛЯ</div><h2 id="action-title">Создавай<br><em>неизведанное.</em></h2><p id="action-copy">Создавай звёзды, планеты и созвездия в собственной мини-галактике.</p><div id="creator-actions"><button class="primary-btn" id="create-star">＋ Создать звезду</button><button class="secondary-btn" id="create-planet">＋ Создать планету</button><button class="secondary-btn" id="create-constellation">✧ Создать созвездие</button></div><div id="destroy-actions" hidden><button class="danger-btn" id="launch-asteroid">↗ Запустить астероид</button><button class="secondary-btn" id="fire-beam">✧ Энергетический импульс</button><button class="secondary-btn" id="remove-moon">− Убрать Луну</button></div></div>
     </section>
-    <div class="bottom-hud glass"><div class="hud-item"><small>OBJECTS</small><b id="object-count">04</b></div><div class="hud-divider"></div><div class="hud-item"><small>ENERGY</small><b id="energy-value">100<span>%</span></b></div><div class="hud-divider"></div><div class="hud-item"><small>DISCOVERY</small><b id="discovery-value">01<span>/04</span></b></div><div class="hud-hint">DRAG TO ORBIT <span>•</span> SCROLL TO ZOOM <span>•</span> S SAVE</div></div>
+    <div class="bottom-hud glass"><div class="hud-item"><small>ОБЪЕКТЫ</small><b id="object-count">04</b></div><div class="hud-divider"></div><div class="hud-item"><small>ЭНЕРГИЯ</small><b id="energy-value">100<span>%</span></b></div><div class="hud-divider"></div><div class="hud-item"><small>ОТКРЫТИЯ</small><b id="discovery-value">01<span>/04</span></b></div><div class="hud-hint">ВРАЩАЙ МЫШЬЮ ИЛИ ПАЛЬЦЕМ <span>•</span> ПРОКРУТКА — МАСШТАБ <span>•</span> S SAVE</div></div>
   </main>
   <div class="toast" id="toast"></div>
   <div class="dev-hotspot" id="dev-hotspot" aria-label="Developer panel"></div>
-  <div class="dev-panel glass" id="dev-panel" hidden><div class="dev-head"><div><span class="eyebrow">DEVELOPER ACCESS</span><h3>Demo controls</h3></div><button id="close-dev">×</button></div><button class="dev-action" id="infinite-coins">∞ &nbsp; Infinite credits</button><button class="dev-action" id="unlock-all">✧ &nbsp; Unlock all planets</button><button class="dev-action" id="unlock-tools">⚡ &nbsp; Unlock all tools</button><button class="dev-action" id="demo-reset">↺ &nbsp; Reset demo</button><small class="dev-note">Local demo panel · changes stay in this browser</small></div>
+  <div class="dev-panel glass" id="dev-panel" hidden><div class="dev-head"><div><span class="eyebrow">ДОСТУП РАЗРАБОТЧИКА</span><h3>Панель разработчика</h3></div><button id="close-dev">×</button></div><button class="dev-action" id="infinite-coins">∞ &nbsp; Бесконечные монеты</button><button class="dev-action" id="unlock-all">✧ &nbsp; Открыть все планеты</button><button class="dev-action" id="unlock-tools">⚡ &nbsp; Открыть все инструменты</button><button class="dev-action" id="demo-reset">↺ &nbsp; Сбросить демо</button><small class="dev-note">Локальная панель · изменения только в этом браузере</small></div>
   <script type="importmap">
     {
       "imports": {
