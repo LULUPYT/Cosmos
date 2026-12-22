@@ -356,7 +356,7 @@ function removeCreatedPlanet(name=currentPlanet){
   const p=planets[name];if(!p||!p.customCreated){toast('Можно удалять только планеты, созданные вами');return false}if(Object.keys(planets).length<=1){toast('В галактике должна остаться хотя бы одна планета');return false}
   satellites.filter(item=>item.owner===name).forEach(item=>{disposeObjectTree(item.pivot);disposeObjectTree(item.guide)});
   for(let i=satellites.length-1;i>=0;i--)if(satellites[i].owner===name)satellites.splice(i,1);
-  disposeObjectTree(p.group);delete planets[name];unlocked.delete(name);delete civilizationStates[name];
+  clearPlanetOrbitGuide(p);disposeObjectTree(p.group);delete planets[name];unlocked.delete(name);delete civilizationStates[name];
   Object.values(civilizationStates).forEach(state=>{state.tradePartners=state.tradePartners.filter(x=>x!==name);state.diplomacyPartners=state.diplomacyPartners.filter(x=>x!==name)});
   currentPlanet=Object.keys(planets)[0];if(!currentPlanet)return false;
   objects=Object.keys(planets).length+createdStars.length+satellites.length;selectPlanet(currentPlanet);updateSatelliteHud();updateHud();saveUniverse();toast(name+' удалена');return true;
