@@ -887,6 +887,18 @@ test('creates star clusters with selected shape and restores all member stars af
   expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedStars())).map(star => star.name)).not.toEqual(expect.arrayContaining(created.stars));
 });
 
+test('creates a star cluster from the visible editor with a chosen center position', async ({ page }) => {
+  await page.locator('#cluster-count').selectOption('4');
+  await page.locator('#cluster-shape').selectOption('spherical');
+  await page.locator('#cluster-x').fill('22');
+  await page.locator('#cluster-y').fill('5');
+  await page.locator('#cluster-z').fill('-14');
+  await page.locator('#create-star-cluster').click();
+  const cluster = await page.evaluate(() => window.COSMOS_GAME.getStarClusters()[0]);
+  expect(cluster).toMatchObject({shape:'spherical',center:[22,5,-14]});
+  expect(cluster.stars).toHaveLength(4);
+});
+
 test('generates a complete star system with persistent orbiting planets', async ({ page }) => {
   const system = await page.evaluate(() => window.COSMOS_GAME.createStarSystem({
     planetCount: 4, position: [12, 2, -8], starColor: '#ffd28a'
