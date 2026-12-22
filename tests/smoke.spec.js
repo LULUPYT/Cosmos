@@ -826,6 +826,10 @@ test('links comets and asteroid belts to moving stars and creates a belt inside 
   expect(result.comets.some(x=>x.name==='Связанная комета'&&x.starName===result.system.star)).toBeTruthy();
   expect(result.comets.find(x=>x.name==='Связанная комета').eccentricity).toBe(.42);
   expect(result.belts.some(x=>x.name==='Связанный пояс'&&x.starName===result.system.star)).toBeTruthy();
+  const initialPosition = result.comets.find(x=>x.name==='Связанная комета').position;
+  await page.waitForTimeout(650);
+  const moved = await page.evaluate(() => window.COSMOS_GAME.getCreatedComets().find(x=>x.name==='Связанная комета').position);
+  expect(moved).not.toEqual(initialPosition);
   await page.reload();
   expect((await page.evaluate(() => window.COSMOS_GAME.getAsteroidBelts())).some(x=>x.starName)).toBeTruthy();
 });
