@@ -713,6 +713,18 @@ test('registers a planet impact only after a projectile reaches its surface', as
   expect(result.remaining).toBe(0);
 });
 
+test('does not award coins for destroying a player-created planet', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const name = window.COSMOS_GAME.createPlanet();
+    window.COSMOS_GAME.setCoins(0);
+    const destroyed = window.COSMOS_GAME.destroyPlanet(name);
+    return { name, destroyed, coins: window.COSMOS_GAME.getCoins(), marked: window.COSMOS_GAME.isPlanetDestroyed(name) };
+  });
+  expect(result.destroyed).toBe(true);
+  expect(result.coins).toBe(0);
+  expect(result.marked).toBe(true);
+});
+
 test('persists destroyed planet state and allows explicit restoration', async ({ page }) => {
   const result = await page.evaluate(() => {
     const destroyed = window.COSMOS_GAME.destroyPlanet('Mars');
@@ -739,9 +751,9 @@ test('lets the destroyer arsenal select an unlocked planet as its target', async
   const selected = await page.evaluate(() => {
     const accepted = window.COSMOS_GAME.setWeaponTarget('Mars');
     window.COSMOS_GAME.fire('Ледяная комета');
-    return { accepted, target: window.COSMOS_GAME.getWeaponTarget(), effect: window.COSMOS_GAME.getLastWeaponEffect() };
+    return { accepted, target: window.COSMOS_GAME.getWeaponTarget(), effect: window.COSMOS_GAME.getLastWeaponEffect(), projectileTarget: window.COSMOS_GAME.getActiveProjectiles()[0]?.target };
   });
-  expect(selected).toEqual({ accepted: true, target: 'Mars', effect: 'Ледяная комета' });
+  expect(selected).toEqual({ accepted: true, target: 'Mars', effect: 'Ледяная комета', projectileTarget: 'Mars' });
   await page.locator('#open-cosmos-hub').click();
   await page.locator('[data-hub-tab="weapons"]').click();
   await expect(page.getByLabel('Цель орудий')).toHaveValue('Mars');
