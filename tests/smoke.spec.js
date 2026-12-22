@@ -809,6 +809,19 @@ test('creates configurable custom planets and stars with validated names and coo
   });
 });
 
+test('creates a binary star pair with orbital motion and persistence', async ({ page }) => {
+  await page.waitForTimeout(300);
+  const result = await page.evaluate(() => window.COSMOS_GAME.createBinaryStarSystem({name:'Тестовая пара',center:[6,2,-4],radius:4,speed:.02,size:.6,brightness:1.4}));
+  expect(result.stars).toEqual(['Тестовая пара A','Тестовая пара B']);
+  const before = await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().filter(s => s.name.startsWith('Тестовая пара')));
+  expect(before).toHaveLength(2);
+  expect(before.every(s => s.binary && s.binary.radius === 4)).toBeTruthy();
+  await page.reload();
+  const after = await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().filter(s => s.name.startsWith('Тестовая пара')));
+  expect(after).toHaveLength(2);
+  expect(after.every(s => s.binary && s.binary.speed === .02)).toBeTruthy();
+});
+
 test('edits custom planet appearance and star properties with validation and persistence', async ({ page }) => {
   const planetName = await page.evaluate(() => window.COSMOS_GAME.createPlanet({
     name: 'Редактор-мир', color: '#55aa88', radius: 2.4, position: [4, 2, -6], ring: false, clouds: true
