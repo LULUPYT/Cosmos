@@ -23,7 +23,7 @@ test('boots the universe without uncaught browser errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.reload();
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('СИСТЕМА ЗЕМЛИ');
   await expect(page.locator('#object-title')).toContainText('Earth');
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
@@ -40,7 +40,7 @@ test('keeps the complete sidebar reachable on a desktop-height viewport', async 
 });
 
 test('renders each sidebar section heading only once', async ({ page }) => {
-  await expect(page.locator('.left-panel .eyebrow', { hasText: 'SCENE TOOLS' })).toHaveCount(1);
+  await expect(page.locator('.left-panel .eyebrow', { hasText: 'ИНСТРУМЕНТЫ СЦЕНЫ' })).toHaveCount(1);
   await expect(page.locator('#create-galaxy')).toBeVisible();
   await expect(page.locator('#add-moon')).toBeVisible();
   await expect(page.locator('#export-world')).toBeVisible();
@@ -113,7 +113,7 @@ test('creates galaxies and remembers their selected atmosphere', async ({ page }
 test('creates a star and restores it from the local galaxy save', async ({ page }) => {
   await page.locator('#create-star').click();
   await expect(page.locator('#star-editor')).toBeVisible();
-  await expect(page.locator('#object-title')).toContainText('STAR');
+  await expect(page.locator('#object-title')).toContainText('ЗВЕЗДА');
   await page.locator('#save-world').click();
   await page.reload();
   await expect(page.locator('#galaxy-select')).toBeVisible();
@@ -259,7 +259,7 @@ test('opens persistent trade routes and advances technology between worlds', asy
 test('forms persistent diplomatic alliances between trading civilizations', async ({ page }) => {
   await page.locator('[data-planet="Earth"]').click();
   await page.locator('#civilization-diplomacy').click();
-  await expect(page.locator('#toast')).toContainText('Open a trade route');
+  await expect(page.locator('#toast')).toContainText('Откройте торговый путь');
   await page.locator('#civilization-trade').click();
   await page.locator('#civilization-diplomacy').click();
   await expect(page.locator('#civilization-diplomacy-status')).toHaveText('DIPLOMACY · 1 ALLIANCE');
@@ -328,7 +328,7 @@ test('rejects malformed imports without destroying the current universe', async 
       ]
     }))
   });
-  await expect(page.locator('#toast')).toContainText('Import failed');
+  await expect(page.locator('#toast')).toContainText('Ошибка импорта');
   await expect(page.locator('#object-count')).toHaveText(before);
   await expect(page.locator('#star-editor')).toBeVisible();
 });
@@ -380,7 +380,7 @@ test('enforces the twelve-galaxy network limit without losing the active galaxy'
   await expect(page.locator('#galaxy-count')).toContainText('12 / 12');
   await expect(page.locator('#galaxy-select option')).toHaveCount(12);
   await page.locator('#create-galaxy').click();
-  await expect(page.locator('#toast')).toContainText('limit reached');
+  await expect(page.locator('#toast')).toContainText('Достигнут предел галактик');
   await expect(page.locator('#galaxy-count')).toContainText('12 / 12');
   await expect(page.locator('#galaxy-select option')).toHaveCount(12);
 });
@@ -439,7 +439,7 @@ test('preserves zero civilization resources and diplomatic alliances across JSON
       objects: 2
     }))
   });
-  await expect(page.locator('#toast')).toContainText('imported successfully');
+  await expect(page.locator('#toast')).toContainText('успешно импортирована');
   await expect(page.locator('#civilization-economy')).toContainText('0 SUPPLIES');
   await expect(page.locator('#civilization-economy')).toContainText('0 RESEARCH');
   await expect(page.locator('#civilization-economy')).toContainText('0% PROSPERITY');
@@ -629,13 +629,16 @@ test('builds a deterministic 3D terrain patch for the selected planet and cleans
 
 test('applies permanent rebirth and research bonuses to earned credits', async ({ page }) => {
   const earned = await page.evaluate(() => {
+    window.COSMOS_GAME.switchGalaxy('galaxy-home');
     window.COSMOS_GAME.setCoins(0);
     window.COSMOS_GAME.setProgressionModifiers(0.5, ['Эффективность добычи']);
-    window.COSMOS_GAME.fire('beam');
+    window.COSMOS_GAME.setManualAimTarget('Earth', [0, 0, 0]);
+    window.COSMOS_GAME.fire('Энергетический луч');
     const withBonuses = window.COSMOS_GAME.getCoins();
     window.COSMOS_GAME.setCoins(0);
     window.COSMOS_GAME.setProgressionModifiers(0, []);
-    window.COSMOS_GAME.fire('beam');
+    window.COSMOS_GAME.setManualAimTarget('Earth', [0, 0, 0]);
+    window.COSMOS_GAME.fire('Энергетический луч');
     const base = window.COSMOS_GAME.getCoins();
     return { withBonuses, base };
   });
@@ -706,7 +709,7 @@ test('rebirth resets unlock progress but preserves custom galaxies and their wor
     };
   });
   expect(result.coins).toBe(0);
-  expect(result.unlocked).toEqual(['Earth']);
+  expect(result.unlocked).toEqual(['Astra-2']);
   expect(result.catalog).toEqual(before);
   const reopened = await page.evaluate(() => window.COSMOS_GAME.unlockProgressionGalaxy(0));
   expect(reopened).toBe(true);
