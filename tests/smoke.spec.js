@@ -610,3 +610,19 @@ test('refuses travel to a planet that has not been unlocked', async ({ page }) =
   }));
   expect(result).toEqual({ travelled: false, current: 'Earth' });
 });
+
+test('builds a deterministic 3D terrain patch for the selected planet and cleans it up', async ({ page }) => {
+  await unlockAllPlanets(page);
+  const first = await page.evaluate(() => {
+    window.COSMOS_GAME.travelToPlanet('Earth');
+    return window.COSMOS_GAME.getSurfaceInfo();
+  });
+  expect(first).toEqual({ name: 'surface-exploration-Earth', meshCount: 2 });
+  const second = await page.evaluate(() => {
+    window.COSMOS_GAME.travelToPlanet('Mars');
+    return window.COSMOS_GAME.getSurfaceInfo();
+  });
+  expect(second).toEqual({ name: 'surface-exploration-Mars', meshCount: 2 });
+  await page.evaluate(() => window.COSMOS_GAME.returnToGalaxyView());
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getSurfaceInfo())).toBeNull();
+});
