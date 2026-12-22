@@ -951,15 +951,15 @@ test('creates a star system at chosen coordinates with custom orbital spacing an
     planetCount: 3, position: [24, 8, -31], spacing: 7, inclination: 12
   }));
   expect(result).toBeTruthy();
-  const data = await page.evaluate((starName) => {
+  const data = await page.evaluate(({ starName, planetNames }) => {
     const stars = window.COSMOS_GAME.getCreatedStars();
     const star = stars.find(item => item.name === starName);
-    const planets = result.planets.map(name => ({
+    const planets = planetNames.map(name => ({
       name,
       orbit: window.COSMOS_GAME.getPlanetOrbit(name)
     }));
     return { position: star.position, planets };
-  }, result.star);
+  }, { starName: result.star, planetNames: result.planets });
   expect(data.position).toEqual([24, 8, -31]);
   expect(data.planets).toHaveLength(3);
   expect(data.planets.map(item => item.orbit.radius)).toEqual([6, 13, 20]);
