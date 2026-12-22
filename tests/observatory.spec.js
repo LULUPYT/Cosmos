@@ -19,7 +19,7 @@ test('observatory reports created celestial objects and tracks new discoveries',
   await expect(page.locator('#observatory-panel')).toBeHidden();
 });
 
-test('observatory reflects comet and asteroid belt creation without changing saved world state', async ({ page }) => {
+test('observatory reflects comet and asteroid belt creation in the galaxy save', async ({ page }) => {
   await page.locator('#open-observatory').click();
   await page.locator('#comet-name').fill('Комета-Орион');
   await page.locator('#create-comet').click();
@@ -30,6 +30,7 @@ test('observatory reflects comet and asteroid belt creation without changing sav
   await expect(page.locator('#obs-belts')).toHaveText('1');
   await expect(page.locator('#obs-body-list')).toContainText('Комета-Орион');
   await expect(page.locator('#obs-body-list')).toContainText('Пояс-Орион');
-  const saveExists=await page.evaluate(()=>Boolean(localStorage.getItem('cosmos-galaxies-v1')));
-  expect(saveExists).toBeTruthy();
+  const saved=await page.evaluate(()=>{const catalog=JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));const active=catalog.galaxies.find(galaxy=>galaxy.id===catalog.activeGalaxyId);return {comets:active.data.comets?.map(item=>item.name)||[],belts:active.data.asteroidBelts?.map(item=>item.name)||[]}});
+  expect(saved.comets).toContain('Комета-Орион');
+  expect(saved.belts).toContain('Пояс-Орион');
 });
