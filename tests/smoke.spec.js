@@ -650,3 +650,16 @@ test('purchases outer-system planets using their canonical IDs', async ({ page }
   await ceres.getByRole('button', { name: 'Купить' }).click();
   expect(await page.evaluate(() => window.COSMOS_GAME.getUnlocked())).toContain('Ceres');
 });
+
+
+test('gives each destroyer weapon a distinct visual projectile style and activates navigation research', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.fire('Ледяная комета');
+    const comet = window.COSMOS_GAME.getLastWeaponEffect();
+    window.COSMOS_GAME.fire('Плазменная сфера');
+    const plasma = window.COSMOS_GAME.getLastWeaponEffect();
+    window.COSMOS_GAME.setProgressionModifiers(0, ['Точная навигация']);
+    return { comet, plasma, damping: window.COSMOS_GAME.getNavigationDamping() };
+  });
+  expect(result).toEqual({ comet: 'Ледяная комета', plasma: 'Плазменная сфера', damping: 0.09 });
+});
