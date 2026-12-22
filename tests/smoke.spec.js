@@ -746,3 +746,23 @@ test('manual weapon fires toward the chosen 3D point', async ({ page }) => {
   expect(result.after.aimed).toBe(false);
   expect(result.effect).toBe('Гравитационная волна');
 });
+
+
+test('collects and persists unique mineral samples during planet surface exploration', async ({ page }) => {
+  await page.evaluate(() => {
+    window.COSMOS_GAME.addWorld('Earth');
+    window.COSMOS_GAME.travelToPlanet('Earth');
+  });
+  const initial = await page.evaluate(() => window.COSMOS_GAME.getSurfaceSamples());
+  expect(initial.available).toBe(6);
+  const collected = await page.evaluate(() => window.COSMOS_GAME.collectSurfaceSample('Earth', 0));
+  expect(collected).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.collectSurfaceSample('Earth', 0))).toBe(false);
+  await expect.poll(async () => page.evaluate(() => window.COSMOS_GAME.getSurfaceSamples().available)).toBe(5);
+  await page.reload();
+  await page.evaluate(() => window.COSMOS_GAME.travelToPlanet('Earth'));
+  const restored = await page.evaluate(() => window.COSMOS_GAME.getSurfaceSamples());
+  expect(restored.available).toBe(5);
+  expect(restored.total).toBe(1);
+});
+
