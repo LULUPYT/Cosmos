@@ -826,3 +826,24 @@ test('customizes satellite orbit, speed, size and color with persistence', async
   expect(restored).toMatchObject({name:'Тестовый спутник',orbitRadius:7.5,speed:0.02,size:0.72,color:'#bb88ff'});
 });
 
+
+test('creates a custom star-centered planet orbit and restores it after reload', async ({ page }) => {
+  await page.evaluate(() => {
+    window.COSMOS_GAME.createStar({name:'Тестовая звезда',position:[0,0,0],size:1,color:'#ffe0a0'});
+    window.COSMOS_GAME.createPlanet();
+  });
+  const planet = await page.evaluate(() => window.COSMOS_GAME.getCurrentPlanet());
+  expect(planet).toMatch(/^World-\\d+$/);
+  expect(await page.evaluate(name => window.COSMOS_GAME.configurePlanetOrbit(name, {
+    starName:'Тестовая звезда',radius:18,speed:0.012,inclination:24,phase:0.75
+  }), planet)).toBe(true);
+  expect(await page.evaluate(name => window.COSMOS_GAME.getPlanetOrbit(name), planet)).toMatchObject({
+    starName:'Тестовая звезда',radius:18,speed:0.012,inclination:24,phase:0.75
+  });
+  await page.reload();
+  expect(await page.evaluate(name => window.COSMOS_GAME.getPlanetOrbit(name), planet)).toMatchObject({
+    starName:'Тестовая звезда',radius:18,speed:0.012,inclination:24,phase:0.75
+  });
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().map(star => star.name))).toContain('Тестовая звезда');
+});
+
