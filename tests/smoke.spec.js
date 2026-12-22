@@ -673,3 +673,16 @@ test('creates a temporary fragment burst when a planet is destroyed', async ({ p
   });
   expect(result).toEqual({ destroyed: true, bursts: 1 });
 });
+
+
+test('lets the destroyer arsenal select an unlocked planet as its target', async ({ page }) => {
+  const selected = await page.evaluate(() => {
+    const accepted = window.COSMOS_GAME.setWeaponTarget('Mars');
+    window.COSMOS_GAME.fire('Ледяная комета');
+    return { accepted, target: window.COSMOS_GAME.getWeaponTarget(), effect: window.COSMOS_GAME.getLastWeaponEffect() };
+  });
+  expect(selected).toEqual({ accepted: true, target: 'Mars', effect: 'Ледяная комета' });
+  await page.locator('#open-cosmos-hub').click();
+  await page.locator('[data-hub-tab="weapons"]').click();
+  await expect(page.getByLabel('Цель орудий')).toHaveValue('Mars');
+});
