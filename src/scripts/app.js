@@ -259,7 +259,6 @@ function createStarCluster(opts={}){
  for(let i=0;i<count;i++){
   const angle=i/count*Math.PI*2+(random()-.5)*.45,u=random()*2-1,radial=shape==='ring'?spread*(.88+random()*.12):shape==='line'?spread*(i/(count-1)*2-1):shape==='compact'?spread*(.2+random()*.5):spread*Math.cbrt(random());
   const position=shape==='line'?[center[0]+radial,center[1]+(random()-.5)*spread*.12,center[2]+(random()-.5)*spread*.12]:[center[0]+Math.cos(angle)*radial,center[1]+(shape==='ring'?(random()-.5)*spread*.08:u*radial),center[2]+Math.sin(angle)*radial];
-  let starIndex=1;while(createdStars.some(star=>star.name==='Звезда-'+starIndex)||createdStars.some(star=>star.name==='Кластер-'+id+'-'+String(starIndex).padStart(2,'0')))starIndex++;
   const star=createStar({name:'Кластер-'+id+'-'+String(i+1).padStart(2,'0'),position,size:THREE.MathUtils.randFloat(.22,.62),color:'#'+color.clone().offsetHSL((random()-.5)*.12,(random()-.5)*.08,(random()-.5)*.18).getHexString(),brightness:THREE.MathUtils.randFloat(.65,1.45)});
   if(star)members.push(star.name);
  }
@@ -281,7 +280,7 @@ function restoreStarClusters(records){
   if(!record||typeof record.name!=='string'||record.name.length>24||!Array.isArray(record.stars)||record.stars.length<2||record.stars.length>16||new Set(record.stars).size!==record.stars.length||!Array.isArray(record.center)||record.center.length!==3||!record.center.every(v=>Number.isFinite(v)&&Math.abs(v)<=100)||!Number.isFinite(record.spread)||record.spread<3||record.spread>30||!['compact','spherical','ring','line'].includes(record.shape)||starClusters.some(item=>item.name.toLowerCase()===record.name.toLowerCase()))return;
   if(record.stars.some(name=>!createdStars.some(star=>star.name===name)))return;
   const item={name:record.name,stars:record.stars.slice(),center:record.center.slice(),spread:record.spread,shape:record.shape,color:/^#[0-9a-f]{6}$/i.test(record.color)?record.color:'#bbaaff',visual:null};
-  starClusters.push(item);buildStarClusterVisual(item);const match=item.name.match(/-(\\d+)$/);if(match)starClusterSequence=Math.max(starClusterSequence,Number(match[1])||0);
+  starClusters.push(item);buildStarClusterVisual(item);const match=item.name.match(/-(\d+)$/),memberMatch=item.stars[0]?.match(/^Кластер-(\d+)-/);if(match)starClusterSequence=Math.max(starClusterSequence,Number(match[1])||0);if(memberMatch)starClusterSequence=Math.max(starClusterSequence,Number(memberMatch[1])||0);
  });
 }
 function setObjectTitle(name,type){const title=document.querySelector('#object-title');if(!title)return;title.replaceChildren(document.createTextNode(String(name)+' '));const tag=document.createElement('span');tag.className='object-tag';tag.textContent=type;title.append(tag)}
