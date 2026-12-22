@@ -698,6 +698,21 @@ test('launches physical projectiles with gravity toward the selected planet', as
   expect(result.after.velocity).not.toEqual(result.before.velocity);
 });
 
+test('registers a planet impact only after a projectile reaches its surface', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const before = window.COSMOS_GAME.getDestructionBursts();
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    window.COSMOS_GAME.fire('Астероид');
+    const inFlight = window.COSMOS_GAME.getActiveProjectiles().length;
+    const impacts = window.COSMOS_GAME.stepProjectiles(120);
+    return { inFlight, impacts, bursts: window.COSMOS_GAME.getDestructionBursts() - before, remaining: window.COSMOS_GAME.getActiveProjectiles().length };
+  });
+  expect(result.inFlight).toBe(1);
+  expect(result.impacts).toBe(1);
+  expect(result.bursts).toBe(1);
+  expect(result.remaining).toBe(0);
+});
+
 test('creates a temporary fragment burst when a planet is destroyed', async ({ page }) => {
   const result = await page.evaluate(() => {
     const before = window.COSMOS_GAME.getDestructionBursts();
