@@ -67,3 +67,6 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Short-viewport interaction stability */
+@media(max-height:760px){.left-panel{scroll-behavior:auto}.planet-list{max-height:none;overflow:visible}.right-stack{max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto}}
