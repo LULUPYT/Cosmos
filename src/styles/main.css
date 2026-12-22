@@ -70,3 +70,6 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 
 /* Short-viewport interaction stability */
 @media(max-height:760px){.left-panel{scroll-behavior:auto}.planet-list{max-height:none;overflow:visible}.right-stack{max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto}}
+
+/* Planet navigation: use one scroll container to keep every world reachable */
+.left-panel .planet-list{max-height:none;overflow:visible}
