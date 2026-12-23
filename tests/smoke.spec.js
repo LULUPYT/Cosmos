@@ -81,6 +81,33 @@ test('switches modes and exposes the correct action controls', async ({ page }) 
   await expect(page.locator('#creator-actions')).toBeVisible();
 });
 
+
+test('keeps the active workspace when changing galaxies', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.createStar({
+    name: 'Mode Visibility Star', color: '#ffcc88', size: 0.8, brightness: 1.2, position: [8, 1, -4]
+  }));
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+
+  await page.locator('#create-galaxy').click();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+  let visibility = await page.evaluate(() => ({
+    mode: window.COSMOS_GAME.getMode(),
+    scene: window.COSMOS_GAME.getSceneVisibility()
+  }));
+  expect(visibility.mode).toBe('destroyer');
+  expect(visibility.scene).toEqual({ galaxy: false, stars: false, destroyerConsole: true });
+
+  await page.locator('[data-mode="creator"]').click();
+  await expect(page.locator('#creator-actions')).toBeVisible();
+  visibility = await page.evaluate(() => ({
+    mode: window.COSMOS_GAME.getMode(),
+    scene: window.COSMOS_GAME.getSceneVisibility()
+  }));
+  expect(visibility.mode).toBe('creator');
+  expect(visibility.scene).toEqual({ galaxy: true, stars: true, destroyerConsole: false });
+});
+
 test('switches between galaxies repeatedly without browser runtime errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
