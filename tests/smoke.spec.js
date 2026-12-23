@@ -1433,3 +1433,26 @@ test('can complete a world by eliminating its inhabitants before destroying the 
   expect(result.populationDamage).toBe(100);
   expect(result.population).toBe(0);
 });
+
+test('civilization settlements visibly decline with population damage and persist', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    const before = window.COSMOS_GAME.getCivilizationSummary('Earth');
+    for (let shot = 0; shot < 5; shot++) {
+      if (!window.COSMOS_GAME.fire('Астероид')) return { error: 'launch failed' };
+      window.COSMOS_GAME.stepProjectiles(120);
+    }
+    const damaged = window.COSMOS_GAME.getCivilizationSummary('Earth');
+    const damage = window.COSMOS_GAME.getPlanetaryDamage('Earth');
+    return { before, damaged, damage };
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.before.settlements).toBe(2);
+  expect(result.damaged.population).toBeLessThan(result.before.population);
+  expect(result.damaged.settlements).toBe(1);
+  expect(result.damage.initialSettlements).toBe(2);
+  await page.reload();
+  const restored = await page.evaluate(() => window.COSMOS_GAME.getCivilizationSummary('Earth'));
+  expect(restored.settlements).toBe(1);
+  expect(restored.population).toBe(result.damaged.population);
+});
