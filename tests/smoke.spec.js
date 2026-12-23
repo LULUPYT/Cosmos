@@ -37,7 +37,7 @@ test('boots the universe without uncaught browser errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.reload();
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('СИСТЕМА ЗЕМЛИ');
   await expect(page.locator('#object-title')).toContainText('Earth');
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
@@ -93,7 +93,7 @@ test('switches between galaxies repeatedly without browser runtime errors', asyn
   await page.locator('#galaxy-select').selectOption('galaxy-3');
   await expect(page.locator('#galaxy-world-list .planet-row')).toHaveCount(4);
   await page.locator('#galaxy-select').selectOption('galaxy-home');
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('СИСТЕМА ЗЕМЛИ');
   await page.waitForTimeout(250);
   expect(errors).toEqual([]);
 });
@@ -106,7 +106,7 @@ test('rejects a corrupted saved galaxy and recovers from the local universe back
     localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(saved));
   });
   await page.reload();
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('СИСТЕМА ЗЕМЛИ');
   await expect(page.locator('#planet-list .planet-row')).toHaveCount(8);
   await expect(page.locator('#planet-list .planet-row').first()).toContainText('Earth');
 });
@@ -325,7 +325,7 @@ test('deletes the active galaxy only after confirmation and returns to a saved g
   await page.locator('#delete-galaxy').click();
   await expect(page.locator('#galaxy-count')).toContainText('01 / 12');
   await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-home');
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('СИСТЕМА ЗЕМЛИ');
 });
 
 test('rejects malformed imports without destroying the current universe', async ({ page }) => {
@@ -562,7 +562,7 @@ test('cleans up satellite visuals safely across repeated add and remove cycles',
   await page.locator('#add-moon').click();
   await page.locator('#create-galaxy').click();
   await page.locator('#galaxy-select').selectOption('galaxy-home');
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('СИСТЕМА ЗЕМЛИ');
   expect(errors).toEqual([]);
 });
 
@@ -575,7 +575,7 @@ test('rejects duplicate galaxy IDs in a corrupted local catalog', async ({ page 
     localStorage.setItem('cosmos-galaxies-v1', JSON.stringify(saved));
   });
   await page.reload();
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('СИСТЕМА ЗЕМЛИ');
   await expect(page.locator('#galaxy-count')).toContainText('01 / 12');
   await expect(page.locator('#galaxy-select option')).toHaveCount(1);
 });
