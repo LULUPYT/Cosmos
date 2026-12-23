@@ -1543,6 +1543,48 @@ test('completes the 17-planet and three-galaxy progression, then persists rebirt
 });
 
 
+
+test('isolates Destroyer damage per galaxy and restores Creator objects after reload', async ({ page }) => {
+  const star = await page.evaluate(() => window.COSMOS_GAME.createStar({
+    name: 'Persistence Star', color: '#ffcc88', size: 0.8, brightness: 1.4, position: [9, 2, -5]
+  }));
+  expect(star).toBeTruthy();
+
+  await page.locator('[data-mode="destroyer"]').click();
+  const impact = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    const launched = window.COSMOS_GAME.fire('Астероид');
+    const impacts = window.COSMOS_GAME.stepProjectiles(120);
+    return { launched, impacts, damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage };
+  });
+  expect(impact.launched).toBeTruthy();
+  expect(impact.impacts).toBe(1);
+  expect(impact.damage).toBe(18);
+
+  await page.locator('[data-mode="creator"]').click();
+  await expect(page.locator('#creator-actions')).toBeVisible();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(item => item.name === 'Persistence Star'))).toBeTruthy();
+
+  await page.locator('#create-galaxy').click();
+  await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-2');
+  expect(await page.evaluate(() => window.COSMOS_GAME.getPlanetaryDamage('Astra-2').damage)).toBe(0);
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  expect(await page.evaluate(() => window.COSMOS_GAME.getPlanetaryDamage('Earth').damage)).toBe(18);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(item => item.name === 'Persistence Star'))).toBeTruthy();
+
+  const saved = await page.evaluate(() => {
+    const catalog = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const home = catalog.galaxies.find(item => item.id === 'galaxy-home');
+    return home.data.destruction?.Earth?.damage;
+  });
+  expect(saved).toBe(18);
+
+  await page.reload();
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  expect(await page.evaluate(() => window.COSMOS_GAME.getPlanetaryDamage('Earth').damage)).toBe(18);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(item => item.name === 'Persistence Star'))).toBeTruthy();
+});
+
 test('keeps the Destroyer controls usable and scrollable on a phone viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('[data-mode="destroyer"]').click();
