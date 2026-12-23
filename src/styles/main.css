@@ -223,6 +223,7 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
   scrollbar-width:thin;
  }
  body.mode-creator .left-panel{
+  left:8px;
   width:min(46vw,180px);
   bottom:max(8px,env(safe-area-inset-bottom));
   height:min(38dvh,330px);
@@ -230,6 +231,7 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
   padding-bottom:12px;
  }
  body.mode-creator .right-stack{
+  right:8px;
   width:min(46vw,180px);
   top:8px;
   bottom:auto;
