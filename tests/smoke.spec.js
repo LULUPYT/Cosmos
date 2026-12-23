@@ -1959,6 +1959,8 @@ test('keeps the Creator workspace usable and independently scrollable on narrow 
     await expect(page.locator('#import-world')).toBeVisible();
     await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
     await expect(page.locator('#create-star')).toBeVisible();
+    await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(page.locator('#create-star')).toBeVisible();
     await page.locator('#create-star').click();
     expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
   }
@@ -1966,7 +1968,7 @@ test('keeps the Creator workspace usable and independently scrollable on narrow 
 
 
 test('keeps Creator and Destroyer workspaces separated in phone landscape orientation', async ({ page }) => {
-  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+  for (const [index, viewport] of [{ width: 844, height: 390 }, { width: 667, height: 375 }].entries()) {
     await page.setViewportSize(viewport);
     await page.locator('[data-mode="creator"]').click();
     const creator = await page.evaluate(() => {
@@ -2012,6 +2014,6 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
 
     await page.locator('#destroyer-weapon').selectOption('Астероид');
     await page.locator('#destroyer-fire').click();
-    await expect(page.locator('#destroyer-weapon-stats')).toContainText('1');
+    await expect(page.locator('#destroyer-weapon-stats')).toContainText(String(index + 1));
   }
 });
