@@ -1486,3 +1486,47 @@ test('JSON import restores the full Creator scene including binary stars, orbits
   expect(result.saved.comets.map(item => item.name)).toContain('Импорт-комета');
   expect(result.saved.asteroidBelts.map(item => item.name)).toContain('Импорт-пояс');
 });
+
+
+test('completes the 17-planet and three-galaxy progression, then persists rebirth bonuses', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.setCoins(10000000));
+  await page.locator('#open-cosmos-hub').click();
+  await page.locator('[data-hub-tab="shop"]').click();
+
+  for (const name of ['Меркурий','Венера','Марс','Юпитер','Сатурн','Уран','Нептун','Церера','Плутон','Эрида','Макемаке','Хаумеа','Титан','Европа','Ганимед','Тритон']) {
+    const card = page.locator('.hub-card').filter({ hasText: name });
+    await card.getByRole('button', { name: 'Купить' }).click();
+  }
+  expect(await page.evaluate(() => window.COSMOS_GAME.getUnlocked().length)).toBe(17);
+
+  for (const name of ['Галактика 2','Галактика 3','Галактика 4']) {
+    const card = page.locator('.hub-card').filter({ hasText: name });
+    await card.getByRole('button', { name: 'Купить' }).click();
+  }
+  expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog().length)).toBe(4);
+
+  await page.locator('[data-hub-tab="prestige"]').click();
+  await expect(page.locator('#rebirth')).toBeEnabled();
+  await page.locator('#rebirth').click();
+
+  const afterRebirth = await page.evaluate(() => ({
+    state: JSON.parse(localStorage.getItem('cosmos-progression-v1')),
+    unlocked: window.COSMOS_GAME.getUnlocked(),
+    coins: window.COSMOS_GAME.getCoins(),
+    galaxies: window.COSMOS_GAME.getGalaxyCatalog().length
+  }));
+  expect(afterRebirth.state.rebirths).toBe(1);
+  expect(afterRebirth.state.bonus).toBe(0.5);
+  expect(afterRebirth.state.galaxies).toEqual([]);
+  expect(afterRebirth.state.weapons).toEqual(['Астероид']);
+  expect(afterRebirth.state.research).toEqual([]);
+  expect(afterRebirth.unlocked).toHaveLength(1);
+  expect(afterRebirth.coins).toBe(0);
+  expect(afterRebirth.galaxies).toBe(4);
+
+  await page.reload();
+  await page.locator('#open-cosmos-hub').click();
+  await page.locator('[data-hub-tab="prestige"]').click();
+  await expect(page.locator('#hub-content')).toContainText('Перерождений: 1');
+  await expect(page.locator('#hub-content')).toContainText('бонус: +0.50×');
+});
