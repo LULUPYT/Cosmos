@@ -1933,7 +1933,6 @@ test('provides a dedicated miss sound alongside loading, purchase and destructio
 test('keeps the Creator workspace usable and independently scrollable on narrow phones', async ({ page }) => {
   for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 700 }]) {
     await page.setViewportSize(viewport);
-    await page.evaluate(value => { window.__landscapeIndex = value; }, index);
     await page.locator('[data-mode="creator"]').click();
     const layout = await page.evaluate(() => {
       const left = document.querySelector('.left-panel');
@@ -1958,8 +1957,6 @@ test('keeps the Creator workspace usable and independently scrollable on narrow 
     await page.locator('.left-panel details.menu-section').filter({ hasText: 'Инструменты' }).locator('summary').click();
     await page.locator('.left-panel').evaluate(el => { el.scrollTop = el.scrollHeight; });
     await expect(page.locator('#import-world')).toBeVisible();
-    await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
-    await expect(page.locator('#create-star')).toBeVisible();
     await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
     await expect(page.locator('#create-star')).toBeVisible();
     await page.locator('#create-star').click();
