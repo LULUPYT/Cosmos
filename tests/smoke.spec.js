@@ -1954,6 +1954,7 @@ test('keeps the Creator workspace usable and independently scrollable on narrow 
     expect(layout.left.scroll).toBeGreaterThan(layout.left.client);
     expect(layout.right.scroll).toBeGreaterThan(layout.right.client);
 
+    await page.locator('.left-panel details.menu-section').filter({ hasText: 'Инструменты' }).locator('summary').click();
     await page.locator('.left-panel').evaluate(el => { el.scrollTop = el.scrollHeight; });
     await expect(page.locator('#import-world')).toBeVisible();
     await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
