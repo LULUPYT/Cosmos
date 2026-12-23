@@ -34,6 +34,18 @@ test('skips the intro with Escape and remembers the first-visit choice', async (
   await expect(page.locator('#intro')).toHaveCount(0);
 });
 
+test('supports the Space shortcut and respects reduced-motion preferences', async ({ page }) => {
+  await page.keyboard.press('Space');
+  await expect(page.locator('#intro')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('cosmos-intro-seen-v1'))).toBe('1');
+
+  await page.evaluate(() => localStorage.removeItem('cosmos-intro-seen-v1'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('#intro')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('cosmos-intro-seen-v1'))).toBe('1');
+});
+
 test('does not show the intro again to a returning visitor', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('cosmos-intro-seen-v1', '1'));
   await page.reload();
