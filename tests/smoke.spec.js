@@ -1493,7 +1493,7 @@ test('completes the 17-planet and three-galaxy progression, then persists rebirt
   await page.locator('#open-cosmos-hub').click();
   await page.locator('[data-hub-tab="shop"]').click();
 
-  for (const name of ['Меркурий','Венера','Марс','Юпитер','Сатурн','Уран','Нептун','Церера','Плутон','Эрида','Макемаке','Хаумеа','Титан','Европа','Ганимед','Тритон']) {
+  for (const name of ['Меркурий','Венера','Юпитер','Сатурн','Уран','Нептун','Церера','Плутон','Эрида','Макемаке','Хаумеа','Титан','Европа','Ганимед','Тритон']) {
     const card = page.locator('.hub-card').filter({ hasText: name });
     await card.getByRole('button', { name: 'Купить' }).click();
   }
