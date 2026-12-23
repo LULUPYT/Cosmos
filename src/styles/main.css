@@ -160,6 +160,11 @@ body.mode-destroyer #planet-editor,body.mode-destroyer #star-editor,body.mode-de
 body.mode-destroyer .menu-section:not(:first-of-type){opacity:.62}
 .destroyer-console{padding:14px 15px;border-radius:13px;border:1px solid rgba(255,130,130,.24);background:linear-gradient(145deg,rgba(35,15,24,.88),rgba(8,9,20,.82));box-shadow:0 18px 55px #0007}
 .destroyer-console-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.destroyer-console-head strong{font-size:13px}.destroyer-live{font:8px 'DM Mono';color:#ff9b9b;letter-spacing:.1em}.destroyer-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.destroyer-stats>div{padding:9px;border:1px solid #ffffff12;border-radius:8px;background:#ffffff08}.destroyer-stats small{display:block;color:#a6a8bb;font:7px 'DM Mono';letter-spacing:.1em}.destroyer-stats b{display:block;margin-top:5px;font:13px 'DM Mono';color:#fff}
+.destroyer-weapon-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+.destroyer-weapon-stats>div{padding:9px 7px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:5px;min-width:0}
+.destroyer-weapon-stats small{font-size:8px;letter-spacing:.08em;color:rgba(255,255,255,.48)}
+.destroyer-weapon-stats b{font-size:13px;color:#f5e5df;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.destroyer-weapon-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .destroyer-damage-meter{margin:12px 0 16px;padding:12px 13px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.035)}
 .destroyer-damage-meta{display:flex;flex-direction:column;gap:6px;font-size:9px;letter-spacing:.11em;color:rgba(255,255,255,.62)}
 .destroyer-damage-meta b{font-size:11px;letter-spacing:0;color:#f1d0c7;font-weight:600}
