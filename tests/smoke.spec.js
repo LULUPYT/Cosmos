@@ -17,6 +17,15 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#galaxy-count')).toContainText('01 / 12');
 });
 
+test('shows the star-to-COSMOS black-hole intro and allows skipping it', async ({ page }) => {
+  await expect(page.locator('#intro')).toBeVisible();
+  await expect(page.locator('#intro-canvas')).toBeVisible();
+  await expect(page.locator('.intro-skip')).toHaveText('ПРОПУСТИТЬ · ESC');
+  await page.locator('.intro-skip').click();
+  await expect(page.locator('#intro')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('cosmos-intro-seen-v1'))).toBe('1');
+});
+
 test('changes galaxy shape and restores the selected layout after reload', async ({ page }) => {
   await page.locator('#galaxy-layout').selectOption('ring');
   await expect(page.locator('#galaxy-layout')).toHaveValue('ring');
