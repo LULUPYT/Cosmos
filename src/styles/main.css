@@ -116,3 +116,5 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 .left-panel .nav-item.active{box-shadow:inset 2px 0 #b6a6ff,0 5px 18px #8270e51a}
 .left-panel [hidden]{display:none!important}
 @media(max-width:600px){.menu-brandline{margin-bottom:9px;padding-bottom:8px}.menu-brandline>span{font-size:10px}.menu-brandline>small{font-size:6px}.menu-search-wrap{height:32px;margin-bottom:10px;padding:0 7px}.menu-search-wrap input{font-size:9px}.menu-search-wrap kbd{display:none}.menu-group-label{margin-top:3px;margin-bottom:6px}}
+
+.menu-search-empty{margin:-8px 4px 12px;padding:9px 10px;border:1px dashed #b5aaff44;border-radius:8px;color:#a8a2c5;font-size:9px;line-height:1.5;background:#a18cf40a}
