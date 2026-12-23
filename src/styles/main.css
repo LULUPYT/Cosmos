@@ -203,3 +203,11 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
 .sound-panel>label{display:flex;flex-direction:column;gap:5px;margin:9px 0;color:#b8bbca;font-size:10px}.sound-panel input{width:100%;accent-color:#c5b8ff}
 .sound-preview{width:100%;margin-top:5px;padding:8px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff0b;color:#e5e2f5;font-size:9px}
 @media(max-width:600px){.sound-panel{top:auto;right:9px;bottom:76px;width:190px;padding:10px}.sound-panel>label{margin:6px 0;font-size:9px}.sound-preview{font-size:8px}}
+
+/* COSMOS star-gathering black-hole intro */
+.intro{display:block;overflow:hidden;background:#020308;opacity:1;transition:opacity 1s ease,visibility 1s ease}
+#intro-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro-skip{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);border:1px solid rgba(210,220,255,.24);border-radius:999px;padding:10px 18px;background:rgba(5,7,15,.55);backdrop-filter:blur(8px);color:rgba(226,232,255,.7);font:9px 'DM Mono',monospace;letter-spacing:.18em;cursor:pointer;pointer-events:auto;animation:pulse 1.8s infinite}
+.intro-skip:hover{color:#fff;border-color:rgba(220,210,255,.65)}
+.intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.intro-skip{animation:none}}
