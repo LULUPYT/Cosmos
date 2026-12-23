@@ -668,23 +668,16 @@ function importUniverseFile(file){
   reader.onload=()=>{
     try{
       const data=JSON.parse(String(reader.result||''));
-      if(!data||data.version!==1||!Array.isArray(data.planets)||data.planets.length<1||data.planets.length>100)throw new Error('Unsupported universe');
-      if(!data.planets.every(isValidPlanetRecord))throw new Error('Invalid planet');
-      const clean=data.planets.map(p=>({name:p.name,color:new THREE.Color(p.color),radius:Number(p.radius),position:p.position,ring:!!p.ring,clouds:!!p.clouds}));
-      if(new Set(clean.map(p=>p.name)).size!==clean.length)throw new Error('Duplicate planet names');
-      clearCreatedStars();destroyedPlanets.clear();Object.keys(civilizationStates).forEach(k=>delete civilizationStates[k]);Object.values(planets).forEach(p=>disposeObjectTree(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
-      clearSatellites()
-      clearDebris();
-      clean.forEach(p=>makePlanet(p.name,{...p,clouds:p.clouds}));(Array.isArray(data.destroyedPlanets)?data.destroyedPlanets:[]).forEach(name=>{if(planets[name]){destroyedPlanets.add(name);planets[name].group.visible=false}});if(data.civilizations&&typeof data.civilizations==='object')Object.entries(data.civilizations).forEach(([name,state])=>{if(planets[name]&&state&&Number.isFinite(Number(state.level)))civilizationStates[name]={level:THREE.MathUtils.clamp(Number(state.level),1,5),contacts:Math.max(0,Math.min(99999,Number(state.contacts)||0)),population:Math.max(0,Math.min(999999,Number(state.population)||0)),settlements:THREE.MathUtils.clamp(Number(state.settlements)||2,2,6),lastContact:typeof state.lastContact==='string'?state.lastContact:null,lastUpdated:Number.isFinite(Number(state.lastUpdated))?Number(state.lastUpdated):Date.now(),events:Array.isArray(state.events)?state.events.filter(e=>e&&typeof e.text==='string'&&Number.isFinite(Number(e.time))).slice(0,8):[],technology:THREE.MathUtils.clamp(Number(state.technology)||Number(state.level)||1,1,5),tradePartners:Array.isArray(state.tradePartners)?state.tradePartners.filter(n=>typeof n==='string'&&n!==name&&clean.some(p=>p.name===n)).slice(0,100):[],diplomacyPartners:Array.isArray(state.diplomacyPartners)?state.diplomacyPartners.filter(n=>typeof n==='string'&&n!==name&&clean.some(p=>p.name===n)).slice(0,100):[],supplies:THREE.MathUtils.clamp(Number.isFinite(Number(state.supplies))?Number(state.supplies):100,0,999999),research:THREE.MathUtils.clamp(Number.isFinite(Number(state.research))?Number(state.research):20,0,999999),prosperity:THREE.MathUtils.clamp(Number.isFinite(Number(state.prosperity))?Number(state.prosperity):50,0,100),lastEconomyUpdate:Number.isFinite(Number(state.lastEconomyUpdate))?Number(state.lastEconomyUpdate):Date.now(),cityStyle:['dome','spire','terrace','crystal','temple'].includes(state.cityStyle)?state.cityStyle:null}});Object.keys(planets).forEach(rebuildCivilizationSites);rebuildTradeRoutes();
-      if(Array.isArray(data.stars))data.stars.slice(0,100).forEach(s=>{if(s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.position)&&s.position.length===3&&s.position.every(v=>Number.isFinite(v)&&Math.abs(v)<=100))createStar({name:s.name,color:s.color,size:s.size,brightness:s.brightness,position:s.position})});
-      restoreConstellations(data.constellations);Object.values(planets).forEach(syncPlanetOrbitGuide);
-      coins=Math.max(0,Math.min(100000000,Number(data.coins)||0));energy=THREE.MathUtils.clamp(Number(data.energy)||0,0,100);
-      unlocked=new Set(Array.isArray(data.unlocked)?data.unlocked.filter(n=>clean.some(p=>p.name===n)):['Earth']);
-      if(Array.isArray(data.satellites))data.satellites.slice(0,500).forEach(s=>{if(s&&typeof s.owner==='string'&&planets[s.owner])addSatellite(s.owner,s)});else if(data.moon)addMoon();
-      objects=Math.max(clean.length,Math.min(1000,Number(data.objects)||clean.length));
-      currentPlanet=planets[data.currentPlanet]?data.currentPlanet:clean[0].name;infinite=false;allTools=false;
-      refreshPlanetList();selectPlanet(currentPlanet);updateHud();saveUniverse();toast('Вселенная успешно импортирована');
-    }catch(err){toast('Ошибка импорта · файл повреждён или не поддерживается')}
+      if(!validGalaxySnapshot(data))throw new Error('Unsupported or invalid universe');
+      // Validate the complete snapshot before touching the current scene, then
+      // use the same restoration path as galaxy switching so JSON imports keep
+      // Creator objects, orbits, civilizations and linked structures intact.
+      applyGalaxySnapshot(data);
+      saveUniverse();
+      toast('Вселенная успешно импортирована');
+    }catch(err){
+      toast('Ошибка импорта · файл повреждён или не поддерживается');
+    }
   };
   reader.onerror=()=>toast('Не удалось прочитать файл');
   reader.readAsText(file);
