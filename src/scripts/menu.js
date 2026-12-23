@@ -1,0 +1,28 @@
+const input=document.querySelector('#menu-search');
+const clear=document.querySelector('#menu-search-clear');
+const sidebar=document.querySelector('.left-panel');
+if(input&&clear&&sidebar){
+  const entries=()=>[...sidebar.querySelectorAll('.nav-item,.tool-row,.planet-row')];
+  function filterMenu(){
+    const query=input.value.trim().toLocaleLowerCase('ru');
+    let shown=0;
+    entries().forEach(entry=>{
+      const match=!query||entry.textContent.toLocaleLowerCase('ru').includes(query);
+      entry.hidden=!match;
+      if(match)shown++;
+    });
+    clear.hidden=!query;
+    input.setAttribute('aria-label',query?'Поиск по меню, найдено: '+shown:'Поиск по меню');
+  }
+  input.addEventListener('input',filterMenu);
+  clear.addEventListener('click',()=>{input.value='';filterMenu();input.focus()});
+  input.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){input.value='';filterMenu();input.blur()}
+  });
+  document.addEventListener('keydown',event=>{
+    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
+      event.preventDefault();input.focus();input.select();
+    }
+  });
+  filterMenu();
+}
