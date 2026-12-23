@@ -1541,3 +1541,31 @@ test('completes the 17-planet and three-galaxy progression, then persists rebirt
   await expect(page.locator('#hub-content')).toContainText('Перерождений: 1');
   await expect(page.locator('#hub-content')).toContainText('бонус: +0.50×');
 });
+
+
+test('keeps the Destroyer controls usable and scrollable on a phone viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('[data-mode="destroyer"]').click();
+  const panel = page.locator('#destroyer-console');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('#destroyer-population-hud')).toBeVisible();
+  await expect(page.locator('#destroyer-target')).toBeVisible();
+  await expect(page.locator('#destroyer-weapon')).toBeVisible();
+  await expect(page.locator('#destroyer-fire')).toBeVisible();
+
+  const metrics = await page.locator('.right-stack').evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return { top:r.top, bottom:r.bottom, left:r.left, right:r.right, client:el.clientHeight, scroll:el.scrollHeight };
+  });
+  expect(metrics.top).toBeGreaterThanOrEqual(0);
+  expect(metrics.bottom).toBeLessThanOrEqual(845);
+  expect(metrics.right).toBeLessThanOrEqual(391);
+  expect(metrics.scroll).toBeGreaterThanOrEqual(metrics.client);
+
+  await page.locator('#destroyer-target').selectOption({ label: /Earth/ }).catch(() => {});
+  await page.locator('#destroyer-weapon').selectOption('Астероид');
+  await page.locator('#destroyer-fire').click();
+  await expect(page.locator('#destroyer-weapon-stats')).toContainText('1');
+  await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect(page.locator('#destroyer-note')).toBeVisible();
+});
