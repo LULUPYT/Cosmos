@@ -1387,3 +1387,25 @@ test('weapon launches cost one credit and pay only after total planetary destruc
   expect(result.destroyed).toBe(true);
   expect(result.finalCoins).toBeGreaterThan(4);
 });
+
+test('can complete a world by eliminating its inhabitants before destroying the body', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    window.COSMOS_GAME.setCoins(10);
+    for (let shot = 0; shot < 3; shot++) {
+      if (!window.COSMOS_GAME.fire('Плазменная сфера')) return { error: 'launch failed' };
+      window.COSMOS_GAME.stepProjectiles(120);
+    }
+    return {
+      destroyed: window.COSMOS_GAME.isPlanetDestroyed('Earth'),
+      damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
+      populationDamage: window.COSMOS_GAME.getPlanetaryDamage('Earth').populationDamage,
+      population: window.COSMOS_GAME.getPopulation('Earth')
+    };
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.destroyed).toBe(true);
+  expect(result.damage).toBeLessThan(100);
+  expect(result.populationDamage).toBe(100);
+  expect(result.population).toBe(0);
+});
