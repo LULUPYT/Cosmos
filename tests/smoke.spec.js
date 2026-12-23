@@ -1484,6 +1484,44 @@ test('civilization settlements visibly decline with population damage and persis
   expect(restored.population).toBe(result.damaged.population);
 });
 
+test('persists zero-population civilizations and zero settlements across reload and galaxy travel', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    for (let shot = 0; shot < 3; shot++) {
+      if (!window.COSMOS_GAME.fire('Плазменная сфера')) return { error: 'launch failed' };
+      window.COSMOS_GAME.stepProjectiles(120);
+    }
+    return {
+      destroyed: window.COSMOS_GAME.isPlanetDestroyed('Earth'),
+      population: window.COSMOS_GAME.getCivilizationSummary('Earth').population,
+      settlements: window.COSMOS_GAME.getCivilizationSummary('Earth').settlements,
+      damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage
+    };
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.destroyed).toBe(true);
+  expect(result.population).toBe(0);
+  expect(result.settlements).toBe(0);
+  expect(result.damage).toBeLessThan(100);
+
+  await page.locator('#create-galaxy').click();
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  let restored = await page.evaluate(() => ({
+    population: window.COSMOS_GAME.getCivilizationSummary('Earth').population,
+    settlements: window.COSMOS_GAME.getCivilizationSummary('Earth').settlements,
+    destroyed: window.COSMOS_GAME.isPlanetDestroyed('Earth')
+  }));
+  expect(restored).toEqual({ population: 0, settlements: 0, destroyed: true });
+
+  await page.reload();
+  restored = await page.evaluate(() => ({
+    population: window.COSMOS_GAME.getCivilizationSummary('Earth').population,
+    settlements: window.COSMOS_GAME.getCivilizationSummary('Earth').settlements,
+    destroyed: window.COSMOS_GAME.isPlanetDestroyed('Earth')
+  }));
+  expect(restored).toEqual({ population: 0, settlements: 0, destroyed: true });
+});
+
 test('JSON import restores the full Creator scene including binary stars, orbits and small bodies', async ({ page }) => {
   const snapshot = await page.evaluate(() => {
     window.COSMOS_GAME.createStar({name:'Импорт-звезда',position:[8,2,-4],size:.8,color:'#ffcc88',brightness:1.4,binary:{center:[8,2,-4],radius:3,speed:.01,side:1,phase:.2}});
