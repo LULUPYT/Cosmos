@@ -1508,6 +1508,60 @@ test('persists coin balance changes across reload and galaxy switching', async (
   expect(balance).toBe(9876);
 });
 
+test('planet shop deducts credits and persists the purchase after reload', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.setCoins(1000));
+  await page.locator('#open-cosmos-hub').click();
+  await page.locator('[data-hub-tab="shop"]').click();
+  const mercury = page.locator('.hub-card').filter({ hasText: 'Меркурий' });
+  await mercury.getByRole('button', { name: 'Купить' }).click();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCoins())).toBe(900);
+  await page.reload();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCoins())).toBe(900);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getUnlocked())).toContain('Mercury');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-progression-v1')).planets)).toContain('Mercury');
+});
+
+test('galaxy shop unlock persists its progression slot and catalog entry', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.setCoins(100000));
+  await page.locator('#open-cosmos-hub').click();
+  await page.locator('[data-hub-tab="shop"]').click();
+  const galaxy = page.locator('.hub-card').filter({ hasText: 'Галактика 2' });
+  await galaxy.getByRole('button', { name: 'Купить' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-progression-v1')).galaxies)).toEqual([0]);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog().length)).toBe(2);
+  await page.reload();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-progression-v1')).galaxies)).toEqual([0]);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog().length)).toBe(2);
+});
+
+test('rebirth restores destroyed progression starter planets without deleting custom worlds', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    for (let shot = 0; shot < 3; shot++) {
+      if (!window.COSMOS_GAME.fire('Плазменная сфера')) return { error: 'launch failed' };
+      window.COSMOS_GAME.stepProjectiles(120);
+    }
+    const destroyedBefore = window.COSMOS_GAME.isPlanetDestroyed('Earth');
+    const customName = window.COSMOS_GAME.createPlanet({ name: 'RebirthKeepsMe', color: '#88aaee', radius: 1.4, position: [18, 3, -12] });
+    window.COSMOS_GAME.resetProgression();
+    return {
+      destroyedBefore,
+      destroyedAfter: window.COSMOS_GAME.isPlanetDestroyed('Earth'),
+      damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
+      population: window.COSMOS_GAME.getCivilizationSummary('Earth').population,
+      customExists: !!window.COSMOS_GAME.getPlanetDetails('RebirthKeepsMe'),
+      unlocked: window.COSMOS_GAME.getUnlocked()
+    };
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.destroyedBefore).toBe(true);
+  expect(result.destroyedAfter).toBe(false);
+  expect(result.damage).toBe(0);
+  expect(result.population).toBeGreaterThan(0);
+  expect(result.customExists).toBe(true);
+  expect(result.unlocked).toContain('Earth');
+});
+
 test('restoring a destroyed planet clears damage and persists its civilization state', async ({ page }) => {
   const damaged = await page.evaluate(() => {
     window.COSMOS_GAME.setWeaponTarget('Earth');
