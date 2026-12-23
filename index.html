@@ -21,16 +21,23 @@
     <aside class="left-panel glass">
       <div class="menu-brandline"><span>НАВИГАЦИЯ</span><small>ПРОСТРАНСТВО COSMOS</small></div>
       <label class="menu-search-wrap"><span aria-hidden="true">⌕</span><input id="menu-search" type="search" placeholder="Найти раздел или объект" autocomplete="off" aria-label="Поиск по меню"><kbd>⌘ K</kbd><button id="menu-search-clear" type="button" aria-label="Очистить поиск" hidden>×</button></label><div class="menu-search-empty" id="menu-search-empty" role="status" hidden>Ничего не найдено. Попробуй другое название.</div>
+      <section class="menu-quick-links"><div class="menu-section-caption">БЫСТРЫЙ ДОСТУП</div>
       <div class="eyebrow menu-group-label">ЦЕНТР УПРАВЛЕНИЯ</div><button class="tool-row" id="open-cosmos-hub"><span>✧</span> Магазин и развитие</button><button class="tool-row" id="open-observatory"><span>⌕</span> Космическая обсерватория</button>
+      </section>
+      <details class="menu-section" open><summary><span class="menu-section-icon">◈</span><span><b>Режимы</b><small>Создание и эксперименты</small></span><i>⌄</i></summary><div class="menu-section-content">
       <button class="nav-item active" data-mode="creator"><span>✧</span><span><b>Создатель</b><small>Создай свою вселенную</small></span></button>
       <button class="nav-item" data-mode="destroyer"><span>⌁</span><span><b>Разрушитель</b><small>Космические эксперименты</small></span></button>
 
+      </div></details>
       <div class="panel-line"></div>
+      <details class="menu-section" open><summary><span class="menu-section-icon">◎</span><span><b>Объекты</b><small>Планеты и миры галактики</small></span><i>⌄</i></summary><div class="menu-section-content">
       <div class="eyebrow">СОЛНЕЧНАЯ СИСТЕМА · 8 ПЛАНЕТ</div>
       <div class="planet-list" id="planet-list"></div>
       <div class="eyebrow life-section-label">МИРЫ ГАЛАКТИКИ</div>
       <div class="planet-list galaxy-world-list" id="galaxy-world-list"></div>
+      </div></details>
       <div class="panel-line"></div>
+      <details class="menu-section"><summary><span class="menu-section-icon">✧</span><span><b>Галактика</b><small>Сеть и оформление</small></span><i>⌄</i></summary><div class="menu-section-content">
       <div class="galaxy-manager">
         <div class="eyebrow">СЕТЬ ГАЛАКТИК</div>
         <select id="galaxy-select" aria-label="Active galaxy"></select>
@@ -41,12 +48,15 @@
         <div class="galaxy-actions"><button class="tool-row" id="create-galaxy"><span>＋</span> Новая галактика</button><button class="tool-row" id="rename-galaxy"><span>✎</span> Переименовать</button><button class="tool-row" id="delete-galaxy"><span>−</span> Удалить галактику</button></div>
       </div>
 
+      </div></details>
       <div class="panel-line"></div>
+      <details class="menu-section"><summary><span class="menu-section-icon">⌘</span><span><b>Инструменты</b><small>Сцена и сохранения</small></span><i>⌄</i></summary><div class="menu-section-content">
       <div class="eyebrow">ИНСТРУМЕНТЫ СЦЕНЫ</div>
       <button class="tool-row" id="add-moon"><span>☾</span> Добавить спутник <kbd>＋</kbd></button>
       <button class="tool-row" id="add-asteroid"><span>✦</span> Добавить астероид <kbd>＋</kbd></button>
       <button class="tool-row" id="move-mode" aria-pressed="false"><span>↔</span> Перемещать планеты <kbd>OFF</kbd></button>
       <button class="tool-row" id="reset-camera"><span>◎</span> Сбросить камеру <kbd>R</kbd></button><button class="tool-row" id="save-world"><span>▣</span> Сохранить вселенную <kbd>S</kbd></button><button class="tool-row" id="load-world"><span>↶</span> Загрузить вселенную <kbd>L</kbd></button><button class="tool-row" id="reset-world"><span>↺</span> Новая вселенная</button><button class="tool-row" id="export-world"><span>⇩</span> Экспорт вселенной</button><button class="tool-row" id="import-world"><span>⇧</span> Импорт вселенной</button><input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div></details>
       <div class="side-footer"><span class="live-dot"></span> SYSTEM ONLINE <span>v0.1.0</span></div>
     </aside>
     <section class="right-stack">
