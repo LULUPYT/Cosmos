@@ -178,3 +178,21 @@ body.mode-destroyer .right-stack{width:min(270px,calc(100vw - 24px))}
 body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-section:nth-of-type(4){display:none}
 
 .destroyer-population-hud{display:none}body.mode-destroyer .destroyer-population-hud{display:flex}.destroyer-population-hud b{color:#ffb1b1!important}.destroyer-weapon-info{margin:8px 0 0;color:#d4a9b5;font:8px 'DM Mono';line-height:1.55}
+
+@media(max-width:600px){
+ body.mode-destroyer .right-stack{
+  top:68px;right:8px;width:min(52vw,210px);
+  max-height:calc(100dvh - 82px);overflow-y:auto;
+  overscroll-behavior:contain;padding:0 2px 8px;
+  scrollbar-width:thin;
+ }
+ body.mode-destroyer .right-stack .action-card{margin-bottom:8px}
+ body.mode-destroyer .destroyer-console{margin-top:8px}
+ body.mode-destroyer .destroyer-buttons button{min-height:40px}
+ body.mode-destroyer .left-panel{width:min(42vw,165px);bottom:72px;height:min(245px,34dvh)}
+ body.mode-destroyer .bottom-hud{right:8px;bottom:8px}
+}
+@media(max-width:380px){
+ body.mode-destroyer .right-stack{width:55vw;right:5px}
+ body.mode-destroyer .left-panel{width:39vw;left:5px}
+}
