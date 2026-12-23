@@ -286,3 +286,55 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
  body.mode-creator .left-panel{height:35dvh;min-height:165px}
  body.mode-creator .right-stack{max-height:calc(65dvh - 58px)}
 }
+
+
+/* Landscape phone layout: keep both workspaces clear of the central 3D viewport. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:900px){
+ body.mode-creator .left-panel,
+ body.mode-destroyer .left-panel{
+  top:7px;
+  bottom:7px;
+  left:7px;
+  width:min(29vw,205px);
+  height:auto;
+  min-height:0;
+  max-height:none;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:8px 7px;
+ }
+ body.mode-creator .right-stack,
+ body.mode-destroyer .right-stack{
+  top:7px;
+  right:7px;
+  bottom:7px;
+  width:min(33vw,250px);
+  height:auto;
+  max-height:none;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:0 2px 8px;
+  scrollbar-width:thin;
+ }
+ body.mode-creator .right-stack .editor-card,
+ body.mode-creator .right-stack .life-card,
+ body.mode-creator .right-stack .action-card{
+  margin-bottom:7px;
+ }
+ body.mode-destroyer .right-stack .destroyer-console{
+  margin-top:6px;
+  padding:8px;
+ }
+ body.mode-destroyer .destroyer-stats{gap:5px;margin-top:7px}
+ body.mode-destroyer .destroyer-stats>div{padding:6px}
+ body.mode-destroyer .destroyer-buttons{gap:4px;margin-top:6px}
+ body.mode-destroyer .destroyer-buttons button{min-height:34px;padding:7px}
+ body.mode-creator .left-panel button,
+ body.mode-destroyer .left-panel button,
+ body.mode-creator .right-stack button,
+ body.mode-destroyer .right-stack button{touch-action:manipulation}
+ body.mode-creator .bottom-hud,
+ body.mode-destroyer .bottom-hud{bottom:4px}
+}
