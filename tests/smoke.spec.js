@@ -1921,3 +1921,37 @@ test('provides a dedicated miss sound alongside loading, purchase and destructio
   const sounds = await page.evaluate(() => window.COSMOS_AUDIO.getAvailableSounds());
   expect(sounds).toEqual(expect.arrayContaining(['ready','buy','launch','miss','impact','destroy','reward','rebirth','error']));
 });
+
+
+test('keeps the Creator workspace usable and independently scrollable on narrow phones', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 700 }]) {
+    await page.setViewportSize(viewport);
+    await page.locator('[data-mode="creator"]').click();
+    const layout = await page.evaluate(() => {
+      const left = document.querySelector('.left-panel');
+      const right = document.querySelector('.right-stack');
+      const a = left.getBoundingClientRect();
+      const b = right.getBoundingClientRect();
+      return {
+        left: { top:a.top, bottom:a.bottom, left:a.left, right:a.right, client:left.clientHeight, scroll:left.scrollHeight },
+        right: { top:b.top, bottom:b.bottom, left:b.left, right:b.right, client:right.clientHeight, scroll:right.scrollHeight },
+        mode: document.body.classList.contains('mode-creator')
+      };
+    });
+    expect(layout.mode).toBe(true);
+    expect(layout.left.top).toBeGreaterThanOrEqual(0);
+    expect(layout.left.bottom).toBeLessThanOrEqual(viewport.height + 1);
+    expect(layout.right.top).toBeGreaterThanOrEqual(0);
+    expect(layout.right.right).toBeLessThanOrEqual(viewport.width + 1);
+    expect(layout.left.right).toBeLessThan(layout.right.left);
+    expect(layout.left.scroll).toBeGreaterThan(layout.left.client);
+    expect(layout.right.scroll).toBeGreaterThan(layout.right.client);
+
+    await page.locator('.left-panel').evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(page.locator('#import-world')).toBeVisible();
+    await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(page.locator('#create-star')).toBeVisible();
+    await page.locator('#create-star').click();
+    expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
+  }
+});
