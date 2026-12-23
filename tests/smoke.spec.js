@@ -1033,6 +1033,35 @@ test('rejects destroyed planets as weapon targets and supports cancelling manual
   expect(values).not.toContain('Mars');
 });
 
+test('rebirth preserves custom galaxy balances, unlocked worlds and created planets', async ({ page }) => {
+  const before = await page.evaluate(() => {
+    window.COSMOS_GAME.createGalaxy();
+    window.COSMOS_GAME.setCoins(7654);
+    window.COSMOS_GAME.addWorld('UserWorld-Kept');
+    return {
+      id: window.COSMOS_GAME.getActiveGalaxyId(),
+      unlocked: window.COSMOS_GAME.getUnlocked()
+    };
+  });
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.resetProgression();
+    return {
+      coins: window.COSMOS_GAME.getCoins(),
+      unlocked: window.COSMOS_GAME.getUnlocked(),
+      world: window.COSMOS_GAME.getPlanetDetails('UserWorld-Kept'),
+      galaxy: window.COSMOS_GAME.getActiveGalaxyId()
+    };
+  });
+  expect(result.galaxy).toBe(before.id);
+  expect(result.coins).toBe(7654);
+  expect(result.unlocked).toContain('Astra-2');
+  expect(result.unlocked).toContain('UserWorld-Kept');
+  expect(result.world).not.toBeNull();
+  await page.reload();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCoins())).toBe(7654);
+  expect(await page.evaluate(() => window.COSMOS_GAME.getUnlocked())).toContain('UserWorld-Kept');
+});
+
 test('rebirth resets unlock progress but preserves custom galaxies and their worlds', async ({ page }) => {
   const before = await page.evaluate(() => {
     window.COSMOS_GAME.createGalaxy();
