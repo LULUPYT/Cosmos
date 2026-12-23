@@ -1817,3 +1817,14 @@ test('keeps the Destroyer controls usable and scrollable on a phone viewport', a
   await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
   await expect(page.locator('.destroyer-note')).toBeVisible();
 });
+
+test('provides persistent audio controls and a working mute switch', async ({ page }) => {
+  await expect(page.locator('#sound-panel')).toBeVisible();
+  await expect(page.locator('#sound-master')).toHaveValue('65');
+  await page.locator('#sound-effects').fill('45');
+  await page.locator('#sound-toggle').click();
+  await expect(page.locator('#sound-state')).toHaveText('ЗВУК ВЫКЛЮЧЕН');
+  await page.reload();
+  await expect(page.locator('#sound-effects')).toHaveValue('45');
+  await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');
+});
