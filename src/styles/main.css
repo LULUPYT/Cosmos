@@ -211,3 +211,74 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
 .intro-skip:hover{color:#fff;border-color:rgba(220,210,255,.65)}
 .intro.hide{opacity:0;visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.intro-skip{animation:none}}
+
+
+/* Mobile Creator workspace: independent, touch-friendly scrolling regions. */
+@media(max-width:600px){
+ body.mode-creator .left-panel,
+ body.mode-creator .right-stack{
+  min-height:0;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+ }
+ body.mode-creator .left-panel{
+  bottom:max(8px,env(safe-area-inset-bottom));
+  height:min(38dvh,330px);
+  min-height:190px;
+  padding-bottom:12px;
+ }
+ body.mode-creator .right-stack{
+  top:8px;
+  bottom:auto;
+  max-height:calc(62dvh - 62px);
+  overflow-y:auto;
+  padding:0 2px max(12px,env(safe-area-inset-bottom));
+  scroll-padding-block:12px;
+ }
+ body.mode-creator .right-stack .editor-card,
+ body.mode-creator .right-stack .life-card,
+ body.mode-creator .right-stack .action-card{
+  min-width:0;
+ }
+ body.mode-creator .right-stack button,
+ body.mode-creator .left-panel button,
+ body.mode-creator .left-panel summary{
+  touch-action:manipulation;
+ }
+ body.mode-creator .right-stack .primary-btn,
+ body.mode-creator .right-stack .secondary-btn,
+ body.mode-creator .right-stack .danger-btn{
+  min-height:40px;
+ }
+ body.mode-creator .left-panel .menu-search-wrap{
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:rgba(10,12,24,.96);
+ }
+ body.mode-creator .bottom-hud{
+  bottom:max(8px,env(safe-area-inset-bottom));
+ }
+}
+@media(max-width:380px){
+ body.mode-creator .left-panel{
+  width:47vw;
+  height:min(36dvh,270px);
+  min-height:180px;
+  left:5px;
+  padding:9px 7px;
+ }
+ body.mode-creator .right-stack{
+  width:47vw;
+  right:5px;
+  max-height:calc(64dvh - 62px);
+ }
+ body.mode-creator .right-stack .editor-card{padding:9px}
+ body.mode-creator .right-stack .editor-coords{gap:4px}
+ body.mode-creator .right-stack .editor-coords .editor-field input{padding:0 3px!important}
+}
+@media(max-height:740px) and (max-width:600px){
+ body.mode-creator .left-panel{height:35dvh;min-height:165px}
+ body.mode-creator .right-stack{max-height:calc(65dvh - 58px)}
+}
