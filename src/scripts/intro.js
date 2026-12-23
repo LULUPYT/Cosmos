@@ -48,10 +48,11 @@ if(root&&canvas){
       if(t>7.5){root.style.opacity=String(Math.max(0,1-(t-7.5)/1.05));if(t>8.6){finish();return}}
       raf=requestAnimationFrame(draw);
     }
-    function finish(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);localStorage.setItem('cosmos-intro-seen-v1','1');root.classList.add('hide');setTimeout(()=>root.remove(),1150)}
-    function resizeAndSeed(){resize();seed()}
+    function onKeydown(e){if(e.key==='Escape'||e.key===' '){e.preventDefault();finish()}}
+    function resizeAndSeed(){if(!stopped){resize();seed()}}
+    function finish(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);skip?.removeEventListener('click',finish);removeEventListener('keydown',onKeydown);removeEventListener('resize',resizeAndSeed);localStorage.setItem('cosmos-intro-seen-v1','1');root.classList.add('hide');setTimeout(()=>root.remove(),1150)}
     skip?.addEventListener('click',finish);
-    addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' '){e.preventDefault();finish()}});
+    addEventListener('keydown',onKeydown);
     addEventListener('resize',resizeAndSeed);
     resizeAndSeed();
     if(reduce){finish()}else raf=requestAnimationFrame(draw);
