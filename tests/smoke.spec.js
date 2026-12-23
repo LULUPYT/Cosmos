@@ -1562,10 +1562,9 @@ test('keeps the Destroyer controls usable and scrollable on a phone viewport', a
   expect(metrics.right).toBeLessThanOrEqual(391);
   expect(metrics.scroll).toBeGreaterThanOrEqual(metrics.client);
 
-  await page.locator('#destroyer-target').selectOption({ label: /Earth/ }).catch(() => {});
   await page.locator('#destroyer-weapon').selectOption('Астероид');
   await page.locator('#destroyer-fire').click();
   await expect(page.locator('#destroyer-weapon-stats')).toContainText('1');
   await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
-  await expect(page.locator('#destroyer-note')).toBeVisible();
+  await expect(page.locator('.destroyer-note')).toBeVisible();
 });
