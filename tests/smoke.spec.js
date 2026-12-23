@@ -1311,6 +1311,7 @@ test('sidebar has clear expandable groups and search opens matching sections', a
   const groups = page.locator('.menu-section');
   await expect(groups).toHaveCount(4);
   await expect(groups.nth(0).locator('summary')).toContainText('Режимы');
+  await expect(page.locator('[data-mode="creator"]')).toHaveAttribute('aria-pressed','true');
   await expect(groups.nth(1).locator('summary')).toContainText('Объекты');
   await expect(groups.nth(2).locator('summary')).toContainText('Галактика');
   await expect(groups.nth(3).locator('summary')).toContainText('Инструменты');
@@ -1323,5 +1324,10 @@ test('sidebar has clear expandable groups and search opens matching sections', a
   await expect(page.locator('#planet-list .planet-row:visible')).toHaveCount(1);
   await page.locator('#menu-search-clear').click();
   await expect(page.locator('#menu-search-empty')).toBeHidden();
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#action-kicker')).toHaveText('РЕЖИМ РАЗРУШИТЕЛЯ');
+  await expect(page.locator('#action-copy')).toContainText('Запускай космические эксперименты');
+  await page.locator('[data-mode="creator"]').click();
+  await expect(page.locator('#action-kicker')).toHaveText('РЕЖИМ СОЗДАТЕЛЯ');
   await expect(objectGroup).toHaveAttribute('open', '');
 });
