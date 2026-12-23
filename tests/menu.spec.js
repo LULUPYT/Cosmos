@@ -14,6 +14,9 @@ test('menu search filters navigation and restores every item when cleared', asyn
   await search.fill('обсерватория');
   await expect(observatory).toBeVisible();
   await expect(creator).toBeHidden();
+  await search.fill('такого раздела нет');
+  await expect(page.locator('#menu-search-empty')).toBeVisible();
+  await search.fill('обсерватория');
   await page.locator('#menu-search-clear').click();
   await expect(creator).toBeVisible();
   await expect(observatory).toBeVisible();
