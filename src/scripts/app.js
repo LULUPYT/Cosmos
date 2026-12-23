@@ -398,7 +398,7 @@ function ensureDevTools(){
  addDevButton(row,'Установить баланс',()=>{const value=readAmount();if(value!==null)setBalance(value)});
  addDevButton(row,'Забрать все монеты',()=>setBalance(0));
  addDevButton(row,'Открыть все планеты',()=>{allTools=false;Object.keys(planets).forEach(name=>unlocked.add(name));refreshPlanetList();updateHud();saveUniverse();toast('Все планеты этой галактики открыты')});
- addDevButton(row,'Создать все галактики',()=>{const previousId=activeGalaxyId;while(galaxies.length<12)createGalaxy();if(previousId&&galaxies.some(g=>g.id===previousId))switchGalaxy(previousId);persistGalaxyCatalog();toast('Доступны все 12 слотов галактик')});
+ addDevButton(row,'Создать все галактики',()=>{const previousId=activeGalaxyId;while(galaxies.length<12)createGalaxy();if(previousId&&galaxies.some(g=>g.id===previousId))switchGalaxy(previousId);persistGalaxyCatalog();toast('Доступны все 12 слотов галактик')});addDevButton(row,'Открыть весь арсенал',()=>{const progression=(()=>{try{return JSON.parse(localStorage.getItem('cosmos-progression-v1')||'{}')}catch{return {}}})();progression.weapons=['Астероид','Ледяная комета','Энергетический луч','Плазменная сфера','Гравитационная волна','Метеоритный рой','Кристаллический импульс','Звёздный разряд'];try{localStorage.setItem('cosmos-progression-v1',JSON.stringify(progression))}catch{}allTools=true;renderDestroyerConsole();toast('Все орудия открыты и сохранены')});
  section.append(row);panel.append(section);
 }
 addEventListener('keydown',event=>{
