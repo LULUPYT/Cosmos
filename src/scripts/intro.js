@@ -51,7 +51,7 @@ if(root&&canvas){
     function finish(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);localStorage.setItem('cosmos-intro-seen-v1','1');root.classList.add('hide');setTimeout(()=>root.remove(),1150)}
     function resizeAndSeed(){resize();seed()}
     skip?.addEventListener('click',finish);
-    addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' '){e.preventDefault();finish()}},{once:true});
+    addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' '){e.preventDefault();finish()}});
     addEventListener('resize',resizeAndSeed);
     resizeAndSeed();
     if(reduce){finish()}else raf=requestAnimationFrame(draw);
