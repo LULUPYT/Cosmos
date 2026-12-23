@@ -1933,6 +1933,7 @@ test('provides a dedicated miss sound alongside loading, purchase and destructio
 test('keeps the Creator workspace usable and independently scrollable on narrow phones', async ({ page }) => {
   for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 700 }]) {
     await page.setViewportSize(viewport);
+    await page.evaluate(value => { window.__landscapeIndex = value; }, index);
     await page.locator('[data-mode="creator"]').click();
     const layout = await page.evaluate(() => {
       const left = document.querySelector('.left-panel');
@@ -1999,7 +2000,10 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
     expect(chrome.panelTop).toBeGreaterThanOrEqual(chrome.headerHeight);
 
     await page.locator('#create-star').click();
-    expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
+    await expect(page.locator('#star-editor')).toBeVisible();
+    await page.locator('#star-name').fill('Landscape Star ' + index);
+    await page.locator('#apply-star').click();
+    expect(await page.evaluate(name => window.COSMOS_GAME.getCreatedStars().some(star => star.name === name), 'Landscape Star ' + index)).toBe(true);
 
     await page.locator('[data-mode="destroyer"]').click();
     await expect(page.locator('#destroyer-console')).toBeVisible();
@@ -2022,6 +2026,7 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
 
     await page.locator('#destroyer-weapon').selectOption('Астероид');
     await page.locator('#destroyer-fire').click();
-    await expect(page.locator('#destroyer-weapon-stats')).toContainText(String(index + 1));
+    await expect(page.locator('#weapon-stat-shots')).toHaveText(String(index + 1));
+    expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(star => star.name === 'Landscape Star ' + (window.__landscapeIndex || 0)))).toBeTruthy();
   }
 });
