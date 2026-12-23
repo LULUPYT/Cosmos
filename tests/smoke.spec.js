@@ -1456,3 +1456,33 @@ test('civilization settlements visibly decline with population damage and persis
   expect(restored.settlements).toBe(1);
   expect(restored.population).toBe(result.damaged.population);
 });
+
+test('JSON import restores the full Creator scene including binary stars, orbits and small bodies', async ({ page }) => {
+  const snapshot = await page.evaluate(() => {
+    window.COSMOS_GAME.createStar({name:'Импорт-звезда',position:[8,2,-4],size:.8,color:'#ffcc88',brightness:1.4,binary:{center:[8,2,-4],radius:3,speed:.01,side:1,phase:.2}});
+    const planet = window.COSMOS_GAME.createPlanet({name:'Импорт-мир',position:[18,2,-4],radius:1.8,color:'#55aa88',ring:true,clouds:true});
+    window.COSMOS_GAME.configurePlanetOrbit(planet,{starName:'Импорт-звезда',radius:10,speed:.01,inclination:12,phase:.4});
+    window.COSMOS_GAME.createComet({name:'Импорт-комета',center:[8,2,-4],radius:14,speed:.01,size:.3,color:'#aaddff',starName:'Импорт-звезда'});
+    window.COSMOS_GAME.createAsteroidBelt({name:'Импорт-пояс',center:[8,2,-4],innerRadius:5,outerRadius:8,count:60,tilt:9,speed:.003,color:'#ccbbaa',starName:'Импорт-звезда'});
+    return JSON.parse(localStorage.getItem('cosmos-universe-v1'));
+  });
+  const result = await page.evaluate(async data => {
+    const file = new File([JSON.stringify(data)], 'cosmos-universe.json', {type:'application/json'});
+    const input = document.querySelector('#import-file');
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', {bubbles:true}));
+    await new Promise(resolve => setTimeout(resolve, 120));
+    return {
+      planets: Object.keys(JSON.parse(localStorage.getItem('cosmos-universe-v1')).planets || {}),
+      saved: JSON.parse(localStorage.getItem('cosmos-universe-v1'))
+    };
+  }, snapshot);
+  expect(result.planets).toContain('Импорт-мир');
+  expect(result.saved.planets.find(item => item.name === 'Импорт-мир').customCreated).toBe(true);
+  expect(result.saved.planets.find(item => item.name === 'Импорт-мир').orbit).toMatchObject({starName:'Импорт-звезда',radius:10,speed:.01,inclination:12});
+  expect(result.saved.stars.find(item => item.name === 'Импорт-звезда').binary).toMatchObject({radius:3,speed:.01,side:1});
+  expect(result.saved.comets.map(item => item.name)).toContain('Импорт-комета');
+  expect(result.saved.asteroidBelts.map(item => item.name)).toContain('Импорт-пояс');
+});
