@@ -646,6 +646,7 @@ test('applies permanent rebirth and research bonuses to earned credits', async (
     window.COSMOS_GAME.switchGalaxy('galaxy-home');
     window.COSMOS_GAME.setCoins(0);
     window.COSMOS_GAME.setProgressionModifiers(0.5, ['Эффективность добычи']);
+    window.COSMOS_GAME.setCoins(100);
     window.COSMOS_GAME.setWeaponTarget('Earth');
     window.COSMOS_GAME.setManualAimTarget('Earth', [0, 0, 0]);
     window.COSMOS_GAME.fire('Энергетический луч');
@@ -676,8 +677,10 @@ test('purchases outer-system planets using their canonical IDs', async ({ page }
 
 test('gives each destroyer weapon a distinct visual projectile style and activates navigation research', async ({ page }) => {
   const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setCoins(100);
     window.COSMOS_GAME.fire('Ледяная комета');
     const comet = window.COSMOS_GAME.getLastWeaponEffect();
+    window.COSMOS_GAME.setCoins(100);
     window.COSMOS_GAME.fire('Плазменная сфера');
     const plasma = window.COSMOS_GAME.getLastWeaponEffect();
     window.COSMOS_GAME.setProgressionModifiers(0, ['Точная навигация']);
@@ -690,6 +693,7 @@ test('gives each destroyer weapon a distinct visual projectile style and activat
 test('launches physical projectiles with gravity toward the selected planet', async ({ page }) => {
   const result = await page.evaluate(() => {
     window.COSMOS_GAME.setWeaponTarget('Earth');
+    window.COSMOS_GAME.setCoins(100);
     const fired = window.COSMOS_GAME.fire('Ледяная комета');
     const before = window.COSMOS_GAME.getActiveProjectiles()[0];
     window.COSMOS_GAME.stepProjectiles(1);
@@ -721,6 +725,7 @@ test('gives each destroyer weapon a distinct projectile profile and volley size'
         window.COSMOS_GAME.armManualWeapon(name);
         window.COSMOS_GAME.setManualAimTarget('Earth', [0, 0, 0]);
       }
+      window.COSMOS_GAME.setCoins(100);
       const fired = window.COSMOS_GAME.fire(name);
       const projectiles = window.COSMOS_GAME.getActiveProjectiles().filter(item => item.weapon === name);
       result.push({ name, count, fired, actual: projectiles.length, profile: projectiles[0] && {
@@ -746,6 +751,7 @@ test('registers a planet impact only after a projectile reaches its surface', as
   const result = await page.evaluate(() => {
     const before = window.COSMOS_GAME.getDestructionBursts();
     window.COSMOS_GAME.setWeaponTarget('Earth');
+    window.COSMOS_GAME.setCoins(100);
     window.COSMOS_GAME.fire('Астероид');
     const inFlight = window.COSMOS_GAME.getActiveProjectiles().length;
     const impacts = window.COSMOS_GAME.stepProjectiles(120);
@@ -1058,6 +1064,7 @@ test('manual weapon fires toward the chosen 3D point', async ({ page }) => {
 
 test('energy beam impacts and permanently destroys its selected target', async ({ page }) => {
   const fired = await page.evaluate(() => {
+    window.COSMOS_GAME.setCoins(100);
     window.COSMOS_GAME.armManualWeapon('Энергетический луч');
     window.COSMOS_GAME.setManualAimTarget('Mars', [1, 2, 3]);
     return window.COSMOS_GAME.fire('Энергетический луч');
@@ -1326,7 +1333,7 @@ test('sidebar has clear expandable groups and search opens matching sections', a
   await expect(page.locator('#menu-search-empty')).toBeHidden();
   await page.locator('[data-mode="destroyer"]').click();
   await expect(page.locator('#action-kicker')).toHaveText('РЕЖИМ РАЗРУШИТЕЛЯ');
-  await expect(page.locator('#action-copy')).toContainText('Запускай космические эксперименты');
+  await expect(page.locator('#action-copy')).toContainText('Выбирай планету');
   await page.locator('[data-mode="creator"]').click();
   await expect(page.locator('#action-kicker')).toHaveText('РЕЖИМ СОЗДАТЕЛЯ');
   await expect(objectGroup).toHaveAttribute('open', '');
