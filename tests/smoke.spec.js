@@ -1963,3 +1963,55 @@ test('keeps the Creator workspace usable and independently scrollable on narrow 
     expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
   }
 });
+
+
+test('keeps Creator and Destroyer workspaces separated in phone landscape orientation', async ({ page }) => {
+  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+    await page.setViewportSize(viewport);
+    await page.locator('[data-mode="creator"]').click();
+    const creator = await page.evaluate(() => {
+      const left = document.querySelector('.left-panel');
+      const right = document.querySelector('.right-stack');
+      const a = left.getBoundingClientRect();
+      const b = right.getBoundingClientRect();
+      return {
+        left: { x:a.x, right:a.right, top:a.top, bottom:a.bottom, client:left.clientHeight, scroll:left.scrollHeight },
+        right: { x:b.x, right:b.right, top:b.top, bottom:b.bottom, client:right.clientHeight, scroll:right.scrollHeight },
+        overflowX: document.documentElement.scrollWidth > innerWidth
+      };
+    });
+    expect(creator.left.x).toBeGreaterThanOrEqual(0);
+    expect(creator.left.bottom).toBeLessThanOrEqual(viewport.height + 1);
+    expect(creator.right.right).toBeLessThanOrEqual(viewport.width + 1);
+    expect(creator.left.right).toBeLessThan(creator.right.x);
+    expect(creator.left.scroll).toBeGreaterThan(creator.left.client);
+    expect(creator.right.scroll).toBeGreaterThan(creator.right.client);
+    expect(creator.overflowX).toBe(false);
+
+    await page.locator('#create-star').click();
+    expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
+
+    await page.locator('[data-mode="destroyer"]').click();
+    await expect(page.locator('#destroyer-console')).toBeVisible();
+    const destroyer = await page.evaluate(() => {
+      const left = document.querySelector('.left-panel').getBoundingClientRect();
+      const rightEl = document.querySelector('.right-stack');
+      const right = rightEl.getBoundingClientRect();
+      return {
+        left: { x:left.x, right:left.right, top:left.top, bottom:left.bottom },
+        right: { x:right.x, right:right.right, top:right.top, bottom:right.bottom, client:rightEl.clientHeight, scroll:rightEl.scrollHeight },
+        overflowX: document.documentElement.scrollWidth > innerWidth
+      };
+    });
+    expect(destroyer.left.x).toBeGreaterThanOrEqual(0);
+    expect(destroyer.left.bottom).toBeLessThanOrEqual(viewport.height + 1);
+    expect(destroyer.left.right).toBeLessThan(destroyer.right.x);
+    expect(destroyer.right.right).toBeLessThanOrEqual(viewport.width + 1);
+    expect(destroyer.right.scroll).toBeGreaterThan(destroyer.right.client);
+    expect(destroyer.overflowX).toBe(false);
+
+    await page.locator('#destroyer-weapon').selectOption('Астероид');
+    await page.locator('#destroyer-fire').click();
+    await expect(page.locator('#destroyer-weapon-stats')).toContainText('1');
+  }
+});
