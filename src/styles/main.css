@@ -338,3 +338,29 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
  body.mode-creator .bottom-hud,
  body.mode-destroyer .bottom-hud{bottom:4px}
 }
+
+
+/* Compact chrome for short landscape screens; reserve more height for the simulation. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:900px){
+ .topbar{
+  height:52px;
+  padding-left:max(10px,env(safe-area-inset-left));
+  padding-right:max(10px,env(safe-area-inset-right));
+ }
+ .top-center{font-size:7px;letter-spacing:.08em;gap:5px}
+ .brand{font-size:11px;gap:7px;letter-spacing:.15em}
+ .brand-orbit{font-size:21px}
+ .brand small{font-size:7px}
+ .wallet{padding:6px 8px;gap:5px}
+ .interface{inset:52px 0 0}
+ .bottom-hud{bottom:max(4px,env(safe-area-inset-bottom))}
+ .sound-panel{top:58px;bottom:auto;max-height:calc(100dvh - 66px);overflow-y:auto}
+}
+@media (orientation:landscape) and (max-height:390px) and (max-width:900px){
+ .top-center{display:none}
+ .topbar{height:44px}
+ .interface{inset:44px 0 0}
+ .brand-orbit{font-size:18px}
+ .wallet{padding:4px 7px}
+ .bottom-hud{display:none}
+}
