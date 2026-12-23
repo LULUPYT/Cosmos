@@ -1989,6 +1989,14 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
     expect(creator.left.scroll).toBeGreaterThan(creator.left.client);
     expect(creator.right.scroll).toBeGreaterThan(creator.right.client);
     expect(creator.overflowX).toBe(false);
+    const chrome = await page.evaluate(() => ({
+      headerHeight: document.querySelector('.topbar').getBoundingClientRect().height,
+      interfaceTop: Number.parseFloat(getComputedStyle(document.querySelector('.interface')).top),
+      panelTop: document.querySelector('.left-panel').getBoundingClientRect().top
+    }));
+    expect(chrome.headerHeight).toBeLessThanOrEqual(52);
+    expect(chrome.interfaceTop).toBe(chrome.headerHeight);
+    expect(chrome.panelTop).toBeGreaterThanOrEqual(chrome.headerHeight);
 
     await page.locator('#create-star').click();
     expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
