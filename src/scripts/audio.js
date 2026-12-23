@@ -59,7 +59,7 @@ const patterns={
  destroy:()=>{noise(.9,.32,460);tone(48,.85,'sawtooth',.2,-35);tone(190,.75,'sine',.1,-150,.12);tone(620,.5,'sine',.08,-430,.24)},
  reward:()=>{tone(660,.12,'sine',.1,150);tone(880,.18,'sine',.1,180,.12)},
  rebirth:()=>{tone(110,.8,'sine',.14,440);tone(440,.8,'triangle',.1,660,.2);tone(880,.9,'sine',.08,440,.42)},
- error:()=>{tone(180,.18,'square',.07,-60);tone(120,.2,'square',.06,-30,.12)}
+ miss:()=>{tone(260,.16,'triangle',.1,-150);tone(110,.28,'sine',.09,-35,.12)},\n error:()=>{tone(180,.18,'square',.07,-60);tone(120,.2,'square',.06,-30,.12)}
 };
 function play(name){
   if(!settings.enabled)return false;
@@ -121,4 +121,4 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelector('#sound-preview')?.addEventListener('click',()=>play('destroy'));
   update();
 });
-window.COSMOS_AUDIO={play,set,getSettings:()=>({...settings}),isAvailable:()=>!!(window.AudioContext||window.webkitAudioContext)};
+window.COSMOS_AUDIO={play,set,getSettings:()=>({...settings}),isAvailable:()=>!!(window.AudioContext||window.webkitAudioContext),getAvailableSounds:()=>Object.keys(patterns)};
