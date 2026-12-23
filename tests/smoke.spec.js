@@ -1508,6 +1508,40 @@ test('persists coin balance changes across reload and galaxy switching', async (
   expect(balance).toBe(9876);
 });
 
+test('restoring a destroyed planet clears damage and persists its civilization state', async ({ page }) => {
+  const damaged = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    for (let shot = 0; shot < 3; shot++) {
+      if (!window.COSMOS_GAME.fire('Плазменная сфера')) return false;
+      window.COSMOS_GAME.stepProjectiles(120);
+    }
+    return window.COSMOS_GAME.isPlanetDestroyed('Earth');
+  });
+  expect(damaged).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.restorePlanet('Earth'))).toBe(true);
+  let restored = await page.evaluate(() => ({
+    destroyed: window.COSMOS_GAME.isPlanetDestroyed('Earth'),
+    damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
+    population: window.COSMOS_GAME.getCivilizationSummary('Earth').population,
+    settlements: window.COSMOS_GAME.getCivilizationSummary('Earth').settlements
+  }));
+  expect(restored.destroyed).toBe(false);
+  expect(restored.damage).toBe(0);
+  expect(restored.population).toBeGreaterThan(0);
+  expect(restored.settlements).toBeGreaterThan(0);
+  await page.reload();
+  restored = await page.evaluate(() => ({
+    destroyed: window.COSMOS_GAME.isPlanetDestroyed('Earth'),
+    damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
+    population: window.COSMOS_GAME.getCivilizationSummary('Earth').population,
+    settlements: window.COSMOS_GAME.getCivilizationSummary('Earth').settlements
+  }));
+  expect(restored.destroyed).toBe(false);
+  expect(restored.damage).toBe(0);
+  expect(restored.population).toBeGreaterThan(0);
+  expect(restored.settlements).toBeGreaterThan(0);
+});
+
 test('persists zero-population civilizations and zero settlements across reload and galaxy travel', async ({ page }) => {
   const result = await page.evaluate(() => {
     window.COSMOS_GAME.setWeaponTarget('Earth');
