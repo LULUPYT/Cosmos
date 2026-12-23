@@ -1484,6 +1484,30 @@ test('civilization settlements visibly decline with population damage and persis
   expect(restored.population).toBe(result.damaged.population);
 });
 
+test('persists coin balance changes across reload and galaxy switching', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.setCoins(4321));
+  await page.reload();
+  let balance = await page.evaluate(() => window.COSMOS_GAME.getCoins());
+  expect(balance).toBe(4321);
+
+  await page.locator('#create-galaxy').click();
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  balance = await page.evaluate(() => window.COSMOS_GAME.getCoins());
+  expect(balance).toBe(4321);
+
+  await page.evaluate(() => window.COSMOS_GAME.setCoins(9876));
+  await page.locator('#create-galaxy').click();
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  balance = await page.evaluate(() => window.COSMOS_GAME.getCoins());
+  expect(balance).toBe(4321);
+  await page.locator('#galaxy-select').selectOption('galaxy-2');
+  balance = await page.evaluate(() => window.COSMOS_GAME.getCoins());
+  expect(balance).toBe(9876);
+  await page.reload();
+  balance = await page.evaluate(() => window.COSMOS_GAME.getCoins());
+  expect(balance).toBe(9876);
+});
+
 test('persists zero-population civilizations and zero settlements across reload and galaxy travel', async ({ page }) => {
   const result = await page.evaluate(() => {
     window.COSMOS_GAME.setWeaponTarget('Earth');
