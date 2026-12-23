@@ -1,6 +1,7 @@
 const input=document.querySelector('#menu-search');
 const clear=document.querySelector('#menu-search-clear');
 const sidebar=document.querySelector('.left-panel');
+const empty=document.querySelector('#menu-search-empty');
 if(input&&clear&&sidebar){
   const entries=()=>[...sidebar.querySelectorAll('.nav-item,.tool-row,.planet-row')];
   function filterMenu(){
@@ -12,6 +13,7 @@ if(input&&clear&&sidebar){
       if(match)shown++;
     });
     clear.hidden=!query;
+    if(empty)empty.hidden=!query||shown>0;
     input.setAttribute('aria-label',query?'Поиск по меню, найдено: '+shown:'Поиск по меню');
   }
   input.addEventListener('input',filterMenu);
