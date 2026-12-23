@@ -223,12 +223,14 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
   scrollbar-width:thin;
  }
  body.mode-creator .left-panel{
+  width:min(46vw,180px);
   bottom:max(8px,env(safe-area-inset-bottom));
   height:min(38dvh,330px);
   min-height:190px;
   padding-bottom:12px;
  }
  body.mode-creator .right-stack{
+  width:min(46vw,180px);
   top:8px;
   bottom:auto;
   max-height:calc(62dvh - 62px);
