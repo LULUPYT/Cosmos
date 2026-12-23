@@ -776,8 +776,8 @@ function disposeProjectileTrail(mesh){const trail=mesh?.userData?.trail;if(!trai
 function stepSmallBodyOrbits(frames=1){
  const steps=Math.max(1,Math.min(600,Math.floor(Number(frames)||1)));
  t+=.01*steps;
- 
- 
+ createdStars.forEach(star=>{if(star.binary){const b=star.binary,angle=t*b.speed*100+b.phase+b.side*Math.PI/2;star.orb.position.set(b.center[0]+Math.cos(angle)*b.radius,b.center[1]+Math.sin(angle)*b.radius*.22,b.center[2]+Math.sin(angle)*b.radius);star.glow.position.copy(star.orb.position);if(star.light)star.light.position.copy(star.orb.position)}});
+ createdComets.forEach(comet=>{const angle=t*comet.speed*100+comet.phase,tilt=comet.inclination*Math.PI/180,star=comet.starName?createdStars.find(s=>s.name===comet.starName):null,origin=star?star.orb.position:new THREE.Vector3(...comet.center),e=comet.eccentricity||0,orbitalRadius=comet.radius*(1-e*e)/(1+e*Math.cos(angle));comet.group.position.set(origin.x+Math.cos(angle)*orbitalRadius,origin.y+Math.sin(angle)*Math.sin(tilt)*orbitalRadius,origin.z+Math.sin(angle)*Math.cos(tilt)*orbitalRadius);if(comet.orbitGuide)comet.orbitGuide.position.copy(origin);comet.group.rotation.y=-angle+Math.PI/2});
  asteroidBelts.forEach(belt=>{const star=belt.starName?createdStars.find(s=>s.name===belt.starName):null;if(star)belt.group.position.copy(star.orb.position).add(new THREE.Vector3(...belt.center));belt.group.rotation.y+=belt.speed*steps});
  return t;
 }
