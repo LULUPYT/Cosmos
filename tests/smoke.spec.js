@@ -2026,5 +2026,11 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
     await page.locator('#destroyer-weapon').selectOption('Астероид');
     await page.locator('#destroyer-fire').click();
     await expect(page.locator('#weapon-stat-shots')).toHaveText(String(index + 1));
+
+    await page.reload();
+    await expect(page.locator('[data-mode="creator"]')).toBeVisible();
+    expect(await page.evaluate(name => window.COSMOS_GAME.getCreatedStars().some(star => star.name === name), 'Landscape Star ' + index)).toBe(true);
+    await page.locator('[data-mode="destroyer"]').click();
+    await expect(page.locator('#weapon-stat-shots')).toHaveText(String(index + 1));
   }
 });
