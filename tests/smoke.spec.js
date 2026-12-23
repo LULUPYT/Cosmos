@@ -26,6 +26,20 @@ test('shows the star-to-COSMOS black-hole intro and allows skipping it', async (
   expect(await page.evaluate(() => localStorage.getItem('cosmos-intro-seen-v1'))).toBe('1');
 });
 
+test('skips the intro with Escape and remembers the first-visit choice', async ({ page }) => {
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#intro')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('cosmos-intro-seen-v1'))).toBe('1');
+  await page.reload();
+  await expect(page.locator('#intro')).toHaveCount(0);
+});
+
+test('does not show the intro again to a returning visitor', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('cosmos-intro-seen-v1', '1'));
+  await page.reload();
+  await expect(page.locator('#intro')).toHaveCount(0);
+});
+
 test('changes galaxy shape and restores the selected layout after reload', async ({ page }) => {
   await page.locator('#galaxy-layout').selectOption('ring');
   await expect(page.locator('#galaxy-layout')).toHaveValue('ring');
