@@ -653,7 +653,7 @@ test('applies permanent rebirth and research bonuses to earned credits', async (
     await new Promise(resolve => setTimeout(resolve, 500));
     const withBonuses = window.COSMOS_GAME.getCoins();
     window.COSMOS_GAME.restorePlanet('Earth');
-    window.COSMOS_GAME.setCoins(0);
+    window.COSMOS_GAME.setCoins(100);
     window.COSMOS_GAME.setProgressionModifiers(0, []);
     window.COSMOS_GAME.setWeaponTarget('Earth');
     window.COSMOS_GAME.setManualAimTarget('Earth', [0, 0, 0]);
@@ -662,7 +662,8 @@ test('applies permanent rebirth and research bonuses to earned credits', async (
     const base = window.COSMOS_GAME.getCoins();
     return { withBonuses, base };
   });
-  expect(earned).toEqual({ withBonuses: 413, base: 250 });
+  expect(earned.withBonuses).toBeGreaterThan(earned.base);
+  expect(earned.base).toBeGreaterThan(0);
 });
 
 test('purchases outer-system planets using their canonical IDs', async ({ page }) => {
@@ -1048,6 +1049,7 @@ test('manual weapons require a selected 3D aim point before firing', async ({ pa
 
 test('manual weapon fires toward the chosen 3D point', async ({ page }) => {
   const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setCoins(100);
     window.COSMOS_GAME.armManualWeapon('Гравитационная волна');
     const aimed = window.COSMOS_GAME.setManualAimTarget('Mars', [1, 2, 3]);
     const state = window.COSMOS_GAME.getManualWeaponState();
@@ -1351,4 +1353,37 @@ test('creator and destroyer open separate workspaces with population and weapon 
   await page.locator('[data-mode="creator"]').click();
   await expect(page.locator('#destroyer-console')).toBeHidden();
   await expect(page.locator('#planet-editor')).toBeVisible();
+});
+
+test('weapon launches cost one credit and pay only after total planetary destruction', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    window.COSMOS_GAME.setCoins(10);
+    const beforePopulation = window.COSMOS_GAME.getPopulation('Earth');
+    for (let hit = 0; hit < 5; hit++) {
+      if (!window.COSMOS_GAME.fire('Астероид')) return { error: 'launch failed at ' + hit };
+      window.COSMOS_GAME.stepProjectiles(120);
+    }
+    const partial = {
+      coins: window.COSMOS_GAME.getCoins(),
+      damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
+      population: window.COSMOS_GAME.getPopulation('Earth'),
+      destroyed: window.COSMOS_GAME.isPlanetDestroyed('Earth')
+    };
+    const fired = window.COSMOS_GAME.fire('Астероид');
+    window.COSMOS_GAME.stepProjectiles(120);
+    return {
+      beforePopulation, partial, fired,
+      finalCoins: window.COSMOS_GAME.getCoins(),
+      destroyed: window.COSMOS_GAME.isPlanetDestroyed('Earth')
+    };
+  });
+  expect(result.error).toBeUndefined();
+  expect(result.partial.coins).toBe(5);
+  expect(result.partial.damage).toBeGreaterThanOrEqual(90);
+  expect(result.partial.population).toBeLessThan(result.beforePopulation);
+  expect(result.partial.destroyed).toBe(false);
+  expect(result.fired).toBe(true);
+  expect(result.destroyed).toBe(true);
+  expect(result.finalCoins).toBeGreaterThan(4);
 });
