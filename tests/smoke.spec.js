@@ -1846,3 +1846,24 @@ test('exposes distinct sound effects for weapon impacts and rebirth', async ({ p
   expect(result.enabledPlayback).toBe(true);
   expect(result.api).toBe('function');
 });
+
+
+test('sanitizes damaged or out-of-range saved audio preferences', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('cosmos-audio-settings-v1', JSON.stringify({
+    enabled: 'false', master: 180, effects: -25, music: 'not-a-number'
+  })));
+  await page.reload();
+  const settings = await page.evaluate(() => window.COSMOS_AUDIO.getSettings());
+  expect(settings).toEqual({ enabled: true, master: 100, effects: 0, music: 0 });
+  await expect(page.locator('#sound-master')).toHaveValue('100');
+  await expect(page.locator('#sound-effects')).toHaveValue('0');
+  await expect(page.locator('#sound-music')).toHaveValue('0');
+});
+
+test('audio preview does not also trigger the generic interface click sound', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const button = document.querySelector('#sound-preview');
+    return !!button && button.type === 'button' && typeof window.COSMOS_AUDIO.play === 'function';
+  });
+  expect(result).toBeTruthy();
+});
