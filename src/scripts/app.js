@@ -811,7 +811,7 @@ window.COSMOS_GAME={getCoins:()=>coins,setCoins:v=>{coins=Math.max(0,Math.floor(
   galaxies.forEach(g=>{
     const data=g.data;
     if(!data||(g.custom&&!g.progressionUnlocked))return;
-    data.coins=0;data.energy=100;data.unlocked=[starterFor(data)].filter(Boolean);
+    data.coins=0;data.energy=100;data.unlocked=[...new Set([starterFor(data),...(Array.isArray(data.unlocked)?data.unlocked.filter(name=>!progressionWorlds.includes(name)):[])].filter(Boolean))];if(data.currentPlanet&&progressionWorlds.includes(data.currentPlanet))data.currentPlanet=starterFor(data);
     if(Array.isArray(data.destroyedPlanets))data.destroyedPlanets=data.destroyedPlanets.filter(name=>!progressionWorlds.includes(name));
     if(data.destruction&&typeof data.destruction==='object')progressionWorlds.forEach(name=>{
       const damage=data.destruction[name],civilization=data.civilizations?.[name];
@@ -832,9 +832,9 @@ window.COSMOS_GAME={getCoins:()=>coins,setCoins:v=>{coins=Math.max(0,Math.floor(
   if(preserveActiveCustom){
     coins=Math.max(0,Math.floor(Number(activeData.coins)||0));energy=Math.max(0,Math.floor(Number(activeData.energy)||100));unlocked=new Set(Array.isArray(activeData.unlocked)?activeData.unlocked:[]);currentPlanet=activeData.currentPlanet||currentPlanet;
   }else{
-    coins=0;energy=100;unlocked=new Set(starter?[starter]:[]);
-    if(activeData){activeData.coins=0;activeData.energy=100;activeData.unlocked=[starter].filter(Boolean);activeData.currentPlanet=starter;}
-    if(starter)currentPlanet=starter;
+    coins=0;energy=100;const preservedWorlds=Array.isArray(activeData?.unlocked)?activeData.unlocked.filter(name=>!progressionWorlds.includes(name)):[];unlocked=new Set([starter,...preservedWorlds].filter(Boolean));
+    if(activeData){activeData.coins=0;activeData.energy=100;activeData.unlocked=[...unlocked];if(!activeData.currentPlanet||progressionWorlds.includes(activeData.currentPlanet))activeData.currentPlanet=starter;}
+    if(!currentPlanet||progressionWorlds.includes(currentPlanet))currentPlanet=starter;
   }
   if(planetTravelActive&&currentPlanet)travelToPlanet(currentPlanet);else{refreshPlanetList();renderDestroyerConsole();updateHud();saveUniverse()}
   persistGalaxyCatalog();return {unlocked:[...unlocked],galaxies:galaxies.length,activeGalaxyId};
