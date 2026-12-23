@@ -1869,6 +1869,19 @@ test('audio preview does not also trigger the generic interface click sound', as
 });
 
 
+test('does not play a weapon launch cue when manual aiming has not been completed', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const played = [];
+    const original = window.COSMOS_AUDIO.play;
+    window.COSMOS_AUDIO.play = name => { played.push(name); return true; };
+    const launched = window.COSMOS_GAME.fire('Энергетический луч');
+    window.COSMOS_AUDIO.play = original;
+    return { launched, played };
+  });
+  expect(result.launched).toBe(false);
+  expect(result.played).not.toContain('star');
+});
+
 test('provides a dedicated miss sound alongside loading, purchase and destruction cues', async ({ page }) => {
   const sounds = await page.evaluate(() => window.COSMOS_AUDIO.getAvailableSounds());
   expect(sounds).toEqual(expect.arrayContaining(['ready','buy','launch','miss','impact','destroy','reward','rebirth','error']));
