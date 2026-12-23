@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./src/styles/main.css">
 </head>
 <body>
-  <div id="intro" class="intro"><div class="intro-stars"></div><div class="intro-mark"><span class="intro-kicker">НОВАЯ ГРАНИЦА ВСЕЛЕННОЙ</span><div class="intro-title">COSMOS</div><span class="intro-sub">СИМУЛЯТОР ВСЕЛЕННОЙ</span></div><div class="intro-skip">СОЗДАЁМ ВСЕЛЕННУЮ</div></div>
+  <div id="intro" class="intro" aria-label="Заставка COSMOS"><canvas id="intro-canvas"></canvas><button class="intro-skip" type="button">ПРОПУСТИТЬ · ESC</button></div>
   <canvas id="universe"></canvas>
   <div class="vignette"></div>
   <div class="topbar">
@@ -142,5 +142,5 @@
       }
     }
   </script>
-  <script type="module" src="./src/scripts/app.js"></script><script type="module" src="./src/scripts/progression.js"></script><script type="module" src="./src/scripts/observatory.js"></script><script type="module" src="./src/scripts/menu.js"></script><script type="module" src="./src/scripts/audio.js"></script>
+  <script type="module" src="./src/scripts/intro.js"></script><script type="module" src="./src/scripts/app.js"></script><script type="module" src="./src/scripts/progression.js"></script><script type="module" src="./src/scripts/observatory.js"></script><script type="module" src="./src/scripts/menu.js"></script><script type="module" src="./src/scripts/audio.js"></script>
 </body></html>
