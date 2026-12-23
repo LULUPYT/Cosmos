@@ -1331,3 +1331,17 @@ test('sidebar has clear expandable groups and search opens matching sections', a
   await expect(page.locator('#action-kicker')).toHaveText('РЕЖИМ СОЗДАТЕЛЯ');
   await expect(objectGroup).toHaveAttribute('open', '');
 });
+
+test('creator and destroyer open separate workspaces with population and weapon controls', async ({ page }) => {
+  await expect(page.locator('#planet-editor')).toBeVisible();
+  await expect(page.locator('#destroyer-console')).toBeHidden();
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+  await expect(page.locator('#planet-editor')).toBeHidden();
+  await expect(page.locator('#destroyer-population')).toContainText('1');
+  await expect(page.locator('#destroyer-target')).toHaveValue('Earth');
+  await expect(page.locator('#destroyer-weapon')).toBeVisible();
+  await page.locator('[data-mode="creator"]').click();
+  await expect(page.locator('#destroyer-console')).toBeHidden();
+  await expect(page.locator('#planet-editor')).toBeVisible();
+});
