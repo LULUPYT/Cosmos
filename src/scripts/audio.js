@@ -16,7 +16,7 @@ const patterns={
  comet:()=>{noise(.5,.12,1800);tone(330,.5,'sine',.12,520)},plasma:()=>{tone(180,.36,'sawtooth',.16,620);tone(720,.2,'sine',.09,-340,.08)},
  gravity:()=>{tone(90,.65,'sine',.18,-55);tone(210,.55,'triangle',.09,-120,.08)},swarm:()=>{for(let i=0;i<4;i++)tone(260+i*90,.12,'triangle',.07,140,i*.07)},
  crystal:()=>{tone(880,.3,'sine',.1,-500);tone(1320,.24,'sine',.07,-720,.06)},star:()=>{tone(110,.42,'sawtooth',.16,700);tone(990,.32,'sine',.1,-400,.12)},
- impact:()=>{noise(.42,.26,700);tone(58,.5,'sine',.2,-28)},destroy:()=>{noise(.9,.32,460);tone(48,.85,'sawtooth',.2,-35);tone(190,.75,'sine',.1,-150,.12);tone(620,.5,'sine',.08,-430,.24)},
+ impact:()=>{noise(.42,.26,700);tone(58,.5,'sine',.2,-28)},impactAsteroid:()=>{noise(.32,.23,380);tone(65,.38,'triangle',.17,-25)},impactComet:()=>{noise(.42,.18,1500);tone(240,.4,'sine',.12,-190)},impactPlasma:()=>{noise(.28,.2,1100);tone(130,.4,'sawtooth',.16,-90)},impactGravity:()=>{tone(48,.65,'sine',.2,-18);tone(95,.42,'triangle',.1,-45,.08)},impactSwarm:()=>{for(let i=0;i<3;i++)noise(.16,.12,500+i*250)},impactCrystal:()=>{tone(1250,.22,'sine',.11,-900);tone(90,.32,'triangle',.14,-50,.08)},impactStar:()=>{noise(.3,.22,550);tone(75,.55,'sawtooth',.16,280)},destroy:()=>{noise(.9,.32,460);tone(48,.85,'sawtooth',.2,-35);tone(190,.75,'sine',.1,-150,.12);tone(620,.5,'sine',.08,-430,.24)},
  reward:()=>{tone(660,.12,'sine',.1,150);tone(880,.18,'sine',.1,180,.12)},rebirth:()=>{tone(110,.8,'sine',.14,440);tone(440,.8,'triangle',.1,660,.2);tone(880,.9,'sine',.08,440,.42)},
  error:()=>{tone(180,.18,'square',.07,-60);tone(120,.2,'square',.06,-30,.12)}
 };
