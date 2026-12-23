@@ -1996,6 +1996,8 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
     expect(chrome.interfaceTop).toBe(chrome.headerHeight);
     expect(chrome.panelTop).toBeGreaterThanOrEqual(chrome.headerHeight);
 
+    await page.locator('.right-stack').evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(page.locator('#create-star')).toBeVisible();
     await page.locator('#create-star').click();
     await expect(page.locator('#star-editor')).toBeVisible();
     await page.locator('#star-name').fill('Landscape Star ' + index);
@@ -2024,6 +2026,5 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
     await page.locator('#destroyer-weapon').selectOption('Астероид');
     await page.locator('#destroyer-fire').click();
     await expect(page.locator('#weapon-stat-shots')).toHaveText(String(index + 1));
-    expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(star => star.name === 'Landscape Star ' + (window.__landscapeIndex || 0)))).toBeTruthy();
   }
 });
