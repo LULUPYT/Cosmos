@@ -1505,6 +1505,17 @@ test('completes the 17-planet and three-galaxy progression, then persists rebirt
   }
   expect(await page.evaluate(() => window.COSMOS_GAME.getGalaxyCatalog().length)).toBe(4);
 
+  const galaxyReward = await page.evaluate(() => {
+    window.COSMOS_GAME.setCoins(0);
+    window.COSMOS_GAME.setWeaponTarget('Astra-3');
+    for (let shot = 0; shot < 6; shot++) {
+      if (!window.COSMOS_GAME.fire('Астероид')) return -1;
+      window.COSMOS_GAME.stepProjectiles(120);
+    }
+    return window.COSMOS_GAME.getCoins();
+  });
+  expect(galaxyReward).toBeGreaterThan(0);
+
   await page.locator('[data-hub-tab="prestige"]').click();
   await expect(page.locator('#rebirth')).toBeEnabled();
   await page.locator('#rebirth').click();
