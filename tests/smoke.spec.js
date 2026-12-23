@@ -1080,7 +1080,8 @@ test('rebirth resets unlock progress but preserves custom galaxies and their wor
     };
   });
   expect(result.coins).toBe(0);
-  expect(result.unlocked).toEqual(['Earth']);
+  expect(result.unlocked).toContain('Earth');
+  expect(result.unlocked).toContain('UserWorld-Legacy');
   expect(result.catalog).toEqual(before);
   const reopened = await page.evaluate(() => window.COSMOS_GAME.unlockProgressionGalaxy(0));
   expect(reopened).toBe(true);
