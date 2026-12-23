@@ -1867,3 +1867,9 @@ test('audio preview does not also trigger the generic interface click sound', as
   });
   expect(result).toBeTruthy();
 });
+
+
+test('provides a dedicated miss sound alongside loading, purchase and destruction cues', async ({ page }) => {
+  const sounds = await page.evaluate(() => window.COSMOS_AUDIO.getAvailableSounds());
+  expect(sounds).toEqual(expect.arrayContaining(['ready','buy','launch','miss','impact','destroy','reward','rebirth','error']));
+});
