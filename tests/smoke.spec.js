@@ -1388,6 +1388,30 @@ test('successful weapon hits accumulate rewards, paid only after total planetary
   expect(result.finalCoins).toBeGreaterThan(10);
 });
 
+test('tracks and persists individual weapon launch and impact statistics', async ({ page }) => {
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroyer-weapon-stats')).toBeVisible();
+  const result = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    const launched = window.COSMOS_GAME.fire('Астероид');
+    window.COSMOS_GAME.stepProjectiles(120);
+    return {
+      launched,
+      stats: window.COSMOS_GAME.getWeaponStatistics('Астероид'),
+      stored: JSON.parse(localStorage.getItem('cosmos-weapon-stats-v1') || '{}')['Астероид']
+    };
+  });
+  expect(result.launched).toBe(true);
+  expect(result.stats.shots).toBe(1);
+  expect(result.stats.hits).toBe(1);
+  expect(result.stats.damage).toBeGreaterThan(0);
+  expect(result.stored.hits).toBe(1);
+  await page.reload();
+  const restored = await page.evaluate(() => window.COSMOS_GAME.getWeaponStatistics('Астероид'));
+  expect(restored.shots).toBe(1);
+  expect(restored.hits).toBe(1);
+});
+
 test('can complete a world by eliminating its inhabitants before destroying the body', async ({ page }) => {
   const result = await page.evaluate(() => {
     window.COSMOS_GAME.setWeaponTarget('Earth');
