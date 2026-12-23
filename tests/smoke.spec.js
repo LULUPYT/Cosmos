@@ -1828,3 +1828,21 @@ test('provides persistent audio controls and a working mute switch', async ({ pa
   await expect(page.locator('#sound-effects')).toHaveValue('45');
   await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');
 });
+
+test('exposes distinct sound effects for weapon impacts and rebirth', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const audio = window.COSMOS_AUDIO;
+    if (!audio) return null;
+    const defaults = audio.getSettings();
+    audio.set('enabled', false);
+    const mutedPlayback = audio.play('destroy');
+    audio.set('enabled', true);
+    const enabledPlayback = audio.play('impactCrystal');
+    return {defaults, mutedPlayback, enabledPlayback, api: typeof audio.play};
+  });
+  expect(result).not.toBeNull();
+  expect(result.defaults.master).toBe(65);
+  expect(result.mutedPlayback).toBe(false);
+  expect(result.enabledPlayback).toBe(true);
+  expect(result.api).toBe('function');
+});
