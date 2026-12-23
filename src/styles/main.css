@@ -118,3 +118,38 @@ button:hover:not(:disabled){filter:brightness(1.16)}
 @media(max-width:600px){.menu-brandline{margin-bottom:9px;padding-bottom:8px}.menu-brandline>span{font-size:10px}.menu-brandline>small{font-size:6px}.menu-search-wrap{height:32px;margin-bottom:10px;padding:0 7px}.menu-search-wrap input{font-size:9px}.menu-search-wrap kbd{display:none}.menu-group-label{margin-top:3px;margin-bottom:6px}}
 
 .menu-search-empty{margin:-8px 4px 12px;padding:9px 10px;border:1px dashed #b5aaff44;border-radius:8px;color:#a8a2c5;font-size:9px;line-height:1.5;background:#a18cf40a}
+
+/* Cosmos sidebar hierarchy */
+.menu-quick-links{padding:3px 4px 10px;margin-bottom:8px;border-bottom:1px solid rgba(201,190,255,.12)}
+.menu-section-caption{padding:0 6px 6px;color:#8f96b5;font:8px 'DM Mono',monospace;letter-spacing:.16em}
+.menu-quick-links .tool-row{margin:2px 0;padding:9px 8px;border:1px solid transparent;border-radius:8px;transition:background .18s,border-color .18s}
+.menu-quick-links .tool-row:hover{background:#ffffff0b;border-color:#ffffff12;color:#fff}
+.menu-section{margin:4px 0 7px;border:1px solid rgba(201,190,255,.12);border-radius:11px;background:linear-gradient(145deg,#ffffff08,#ffffff02);overflow:hidden;flex-shrink:0}
+.menu-section[open]{border-color:rgba(184,171,255,.2);background:linear-gradient(145deg,#ffffff0a,#ffffff03)}
+.menu-section>summary{display:flex;align-items:center;gap:10px;min-height:47px;padding:8px 10px;cursor:pointer;list-style:none;user-select:none}
+.menu-section>summary::-webkit-details-marker{display:none}
+.menu-section>summary:hover{background:#ffffff07}
+.menu-section-icon{width:28px;height:28px;display:grid;place-items:center;border:1px solid #b5aaff30;border-radius:8px;color:#c5baff;background:#a18cf40c;font-size:14px}
+.menu-section>summary>span:nth-child(2){flex:1;min-width:0}
+.menu-section>summary b,.menu-section>summary small{display:block}
+.menu-section>summary b{font-size:11px;color:#ecebfa}
+.menu-section>summary small{margin-top:3px;color:#858ca9;font-size:9px}
+.menu-section>summary>i{font-style:normal;color:#858ca9;transition:transform .2s}
+.menu-section[open]>summary>i{transform:rotate(180deg);color:#c3b8ff}
+.menu-section-content{padding:3px 8px 9px;border-top:1px solid #ffffff0b}
+.menu-section-content>.eyebrow{margin:10px 3px 6px}
+.menu-section-content .nav-item{margin:5px 0 0;padding:9px 8px}
+.menu-section-content .planet-list{margin-bottom:8px}
+.menu-section-content .galaxy-manager{padding-top:4px}
+.menu-section-content .tool-row{border-radius:7px}
+.menu-section summary:focus-visible,.left-panel button:focus-visible{outline:2px solid #b8aaff;outline-offset:2px}
+@media(max-width:600px){
+ .menu-quick-links{padding:2px 2px 7px;margin-bottom:5px}
+ .menu-section{margin:3px 0 5px;border-radius:9px}
+ .menu-section>summary{min-height:40px;padding:6px 7px;gap:7px}
+ .menu-section-icon{width:25px;height:25px}
+ .menu-section>summary b{font-size:10px}
+ .menu-section>summary small{font-size:8px}
+ .menu-section-content{padding:2px 5px 7px}
+ .menu-section-content .nav-item{padding:7px 5px}
+}
