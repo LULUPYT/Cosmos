@@ -196,3 +196,10 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
  body.mode-destroyer .right-stack{width:55vw;right:5px}
  body.mode-destroyer .left-panel{width:39vw;left:5px}
 }
+
+/* COSMOS procedural audio controls */
+.sound-panel{position:fixed;z-index:25;right:18px;top:76px;width:min(260px,calc(100vw - 36px));padding:13px 14px;border:1px solid #ffffff20;border-radius:13px;background:rgba(9,11,20,.86);backdrop-filter:blur(18px);box-shadow:0 12px 40px #0007}
+.sound-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.sound-panel-head b{font:9px 'DM Mono';letter-spacing:.1em;color:#d9d4ff}.sound-panel-head button{width:32px;height:30px;border:1px solid #ffffff25;border-radius:8px;background:#ffffff0c;color:#fff;font-size:17px}
+.sound-panel>label{display:flex;flex-direction:column;gap:5px;margin:9px 0;color:#b8bbca;font-size:10px}.sound-panel input{width:100%;accent-color:#c5b8ff}
+.sound-preview{width:100%;margin-top:5px;padding:8px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff0b;color:#e5e2f5;font-size:9px}
+@media(max-width:600px){.sound-panel{top:auto;right:9px;bottom:76px;width:190px;padding:10px}.sound-panel>label{margin:6px 0;font-size:9px}.sound-preview{font-size:8px}}
