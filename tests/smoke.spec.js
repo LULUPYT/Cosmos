@@ -1844,6 +1844,13 @@ test('keeps the Destroyer controls usable and scrollable on a phone viewport', a
   expect(metrics.top).toBeGreaterThanOrEqual(0);
   expect(metrics.bottom).toBeLessThanOrEqual(845);
   expect(metrics.right).toBeLessThanOrEqual(391);
+  const leftBounds = await page.locator('.left-panel').evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return { left:r.left, right:r.right, top:r.top, bottom:r.bottom };
+  });
+  expect(leftBounds.left).toBeGreaterThanOrEqual(0);
+  expect(leftBounds.bottom).toBeLessThanOrEqual(845);
+  expect(leftBounds.right).toBeLessThan(metrics.left);
   expect(metrics.scroll).toBeGreaterThanOrEqual(metrics.client);
 
   await page.locator('#destroyer-weapon').selectOption('Астероид');
