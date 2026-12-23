@@ -1355,7 +1355,7 @@ test('creator and destroyer open separate workspaces with population and weapon 
   await expect(page.locator('#planet-editor')).toBeVisible();
 });
 
-test('weapon launches cost one credit and pay only after total planetary destruction', async ({ page }) => {
+test('successful weapon hits accumulate rewards, paid only after total planetary destruction', async ({ page }) => {
   const result = await page.evaluate(() => {
     window.COSMOS_GAME.setWeaponTarget('Earth');
     window.COSMOS_GAME.setCoins(10);
@@ -1379,13 +1379,13 @@ test('weapon launches cost one credit and pay only after total planetary destruc
     };
   });
   expect(result.error).toBeUndefined();
-  expect(result.partial.coins).toBe(5);
+  expect(result.partial.coins).toBe(10);
   expect(result.partial.damage).toBeGreaterThanOrEqual(90);
   expect(result.partial.population).toBeLessThan(result.beforePopulation);
   expect(result.partial.destroyed).toBe(false);
   expect(result.fired).toBe(true);
   expect(result.destroyed).toBe(true);
-  expect(result.finalCoins).toBeGreaterThan(4);
+  expect(result.finalCoins).toBeGreaterThan(10);
 });
 
 test('can complete a world by eliminating its inhabitants before destroying the body', async ({ page }) => {
