@@ -381,7 +381,7 @@ function setCreatorScenePreset(preset){
 function applyModeScene(){
  const creator=mode==='creator';
  document.querySelector('#world-name').textContent=creator?'МОЯ ВСЕЛЕННАЯ':'ЦЕЛЬ · '+currentPlanet.toUpperCase();
- document.body.classList.toggle('mode-creator',creator);document.body.classList.toggle('mode-destroyer',!creator);
+ document.body.classList.toggle('mode-creator',creator);document.body.classList.toggle('mode-destroyer',!creator);document.body.classList.toggle('creator-empty-scene',creator&&creatorScenePreset==='empty');
  if(creator){applyCreatorScenePreset()}else{
   Object.values(planets).forEach(planet=>planet.group.visible=true);
   satellites.forEach(item=>{item.pivot.visible=true;item.guide.visible=true});
