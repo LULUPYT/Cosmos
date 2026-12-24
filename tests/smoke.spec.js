@@ -2214,7 +2214,7 @@ test('monochrome mobile controls expose galaxy creation, sound closing and worki
 
 
 test('workspace panels can be closed from their headers and restored from the dock', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 844, height: 390 });
   const left = page.locator('#mobile-left-panel');
   const right = page.locator('#mobile-right-panel');
   await expect(left).toBeVisible();
