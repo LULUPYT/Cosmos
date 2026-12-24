@@ -121,8 +121,10 @@ test('keeps the active workspace when changing galaxies', async ({ page }) => {
   await page.evaluate(() => window.COSMOS_GAME.createStar({
     name: 'Mode Visibility Star', color: '#ffcc88', size: 0.8, brightness: 1.2, position: [8, 1, -4]
   }));
+  await page.evaluate(() => window.COSMOS_GAME.switchGalaxy('galaxy-home'));
   await page.locator('[data-mode="destroyer"]').click();
   await expect(page.locator('#destroyer-console')).toBeVisible();
+  await page.locator('#destroyer-target').selectOption({ label: 'Earth' });
 
   await page.locator('#create-galaxy').click();
   await expect(page.locator('#destroyer-console')).toBeVisible();
