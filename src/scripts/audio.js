@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!document.querySelector('#sound-panel'))return;
   document.querySelector('#sound-toggle')?.addEventListener('click',()=>{set('enabled',!settings.enabled);if(settings.enabled)play('ready')});
   ['master','effects','music'].forEach(key=>document.querySelector('#sound-'+key)?.addEventListener('input',event=>set(key,event.target.value)));
-  document.querySelector('#sound-preview')?.addEventListener('click',()=>play('destroy'));
+  document.querySelector('#sound-preview')?.addEventListener('click',()=>play('ready'));
   update();
 });
 window.COSMOS_AUDIO={play,set,getSettings:()=>({...settings}),isAvailable:()=>!!(window.AudioContext||window.webkitAudioContext),getAvailableSounds:()=>Object.keys(patterns)};
