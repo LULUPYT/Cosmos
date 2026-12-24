@@ -1019,10 +1019,33 @@ let t=0;function animate(){if(window.__COSMOS_TEST_MODE__){controls.autoRotate=f
  sync();
 })();
 
-// Mobile panel dock: let the 3D universe take the whole screen when desired.
+// Mobile panel dock: preserve workspace visibility and make each action explicit.
 (()=>{
- const pairs=[['mobile-menu-toggle','mobile-left-collapsed'],['mobile-tools-toggle','mobile-right-collapsed']];
- pairs.forEach(([id,className])=>{const button=document.getElementById(id);if(!button)return;button.addEventListener('click',()=>{const collapsed=document.body.classList.toggle(className);button.setAttribute('aria-expanded',String(!collapsed));button.classList.toggle('is-collapsed',collapsed);button.textContent=id==='mobile-menu-toggle'?(document.body.classList.contains('mode-destroyer')?'ПЛАНЕТЫ':'ОБЪЕКТЫ'):(document.body.classList.contains('mode-destroyer')?'ОРУДИЯ':'ИНСТРУМЕНТЫ')});});
+ const pairs=[
+  {id:'mobile-menu-toggle',className:'mobile-left-collapsed',key:'cosmos-panel-left-collapsed',name:()=>document.body.classList.contains('mode-destroyer')?'ПЛАНЕТЫ':'ОБЪЕКТЫ'},
+  {id:'mobile-tools-toggle',className:'mobile-right-collapsed',key:'cosmos-panel-right-collapsed',name:()=>document.body.classList.contains('mode-destroyer')?'ОРУДИЯ':'ИНСТРУМЕНТЫ'}
+ ];
+ const sync=pair=>{
+  const button=document.getElementById(pair.id);if(!button)return;
+  const collapsed=document.body.classList.contains(pair.className),name=pair.name();
+  button.setAttribute('aria-expanded',String(!collapsed));
+  button.setAttribute('aria-label',(collapsed?'Показать панель ':'Скрыть панель ')+name.toLocaleLowerCase('ru'));
+  button.title=collapsed?'Показать панель '+name.toLocaleLowerCase('ru'):'Скрыть панель '+name.toLocaleLowerCase('ru');
+  button.classList.toggle('is-collapsed',collapsed);
+  button.textContent=name+(collapsed?' +':' −');
+ };
+ pairs.forEach(pair=>{
+  let collapsed=false;try{collapsed=localStorage.getItem(pair.key)==='1'}catch{}
+  document.body.classList.toggle(pair.className,collapsed);
+  const button=document.getElementById(pair.id);if(!button)return;
+  sync(pair);
+  button.addEventListener('click',()=>{
+   const next=document.body.classList.toggle(pair.className);
+   try{localStorage.setItem(pair.key,next?'1':'0')}catch{}
+   sync(pair);
+  });
+ });
  document.getElementById('close-left-panel')?.addEventListener('click',()=>document.getElementById('mobile-menu-toggle')?.click());
  document.getElementById('close-right-panel')?.addEventListener('click',()=>document.getElementById('mobile-tools-toggle')?.click());
+ document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>requestAnimationFrame(()=>pairs.forEach(sync))));
 })();

@@ -2287,6 +2287,26 @@ test('quick dock switches modes and exposes context-specific object and weapon p
   await expect(page.locator('#destroyer-console')).toBeVisible();
 });
 
+test('remembers collapsed workspace panels and exposes their restore state', async ({ page }) => {
+  const menuToggle = page.locator('#mobile-menu-toggle');
+  const toolsToggle = page.locator('#mobile-tools-toggle');
+  await menuToggle.click();
+  await toolsToggle.click();
+  await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toolsToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#mobile-left-panel')).toBeHidden();
+  await expect(page.locator('#mobile-right-panel')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#mobile-left-panel')).toBeHidden();
+  await expect(page.locator('#mobile-right-panel')).toBeHidden();
+  await expect(page.locator('#mobile-menu-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#mobile-tools-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#mobile-menu-toggle').click();
+  await page.locator('#mobile-tools-toggle').click();
+  await expect(page.locator('#mobile-left-panel')).toBeVisible();
+  await expect(page.locator('#mobile-right-panel')).toBeVisible();
+});
+
 test('recovers the universe from the galaxy catalog when the primary save is invalid', async ({ page }) => {
   await page.evaluate(() => {
     const catalog = localStorage.getItem('cosmos-galaxies-v1');
