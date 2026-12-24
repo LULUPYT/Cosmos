@@ -20,25 +20,25 @@
   </div>
   <main class="interface">
     <aside class="left-panel glass" id="mobile-left-panel"><div class="workspace-panel-head"><span>НАВИГАЦИЯ</span><button id="close-left-panel" type="button" aria-label="Скрыть панель навигации">×</button></div>
-      <div class="menu-brandline"><span>НАВИГАЦИЯ</span><small>ПРОСТРАНСТВО COSMOS</small></div>
+      <div class="menu-brandline"><span>РАЗДЕЛЫ</span><small>ВЫБЕРИ, ЧТО ХОЧЕШЬ ИЗМЕНИТЬ</small></div>
       <label class="menu-search-wrap"><span aria-hidden="true">⌕</span><input id="menu-search" type="search" placeholder="Найти раздел или объект" autocomplete="off" aria-label="Поиск по меню"><kbd>⌘ K</kbd><button id="menu-search-clear" type="button" aria-label="Очистить поиск" hidden>×</button></label><div class="menu-search-empty" id="menu-search-empty" role="status" hidden>Ничего не найдено. Попробуй другое название.</div>
-      <section class="menu-quick-links"><div class="menu-section-caption">БЫСТРЫЙ ДОСТУП</div>
+      <section class="menu-quick-links"><div class="menu-section-caption">ЧАСТО ИСПОЛЬЗУЕМОЕ</div>
       <div class="eyebrow menu-group-label">ЦЕНТР УПРАВЛЕНИЯ</div><button class="tool-row" id="open-cosmos-hub"><span>✧</span> Магазин и развитие</button><button class="tool-row" id="open-observatory"><span>⌕</span> Космическая обсерватория</button>
       </section>
-      <details class="menu-section" open><summary><span class="menu-section-icon">◈</span><span><b>Режимы</b><small>Создание и эксперименты</small></span><i>⌄</i></summary><div class="menu-section-content">
+      <details class="menu-section" open><summary><span class="menu-section-icon">◈</span><span><b>Режим</b><small>Выбери, что делать</small></span><i>⌄</i></summary><div class="menu-section-content">
       <button class="nav-item active" data-mode="creator" aria-pressed="true"><span>✧</span><span><b>Создатель</b><small>Создай свою вселенную</small></span></button>
       <button class="nav-item" data-mode="destroyer" aria-pressed="false"><span>⌁</span><span><b>Разрушитель</b><small>Космические эксперименты</small></span></button>
 
       </div></details>
       <div class="panel-line"></div>
-      <details class="menu-section" open><summary><span class="menu-section-icon">◎</span><span><b>Объекты</b><small>Планеты и миры галактики</small></span><i>⌄</i></summary><div class="menu-section-content">
-      <div class="eyebrow">СОЛНЕЧНАЯ СИСТЕМА · 8 ПЛАНЕТ</div>
+      <details class="menu-section" open><summary><span class="menu-section-icon">◎</span><span><b>Планеты и миры</b><small>Выбери объект на сцене</small></span><i>⌄</i></summary><div class="menu-section-content">
+      <div class="eyebrow">ПЛАНЕТЫ СИСТЕМЫ</div>
       <div class="planet-list" id="planet-list"></div>
       <div class="eyebrow life-section-label">МИРЫ ГАЛАКТИКИ</div>
       <div class="planet-list galaxy-world-list" id="galaxy-world-list"></div>
       </div></details>
       <div class="panel-line"></div>
-      <details class="menu-section"><summary><span class="menu-section-icon">✧</span><span><b>Галактика</b><small>Сеть и оформление</small></span><i>⌄</i></summary><div class="menu-section-content">
+      <details class="menu-section"><summary><span class="menu-section-icon">✧</span><span><b>Галактика</b><small>Создание и оформление</small></span><i>⌄</i></summary><div class="menu-section-content">
       <div class="galaxy-manager">
         <div class="eyebrow">СЕТЬ ГАЛАКТИК</div>
         <select id="galaxy-select" aria-label="Active galaxy"></select>
@@ -51,7 +51,7 @@
 
       </div></details>
       <div class="panel-line"></div>
-      <details class="menu-section"><summary><span class="menu-section-icon">⌘</span><span><b>Инструменты</b><small>Сцена и сохранения</small></span><i>⌄</i></summary><div class="menu-section-content">
+      <details class="menu-section"><summary><span class="menu-section-icon">⌘</span><span><b>Дополнительно</b><small>Сцена и сохранения</small></span><i>⌄</i></summary><div class="menu-section-content">
       <div class="eyebrow">ИНСТРУМЕНТЫ СЦЕНЫ</div>
       <button class="tool-row" id="add-moon"><span>☾</span> Добавить спутник <kbd>＋</kbd></button>
       <button class="tool-row" id="add-asteroid"><span>✦</span> Добавить астероид <kbd>＋</kbd></button>
@@ -61,7 +61,7 @@
       <div class="side-footer"><span class="live-dot"></span> SYSTEM ONLINE <span>v0.1.0</span></div>
     </aside>
     <section class="right-stack" id="mobile-right-panel"><div class="workspace-panel-head"><span>ИНСТРУМЕНТЫ</span><button id="close-right-panel" type="button" aria-label="Скрыть панель инструментов">×</button></div>
-      <div class="status-card glass"><div class="eyebrow">ТЕКУЩИЙ ОБЪЕКТ</div><div class="object-title" id="object-title">Earth <span class="object-tag">PLANET</span></div><div class="object-meta">SOL SYSTEM <span>•</span> 1.00 AU</div><div class="statline"><span>ATMOSPHERE</span><b>ACTIVE</b></div><div class="meter"><i style="width:82%"></i></div><div class="statline"><span>SIMULATION SCALE</span><b id="scale-value">1.0×</b></div></div>
+      <div class="status-card glass"><div class="eyebrow">ВЫБРАННЫЙ ОБЪЕКТ</div><div class="object-title" id="object-title">Earth <span class="object-tag">ПЛАНЕТА</span></div><div class="object-meta">ТЕКУЩАЯ ГАЛАКТИКА <span>•</span> ОБЗОР</div><div class="statline"><span>АТМОСФЕРА</span><b>АКТИВНА</b></div><div class="meter"><i style="width:82%"></i></div><div class="statline"><span>МАСШТАБ СЦЕНЫ</span><b id="scale-value">1.0×</b></div></div>
       <div class="editor-card glass" id="planet-editor">
         <div class="editor-heading"><div><div class="eyebrow">РЕДАКТОР ПЛАНЕТЫ</div><div class="editor-title">Настроить мир</div></div><span class="editor-icon">✧</span></div>
         <label class="editor-field"><span>НАЗВАНИЕ</span><input id="edit-name" maxlength="24" autocomplete="off" spellcheck="false"></label>
