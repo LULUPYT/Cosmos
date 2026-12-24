@@ -2089,7 +2089,7 @@ test('preserves the mobile Creator universe and Destroyer damage through galaxy 
   expect(restored).toEqual({ damage: 18, star: true });
 
   await page.reload();
-  await expect(page.locator('#world-name')).toHaveText('МОЯ ВСЕЛЕННАЯ');
+  expect(await page.evaluate(() => window.COSMOS_GAME.getMode())).toBe('creator');
   restored = await page.evaluate(() => ({
     damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
     star: window.COSMOS_GAME.getCreatedStars().some(item => item.name === 'Mobile Galaxy Persistence Star')
