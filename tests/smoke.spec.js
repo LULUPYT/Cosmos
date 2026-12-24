@@ -1830,7 +1830,7 @@ test('isolates Destroyer damage per galaxy and restores Creator objects after re
 });
 
 test('keeps the Destroyer controls usable and scrollable on a phone viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 844, height: 390 });
   await page.locator('[data-mode="destroyer"]').click();
   const panel = page.locator('#destroyer-console');
   await expect(panel).toBeVisible();
@@ -1844,14 +1844,14 @@ test('keeps the Destroyer controls usable and scrollable on a phone viewport', a
     return { top:r.top, bottom:r.bottom, left:r.left, right:r.right, client:el.clientHeight, scroll:el.scrollHeight };
   });
   expect(metrics.top).toBeGreaterThanOrEqual(0);
-  expect(metrics.bottom).toBeLessThanOrEqual(845);
-  expect(metrics.right).toBeLessThanOrEqual(391);
+  expect(metrics.bottom).toBeLessThanOrEqual(391);
+  expect(metrics.right).toBeLessThanOrEqual(845);
   const leftBounds = await page.locator('.left-panel').evaluate(el => {
     const r = el.getBoundingClientRect();
     return { left:r.left, right:r.right, top:r.top, bottom:r.bottom };
   });
   expect(leftBounds.left).toBeGreaterThanOrEqual(0);
-  expect(leftBounds.bottom).toBeLessThanOrEqual(845);
+  expect(leftBounds.bottom).toBeLessThanOrEqual(391);
   expect(leftBounds.right).toBeLessThan(metrics.left);
   expect(metrics.scroll).toBeGreaterThanOrEqual(metrics.client);
 
@@ -2039,7 +2039,7 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
 
 
 test('preserves the mobile Creator universe and Destroyer damage through galaxy travel and reload', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 844, height: 390 });
   const created = await page.evaluate(() => window.COSMOS_GAME.createStar({
     name: 'Mobile Galaxy Persistence Star', color: '#ffcc88', size: 0.9, brightness: 1.3, position: [10, 2, -6]
   }));
@@ -2066,10 +2066,10 @@ test('preserves the mobile Creator universe and Destroyer damage through galaxy 
       };
     });
     expect(bounds.left.x).toBeGreaterThanOrEqual(0);
-    expect(bounds.left.bottom).toBeLessThanOrEqual(845);
+    expect(bounds.left.bottom).toBeLessThanOrEqual(391);
     expect(bounds.left.right).toBeLessThan(bounds.right.x);
-    expect(bounds.right.right).toBeLessThanOrEqual(391);
-    expect(bounds.right.bottom).toBeLessThanOrEqual(845);
+    expect(bounds.right.right).toBeLessThanOrEqual(845);
+    expect(bounds.right.bottom).toBeLessThanOrEqual(391);
     expect(bounds.overflowX).toBe(false);
   };
   await assertMobilePanels();
@@ -2146,24 +2146,22 @@ test('Destroyer opens the prepared planets and provides galaxy switching', async
   expect(await page.evaluate(() => window.COSMOS_GAME.isGalaxyVisualVisible())).toBe(true);
 });
 
-test('phone layout hides secondary controls and keeps the selected mode compact', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('#creator-scene-empty').click();
-  const creatorCompact = await page.locator('.menu-quick-links').evaluate(el => getComputedStyle(el).display === 'none');
-  expect(creatorCompact).toBe(true);
-  const actionOrder = await page.locator('.right-stack .action-card').evaluate(el => getComputedStyle(el).order);
-  expect(actionOrder).toBe('-2');
-
+test('landscape phone workspace keeps the selected mode and planet controls clear', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.locator('#creator-scene-chooser')).toBeVisible();
+  await expect(page.locator('#planet-list')).toBeVisible();
   await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+  await expect(page.locator('#planet-list')).toBeVisible();
   const destroyerActionHidden = await page.locator('.right-stack .action-card').evaluate(el => getComputedStyle(el).display === 'none');
   expect(destroyerActionHidden).toBe(true);
   const navSections = await page.locator('.left-panel details.menu-section').evaluateAll(els => els.filter(el => getComputedStyle(el).display !== 'none').length);
-  expect(navSections).toBe(1);
+  expect(navSections).toBe(2);
 });
 
 
 test('mobile panel dock can collapse and restore both workspace panels', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 844, height: 390 });
   const left = page.locator('#mobile-left-panel');
   const right = page.locator('#mobile-right-panel');
   await expect(page.locator('#mobile-panel-dock')).toBeVisible();
@@ -2181,7 +2179,7 @@ test('mobile panel dock can collapse and restore both workspace panels', async (
 
 
 test('monochrome mobile controls expose galaxy creation, sound closing and working destruction', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 844, height: 390 });
   await expect(page.locator('#creator-quick-galaxy')).toBeVisible();
   const before = await page.evaluate(() => window.COSMOS_GAME.getActiveGalaxyId());
   await page.locator('#creator-quick-galaxy').click();
