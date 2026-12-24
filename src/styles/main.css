@@ -477,3 +477,26 @@ button:hover{border-color:rgba(255,255,255,.48)!important}
  .quick-galaxy-create{min-height:38px;font-size:11px}
  .sound-panel{right:8px;left:8px;bottom:calc(62px + env(safe-area-inset-bottom));width:auto;max-height:48dvh;overflow:auto}
 }
+
+
+/* Workspace panels: close either side and restore it from the persistent dock on every screen. */
+.workspace-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 3px 9px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.12);color:#aaa;font:700 9px 'DM Mono',monospace;letter-spacing:.13em}
+.workspace-panel-head button{width:27px;height:27px;flex:0 0 27px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.left-panel,.right-stack{transition:opacity .2s ease,transform .2s ease}
+body.mobile-left-collapsed #mobile-left-panel,body.mobile-right-collapsed #mobile-right-panel{display:none!important}
+.mobile-panel-dock{position:fixed;z-index:100;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:5px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(8,8,9,.94);backdrop-filter:blur(16px);box-shadow:0 10px 34px rgba(0,0,0,.4)}
+.mobile-panel-dock button{min-height:34px;padding:7px 11px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.05);color:#eee;font:700 8px 'DM Mono',monospace;letter-spacing:.04em;white-space:nowrap;cursor:pointer}
+.mobile-panel-dock button[aria-expanded="false"]{background:#eee!important;color:#080808!important;border-color:#fff!important}
+@media(min-width:601px){
+ .mobile-panel-dock{bottom:14px}
+ .workspace-panel-head{padding-bottom:10px}
+ .left-panel{padding-top:10px}
+ .right-stack{padding-top:10px}
+}
+@media(max-width:600px){
+ .workspace-panel-head{padding:0 2px 6px;margin-bottom:6px}
+ .workspace-panel-head button{width:25px;height:25px;flex-basis:25px}
+ .mobile-panel-dock{bottom:calc(10px + env(safe-area-inset-bottom));max-width:calc(100vw - 12px);gap:3px;padding:4px}
+ .mobile-panel-dock button{min-height:32px;padding:6px 8px;font-size:7px}
+ body.mobile-left-collapsed.mobile-right-collapsed .mobile-panel-dock{bottom:calc(10px + env(safe-area-inset-bottom))}
+}
