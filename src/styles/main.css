@@ -673,3 +673,6 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.48}
   transition-duration:.01ms!important;
  }
 }
+
+/* Search can hide the standalone Creator scene chooser without layout leftovers. */
+.creator-scene-chooser[hidden]{display:none!important}

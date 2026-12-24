@@ -2297,6 +2297,9 @@ test('filters sidebar sections and planets with the menu search shortcut', async
   await page.locator('#menu-search-clear').click();
   await expect(page.locator('#planet-list .planet-row:visible')).toHaveCount(8);
   await expect(page.locator('#menu-search')).toBeFocused();
+  await page.locator('#menu-search').fill('ПУСТАЯ ВСЕЛЕННАЯ');
+  await expect(page.locator('#creator-scene-chooser')).toBeVisible();
+  await expect(page.locator('#creator-scene-empty')).toBeVisible();
   await page.locator('#menu-search').fill('неттакогораздела');
   await expect(page.locator('#menu-search-empty')).toBeVisible();
   await page.keyboard.press('Escape');
