@@ -436,3 +436,15 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
 }
 body.creator-empty-scene #planet-list,
 body.creator-empty-scene .life-section-label{display:none!important}
+
+/* Compact mobile workspace: panels can be tucked away without losing access. */
+.mobile-panel-dock{display:none}
+@media(max-width:600px){
+ .mobile-panel-dock{position:fixed;z-index:80;left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:5px;border:1px solid rgba(205,215,255,.16);border-radius:999px;background:rgba(5,7,15,.82);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+ .mobile-panel-dock button{border:1px solid rgba(205,215,255,.13);border-radius:999px;background:rgba(255,255,255,.045);color:#cbd2e9;padding:8px 11px;font:700 8px 'DM Mono',monospace;letter-spacing:.08em;white-space:nowrap;min-height:34px}
+ .mobile-panel-dock button[aria-expanded="false"]{background:rgba(160,175,220,.16);color:#fff;border-color:rgba(205,215,255,.32)}
+ body.mobile-left-collapsed .left-panel{display:none!important}
+ body.mobile-right-collapsed .right-stack{display:none!important}
+ body.mobile-left-collapsed .right-stack,body.mobile-right-collapsed .left-panel{max-height:calc(100dvh - 128px)}
+ body.mobile-left-collapsed.mobile-right-collapsed .mobile-panel-dock{bottom:calc(18px + env(safe-area-inset-bottom))}
+}
