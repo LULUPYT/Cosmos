@@ -364,3 +364,75 @@ body.mode-destroyer .menu-section:nth-of-type(3),body.mode-destroyer .menu-secti
  .wallet{padding:4px 7px}
  .bottom-hud{display:none}
 }
+
+
+/* Creator start presets */
+.creator-scene-chooser{margin:12px 0;padding:10px;border:1px solid rgba(201,190,255,.16);border-radius:11px;background:rgba(255,255,255,.035)}
+.creator-scene-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.creator-scene-option{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:10px;border:1px solid rgba(201,190,255,.15);border-radius:8px;background:#ffffff06;color:#eeeaff;text-align:left;cursor:pointer}
+.creator-scene-option b{font-size:10px}
+.creator-scene-option small{font-size:8px;color:#9299b6;line-height:1.35}
+.creator-scene-option.active{border-color:rgba(190,176,255,.65);background:rgba(163,143,255,.15);box-shadow:inset 0 0 0 1px rgba(190,176,255,.12)}
+.creator-scene-option:focus-visible{outline:2px solid #c0b2ff;outline-offset:2px}
+
+/* Compact phone interface: prioritize the 3D scene and primary controls. */
+@media(max-width:600px){
+ .menu-brandline,.menu-search-wrap,.menu-search-empty,.menu-quick-links,.side-footer{display:none!important}
+ .left-panel{padding-top:8px!important}
+ .left-panel .panel-line{margin:7px 2px}
+ .left-panel details.menu-section>summary{min-height:38px;padding:7px 6px}
+ .left-panel details.menu-section>summary small{display:none}
+ .left-panel .nav-item{min-height:39px;padding:7px 8px}
+ .left-panel .planet-row{padding:5px 4px;font-size:8px}
+ .left-panel .eyebrow{font-size:6px;margin:5px 2px}
+ .right-stack .status-card,.right-stack .life-card{display:none!important}
+ body.mode-creator .right-stack .action-card{order:-2}
+ body.mode-creator .right-stack .action-card{padding:9px}
+ body.mode-creator .right-stack .action-card h2{font-size:16px;margin:3px 0}
+ body.mode-creator .right-stack .action-card>p{display:none}
+ body.mode-creator .creator-scene-chooser{margin:5px 0 8px;padding:7px}
+ body.mode-creator .creator-scene-chooser>.eyebrow{margin-bottom:5px}
+ body.mode-creator .creator-scene-option{padding:7px}
+ body.mode-creator .creator-scene-option b{font-size:8px}
+ body.mode-creator .creator-scene-option small{font-size:7px}
+ body.mode-creator .right-stack .editor-card{padding:8px}
+ body.mode-creator .right-stack .editor-heading{margin-bottom:6px}
+ body.mode-creator .right-stack .editor-title{font-size:12px}
+ body.mode-creator .right-stack .editor-field{margin:6px 0}
+ body.mode-creator .right-stack .editor-field>span{font-size:7px}
+ body.mode-creator .right-stack .system-builder,
+ body.mode-creator .right-stack .satellite-tools,
+ body.mode-creator .right-stack .cluster-builder{padding:7px;margin-top:7px}
+ body.mode-destroyer .right-stack .action-card{display:none!important}
+ body.mode-destroyer .left-panel .menu-section:not(:first-of-type){display:none}
+ body.mode-destroyer .right-stack .destroyer-console{padding:9px;margin:0}
+ body.mode-destroyer .destroyer-console-head{margin-bottom:6px}
+ body.mode-destroyer .destroyer-console-head strong{font-size:11px}
+ body.mode-destroyer .destroyer-stats{gap:5px;margin:6px 0}
+ body.mode-destroyer .destroyer-stats>div{padding:6px}
+ body.mode-destroyer .destroyer-stats small{font-size:6px}
+ body.mode-destroyer .destroyer-stats b{font-size:10px}
+ body.mode-destroyer .destroyer-damage-meter{margin:7px 0}
+ body.mode-destroyer .destroyer-buttons{gap:5px}
+ body.mode-destroyer .destroyer-buttons button{min-height:36px;padding:7px;font-size:8px}
+ body.mode-destroyer .destroyer-note{font-size:7px;line-height:1.4}
+ body.mode-destroyer .destroyer-weapon-stats{gap:4px}
+ body.mode-destroyer .destroyer-weapon-stats>div{padding:5px}
+ body.mode-destroyer .destroyer-weapon-stats small{font-size:6px}
+ body.mode-destroyer .destroyer-weapon-stats b{font-size:9px}
+ .bottom-hud .hud-hint{display:none}
+ .bottom-hud{gap:5px;padding:5px 7px}
+ .sound-panel{left:8px;right:auto;top:64px;bottom:auto;width:42px;max-height:42px;overflow:hidden;padding:5px;border-radius:10px}
+ .sound-panel .sound-panel-head{margin:0}
+ .sound-panel .sound-panel-head>div,.sound-panel label,.sound-panel .sound-preview{display:none}
+ .sound-panel #sound-toggle{width:30px;height:30px}
+}
+@media(max-width:380px){
+ .left-panel{width:43vw!important;left:5px!important}
+ .right-stack{width:53vw!important;right:5px!important}
+ .bottom-hud{max-width:52vw!important}
+ body.mode-creator .right-stack .editor-coords{gap:3px}
+ body.mode-creator .right-stack .editor-coords .editor-field input{font-size:9px}
+}
+body.creator-empty-scene #planet-list,
+body.creator-empty-scene .life-section-label{display:none!important}
