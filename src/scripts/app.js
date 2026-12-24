@@ -381,6 +381,8 @@ function setCreatorScenePreset(preset){
 }
 function applyModeScene(){
  const creator=mode==='creator';
+ const leftHeading=document.querySelector('#mobile-left-panel .workspace-panel-head span');if(leftHeading)leftHeading.textContent=creator?'МИРЫ И РЕЖИМЫ':'ПЛАНЕТЫ И ГАЛАКТИКА';
+ const rightHeading=document.querySelector('#mobile-right-panel .workspace-panel-head span');if(rightHeading)rightHeading.textContent=creator?'КОНСТРУКТОР И НАСТРОЙКИ':'ОРУДИЯ И ЦЕЛЬ';
  document.querySelector('#world-name').textContent=creator?'МОЯ ВСЕЛЕННАЯ':'ЦЕЛЬ · '+currentPlanet.toUpperCase();
  document.body.classList.toggle('mode-creator',creator);document.body.classList.toggle('mode-destroyer',!creator);document.body.classList.toggle('creator-empty-scene',creator&&creatorScenePreset==='empty');document.querySelector('#creator-scene-empty')?.classList.toggle('active',creatorScenePreset==='empty');document.querySelector('#creator-scene-template')?.classList.toggle('active',creatorScenePreset==='template');document.querySelector('#creator-scene-empty')?.setAttribute('aria-pressed',String(creatorScenePreset==='empty'));document.querySelector('#creator-scene-template')?.setAttribute('aria-pressed',String(creatorScenePreset==='template'));
  if(creator){applyCreatorScenePreset()}else{
