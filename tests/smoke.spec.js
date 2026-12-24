@@ -2287,6 +2287,20 @@ test('quick dock switches modes and exposes context-specific object and weapon p
   await expect(page.locator('#destroyer-console')).toBeVisible();
 });
 
+test('recovers the universe from the galaxy catalog when the primary save is invalid', async ({ page }) => {
+  await page.evaluate(() => {
+    const catalog = localStorage.getItem('cosmos-galaxies-v1');
+    if (!catalog) throw new Error('Galaxy catalog was not initialized');
+    localStorage.setItem('cosmos-universe-v1', '{broken-json');
+  });
+  await page.locator('#load-world').click();
+  const recovered = await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-universe-v1') || 'null'));
+  expect(recovered).toBeTruthy();
+  expect(recovered.version).toBe(1);
+  expect(Array.isArray(recovered.planets)).toBe(true);
+  expect(recovered.planets.length).toBeGreaterThan(0);
+});
+
 test('flushes the current universe when the page becomes hidden', async ({ page }) => {
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });

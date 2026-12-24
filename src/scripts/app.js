@@ -751,7 +751,31 @@ function renameGalaxy(){const g=galaxies.find(x=>x.id===activeGalaxyId);if(!g)re
 function deleteGalaxy(){if(galaxies.length<=1){toast('Нужно оставить хотя бы одну галактику');return}const g=galaxies.find(x=>x.id===activeGalaxyId);if(!g)return;if(!confirm('Delete '+g.name+'? Its saved worlds will be removed.'))return;if(planetTravelActive)returnToGalaxyView();const index=galaxies.indexOf(g);galaxies.splice(index,1);const next=galaxies[Math.max(0,index-1)];activeGalaxyId=next.id;applyGalaxySnapshot(next.data);updateGalaxyUI();persistGalaxyCatalog();toast(g.name+' удалена')}
 function validGalaxyCatalog(stored){if(!stored||stored.version!==1||!Array.isArray(stored.galaxies)||stored.galaxies.length<1||stored.galaxies.length>12)return false;const ids=new Set(),names=new Set();return stored.galaxies.every(g=>{if(!g||typeof g.id!=='string'||!/^galaxy-[a-zA-Z0-9-]{1,40}$/.test(g.id)||typeof g.name!=='string'||!g.name.trim()||g.name!==g.name.trim()||g.name.length>24||/[<>\u0000-\u001f\u007f]/.test(g.name)||!validGalaxySnapshot(g.data))return false;const normalized=g.name.toLowerCase();if(ids.has(g.id)||names.has(normalized))return false;ids.add(g.id);names.add(normalized);return true})}
 function initializeGalaxySystem(){let stored=null;try{stored=JSON.parse(localStorage.getItem('cosmos-galaxies-v1')||'null')}catch(err){}if(validGalaxyCatalog(stored)){galaxies=stored.galaxies.map((g,i)=>({...g,data:g.id==='galaxy-home'?mergeSolarSystemPlanets(g.data):g.data,theme:galaxyThemes[g.theme]?g.theme:Object.keys(galaxyThemes)[i%Object.keys(galaxyThemes).length],layout:['spiral','elliptical','ring','scattered'].includes(g.layout)?g.layout:'spiral',density:THREE.MathUtils.clamp(Math.round(Number(g.density)||1850),500,5000),arms:THREE.MathUtils.clamp(Math.round(Number(g.arms)||5),2,8),radius:THREE.MathUtils.clamp(Number(g.radius)||125,50,180)}));activeGalaxyId=galaxies.some(g=>g.id===stored.activeGalaxyId)?stored.activeGalaxyId:galaxies[0].id;galaxySequence=Math.max(1,...galaxies.map(g=>Number(g.id.replace('galaxy-',''))||1));applyGalaxySnapshot(galaxies.find(g=>g.id===activeGalaxyId).data);updateGalaxyUI();setGalaxyAppearance(galaxies.find(g=>g.id===activeGalaxyId)?.theme||'violet',false);return}let initial=null;try{initial=JSON.parse(localStorage.getItem('cosmos-universe-v1')||'null')}catch(err){}if(!validGalaxySnapshot(initial))initial=universeSnapshot();initial=mergeSolarSystemPlanets(initial);galaxies=[{id:'galaxy-home',name:'Моя галактика',data:initial,theme:'violet',layout:'spiral',density:1850,arms:5,radius:125}];activeGalaxyId='galaxy-home';galaxySequence=1;applyGalaxySnapshot(initial);updateGalaxyUI();setGalaxyAppearance('violet',false);persistGalaxyCatalog()}
-function loadUniverse(){try{const data=JSON.parse(localStorage.getItem('cosmos-universe-v1')||'null');if(!validGalaxySnapshot(data)){toast('Подходящее сохранение не найдено');return}applyGalaxySnapshot(data);const active=galaxies.find(g=>g.id===activeGalaxyId);if(active)active.data=data;persistGalaxyCatalog();toast('Сохранённая вселенная загружена')}catch(err){toast('Не удалось загрузить сохранение')}}
+function loadUniverse(){
+ try{
+  let data=null;
+  try{data=JSON.parse(localStorage.getItem('cosmos-universe-v1')||'null')}catch(err){}
+  let recovered=false;
+  if(!validGalaxySnapshot(data)){
+   let catalog=null;
+   try{catalog=JSON.parse(localStorage.getItem('cosmos-galaxies-v1')||'null')}catch(err){}
+   if(validGalaxyCatalog(catalog)){
+    const record=catalog.galaxies.find(g=>g.id===catalog.activeGalaxyId)||catalog.galaxies[0];
+    if(record&&validGalaxySnapshot(record.data)){
+     data=record.data;
+     if(galaxies.some(g=>g.id===record.id))activeGalaxyId=record.id;
+     recovered=true;
+    }
+   }
+  }
+  if(!validGalaxySnapshot(data)){toast('Подходящее сохранение не найдено');return}
+  applyGalaxySnapshot(data);
+  const active=galaxies.find(g=>g.id===activeGalaxyId);
+  if(active)active.data=data;
+  persistGalaxyCatalog();
+  toast(recovered?'Вселенная восстановлена из резервной копии':'Сохранённая вселенная загружена');
+ }catch(err){toast('Не удалось загрузить сохранение')}
+}
 function resetUniverse(){
   clearCreatedStars();destroyedPlanets.clear();Object.keys(civilizationStates).forEach(k=>delete civilizationStates[k]);Object.values(planets).forEach(p=>disposeObjectTree(p.group));Object.keys(planets).forEach(k=>delete planets[k]);
   clearSatellites()
