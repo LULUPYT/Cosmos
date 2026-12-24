@@ -141,6 +141,24 @@ test('Creator saves custom stars and planets and restores them in the empty scen
   expect(restored.scene).toBe('empty');
 });
 
+test('Creator quick-galaxy action opens its ready-made worlds from an empty scene', async ({ page }) => {
+  await page.locator('[data-mode="creator"]').click();
+  await page.locator('#creator-scene-empty').click();
+  await expect(page.locator('#creator-scene-empty')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.locator('#creator-quick-galaxy').click();
+
+  await expect(page.locator('#creator-scene-template')).toHaveAttribute('aria-pressed', 'true');
+  const state = await page.evaluate(() => ({
+    scene: window.COSMOS_GAME.getCreatorScenePreset(),
+    galaxyCount: document.querySelector('#galaxy-count')?.textContent,
+    visible: ['Astra-2', 'Vela-2', 'Nyx-2', 'Orion-2'].filter(name => window.COSMOS_GAME.isPlanetVisible(name))
+  }));
+  expect(state.scene).toBe('template');
+  expect(state.galaxyCount).toContain('02 / 12');
+  expect(state.visible).toHaveLength(4);
+});
+
 test('Creator overview frames custom stars, comets, belts and clusters', async ({ page }) => {
   await page.locator('[data-mode="creator"]').click();
   await page.locator('#creator-scene-empty').click();
