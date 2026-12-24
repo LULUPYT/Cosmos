@@ -894,5 +894,6 @@ let t=0;function animate(){if(window.__COSMOS_TEST_MODE__){controls.autoRotate=f
 (()=>{
  const pairs=[['mobile-menu-toggle','mobile-left-collapsed'],['mobile-tools-toggle','mobile-right-collapsed']];
  pairs.forEach(([id,className])=>{const button=document.getElementById(id);if(!button)return;button.addEventListener('click',()=>{const collapsed=document.body.classList.toggle(className);button.setAttribute('aria-expanded',String(!collapsed));button.classList.toggle('is-collapsed',collapsed);button.textContent=id==='mobile-menu-toggle'?(collapsed?'☰ МЕНЮ':'☰ МЕНЮ'):(collapsed?'⚙ ИНСТРУМЕНТЫ':'⚙ ИНСТРУМЕНТЫ')});});
- document.getElementById('close-left-panel')?.addEventListener('click',()=>document.getElementById('mobile-menu-toggle')?.click());\n document.getElementById('close-right-panel')?.addEventListener('click',()=>document.getElementById('mobile-tools-toggle')?.click());
+ document.getElementById('close-left-panel')?.addEventListener('click',()=>document.getElementById('mobile-menu-toggle')?.click());
+ document.getElementById('close-right-panel')?.addEventListener('click',()=>document.getElementById('mobile-tools-toggle')?.click());
 })();
