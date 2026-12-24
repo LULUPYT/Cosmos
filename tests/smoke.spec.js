@@ -2101,3 +2101,48 @@ test('preserves the mobile Creator universe and Destroyer damage through galaxy 
   await expect(page.locator('#weapon-stat-shots')).toHaveText('1');
   await assertMobilePanels();
 });
+
+
+test('Creator offers an empty canvas and a ready-made star system', async ({ page }) => {
+  await page.locator('#creator-scene-empty').click();
+  await expect(page.locator('#creator-scene-empty')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatorScenePreset())).toBe('empty');
+  expect(await page.evaluate(() => window.COSMOS_GAME.isPlanetVisible('Earth'))).toBe(false);
+  expect(await page.evaluate(() => window.COSMOS_GAME.isGalaxyVisualVisible())).toBe(false);
+
+  await page.locator('#create-star').click();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
+
+  await page.locator('#creator-scene-template').click();
+  await expect(page.locator('#creator-scene-template')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatorScenePreset())).toBe('template');
+  expect(await page.evaluate(() => window.COSMOS_GAME.isPlanetVisible('Earth'))).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.isGalaxyVisualVisible())).toBe(true);
+});
+
+test('Destroyer opens the prepared planets and provides galaxy switching', async ({ page }) => {
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+  await expect(page.locator('#destroyer-galaxy')).toBeVisible();
+  await expect(page.locator('#destroyer-target option[value="Saturn"]')).toHaveCount(1);
+  await expect(page.locator('#destroyer-target option')).toHaveCount(17);
+  await page.locator('#destroyer-target').selectOption('Saturn');
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCurrentPlanet())).toBe('Saturn');
+  expect(await page.evaluate(() => window.COSMOS_GAME.isPlanetVisible('Earth'))).toBe(true);
+  expect(await page.evaluate(() => window.COSMOS_GAME.isGalaxyVisualVisible())).toBe(true);
+});
+
+test('phone layout hides secondary controls and keeps the selected mode compact', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#creator-scene-empty').click();
+  const creatorCompact = await page.locator('.menu-quick-links').evaluate(el => getComputedStyle(el).display === 'none');
+  expect(creatorCompact).toBe(true);
+  const actionOrder = await page.locator('.right-stack .action-card').evaluate(el => getComputedStyle(el).order);
+  expect(actionOrder).toBe('-2');
+
+  await page.locator('[data-mode="destroyer"]').click();
+  const destroyerActionHidden = await page.locator('.right-stack .action-card').evaluate(el => getComputedStyle(el).display === 'none');
+  expect(destroyerActionHidden).toBe(true);
+  const navSections = await page.locator('.left-panel details.menu-section').evaluateAll(els => els.filter(el => getComputedStyle(el).display !== 'none').length);
+  expect(navSections).toBe(1);
+});
