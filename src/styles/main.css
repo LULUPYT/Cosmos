@@ -500,3 +500,41 @@ body.mobile-left-collapsed #mobile-left-panel,body.mobile-right-collapsed #mobil
  .mobile-panel-dock button{min-height:32px;padding:6px 8px;font-size:7px}
  body.mobile-left-collapsed.mobile-right-collapsed .mobile-panel-dock{bottom:calc(10px + env(safe-area-inset-bottom))}
 }
+
+
+/* Portrait gate: a simple instruction instead of a cramped phone layout. */
+.orientation-prompt{display:none}
+@media screen and (orientation:portrait) and (max-width:900px){
+ .orientation-prompt{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:#050506;color:#f5f5f5}
+ .orientation-card{width:min(100%,360px);padding:30px 24px;text-align:center;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:0 24px 80px #000b}
+ .orientation-phone{position:relative;width:42px;height:68px;margin:0 auto 28px;border:2px solid #eee;border-radius:9px;transform:rotate(90deg);animation:orientation-turn 2.4s ease-in-out infinite}
+ .orientation-phone:before{content:'';position:absolute;top:5px;left:50%;width:13px;height:2px;border-radius:2px;background:#eee;transform:translateX(-50%)}
+ .orientation-phone span{position:absolute;inset:9px 4px 8px;border:1px solid #777;border-radius:3px}
+ .orientation-kicker{font:700 8px 'DM Mono',monospace;letter-spacing:.2em;color:#999}
+ .orientation-card h1{margin:12px 0 8px;font-size:25px;letter-spacing:-.05em}
+ .orientation-card p{max-width:270px;margin:0 auto;color:#aaa;font-size:13px;line-height:1.6}
+ .orientation-hint{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff20;color:#eee;font:700 8px 'DM Mono',monospace;letter-spacing:.16em}
+ body{overflow:hidden}
+}
+@keyframes orientation-turn{0%,100%{transform:rotate(90deg)}50%{transform:rotate(0deg)}}
+
+/* One compact landscape workspace: planets remain visible in both game modes. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:900px){
+ body.mode-destroyer .left-panel .menu-section:nth-of-type(n+3){display:none!important}
+ body.mode-destroyer .left-panel .menu-section:nth-of-type(2){display:block!important}
+ body.mode-destroyer .left-panel .menu-section:nth-of-type(2)>summary{display:none}
+ body.mode-destroyer .left-panel .menu-section:nth-of-type(2)>.menu-section-content{display:block!important}
+ body.mode-destroyer .left-panel .planet-list{display:grid;gap:3px}
+ body.mode-destroyer .left-panel .planet-row{min-height:29px;padding:5px 7px;font-size:9px}
+ body.mode-destroyer .right-stack .destroyer-console{border-radius:14px}
+ body.mode-destroyer .right-stack .destroyer-console-head strong{font-size:13px}
+ body.mode-destroyer .right-stack #destroyer-target,
+ body.mode-destroyer .right-stack #destroyer-weapon{min-height:34px;font-size:10px}
+ body.mode-destroyer .right-stack .destroyer-buttons button{min-height:38px;font-size:9px}
+ body.mode-creator .left-panel .menu-section:nth-of-type(2)>summary{display:none}
+ body.mode-creator .left-panel .menu-section:nth-of-type(2)>.menu-section-content{display:block!important}
+ .mobile-panel-dock{bottom:max(5px,env(safe-area-inset-bottom));}
+ .mobile-panel-dock button{min-height:30px;padding:5px 10px}
+ .workspace-panel-head{padding-bottom:4px;margin-bottom:4px}
+ .workspace-panel-head span{font-size:8px}
+}
