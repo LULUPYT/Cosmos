@@ -2204,3 +2204,24 @@ test('workspace panels can be closed from their headers and restored from the do
   await page.locator('#mobile-tools-toggle').click();
   await expect(right).toBeVisible();
 });
+
+
+test('portrait phones are asked to rotate into landscape mode', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const prompt = page.locator('#orientation-prompt');
+  await expect(prompt).toBeVisible();
+  await expect(prompt.locator('h1')).toHaveText('Поверни телефон');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(prompt).toBeHidden();
+});
+
+test('Destroyer keeps the planet list visible beside the weapon console on a landscape phone', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('[data-mode="destroyer"]').click();
+  const objectsSection = page.locator('.left-panel .menu-section').nth(1);
+  await expect(objectsSection).toBeVisible();
+  await expect(page.locator('#planet-list')).toBeVisible();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+  await expect(page.locator('#destroyer-target')).toBeVisible();
+  await expect(page.locator('#destroyer-weapon')).toBeVisible();
+});
