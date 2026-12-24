@@ -553,3 +553,86 @@ body.mobile-left-collapsed #mobile-left-panel,body.mobile-right-collapsed #mobil
 @media (min-width:901px){
  .mobile-panel-dock{bottom:12px}
 }
+
+
+/* COSMOS workspace clarity pass */
+.menu-brandline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 3px 12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.menu-brandline>span{font:800 10px 'DM Mono',monospace;letter-spacing:.16em;color:#f4f4f4}
+.menu-brandline small{font:8px 'DM Mono',monospace;letter-spacing:.05em;color:#888}
+.menu-section{margin:2px 0}
+.left-panel .menu-section>summary{min-height:48px;padding:8px 9px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:rgba(255,255,255,.025)}
+.left-panel .menu-section[open]>summary{border-color:rgba(255,255,255,.19);background:rgba(255,255,255,.055)}
+.left-panel .menu-section>summary b{font-size:11px;color:#f4f4f4}
+.left-panel .menu-section>summary small{display:block;margin-top:3px;font-size:9px;color:#999}
+.left-panel .menu-section-content{padding:7px 3px 10px}
+.left-panel .planet-list{gap:4px}
+.left-panel .planet-row{min-height:36px;padding:7px 9px;font-size:11px;border:1px solid transparent;border-radius:8px}
+.left-panel .planet-row.selected{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.24)}
+.left-panel .planet-row.locked{opacity:.72}
+.left-panel .planet-row small{font-size:8px;color:#aaa}
+.left-panel .planet-dot{width:9px;height:9px;flex:0 0 9px}
+.workspace-panel-head{font-size:9px}
+.right-stack .status-card{padding:14px}
+.right-stack .editor-card,.right-stack .destroyer-console,.right-stack .action-card{border-radius:13px}
+.right-stack .editor-title{font-size:17px}
+.right-stack .editor-field>span{font-size:9px;letter-spacing:.08em}
+.right-stack .editor-field input:not([type=checkbox]):not([type=range]),.right-stack .editor-field select{min-height:36px}
+.destroyer-console-head strong{font-size:15px}
+.destroyer-console .editor-field>span{font-size:9px}
+.destroyer-weapon-info,.destroyer-note{font-size:10px;line-height:1.55}
+.destroyer-buttons button{min-height:42px;font-size:10px}
+.mobile-panel-dock button#dock-mode-creator,.mobile-panel-dock button#dock-mode-destroyer{font-weight:800}
+.mobile-panel-dock button.mode-current{background:#f3f3f3!important;color:#080808!important;border-color:#fff!important}
+body.mode-destroyer .left-panel .menu-quick-links{display:none!important}
+body.mode-destroyer .left-panel .menu-section:nth-of-type(2){display:block!important}
+body.mode-destroyer .left-panel .menu-section:nth-of-type(2)>summary{display:flex!important}
+body.mode-destroyer .left-panel .menu-section:nth-of-type(2)>.menu-section-content{display:block!important}
+body.mode-destroyer .left-panel .menu-section:not(:first-of-type):not(:nth-of-type(2)){display:none!important}
+body.mode-destroyer .right-stack .status-card{display:none!important}
+body.mode-destroyer .right-stack .destroyer-console{display:block!important}
+body.mode-creator .left-panel .menu-section:nth-of-type(2){display:block!important}
+body.mode-creator .left-panel .menu-section:nth-of-type(2)>summary{display:flex!important}
+body.mode-creator .left-panel .menu-section:nth-of-type(2)>.menu-section-content{display:block!important}
+body.mode-creator.creator-empty-scene .left-panel .menu-section:nth-of-type(2)>.menu-section-content .planet-list{display:none!important}
+body.mode-creator:not(.creator-empty-scene) .left-panel .menu-section:nth-of-type(2)>.menu-section-content .planet-list{display:grid!important}
+@media(min-width:901px){
+ .left-panel{width:270px;left:22px;padding:17px 13px}
+ .right-stack{width:300px;right:22px;max-height:calc(100vh - 120px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+ .interface{inset:72px 0 0}
+ .mobile-panel-dock{bottom:12px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:900px){
+ body.mode-creator .left-panel,body.mode-destroyer .left-panel{width:min(27vw,220px)!important}
+ body.mode-creator .right-stack,body.mode-destroyer .right-stack{width:min(34vw,285px)!important}
+ body.mode-destroyer .left-panel .menu-section:nth-of-type(2){display:block!important}
+ body.mode-destroyer .left-panel .menu-section:nth-of-type(2)>summary{display:flex!important}
+ body.mode-destroyer .left-panel .menu-section:nth-of-type(2)>.menu-section-content{display:block!important}
+ body.mode-destroyer .left-panel .menu-section:not(:first-of-type):not(:nth-of-type(2)){display:none!important}
+ body.mode-destroyer .left-panel .planet-row{min-height:32px;font-size:10px}
+ body.mode-creator .left-panel .menu-section:nth-of-type(2){display:block!important}
+ body.mode-creator .left-panel .menu-section:nth-of-type(2)>summary{display:flex!important}
+ body.mode-creator .left-panel .menu-section:nth-of-type(2)>.menu-section-content{display:block!important}
+ .right-stack .workspace-panel-head{position:sticky;top:0;z-index:5;background:rgba(8,8,9,.96);padding:4px 4px 6px}
+ .mobile-panel-dock{z-index:120}
+}
+@media(max-width:600px){
+ .left-panel{width:min(42vw,220px)!important;left:7px!important;top:7px!important;bottom:58px!important;height:auto!important;max-height:none!important;padding:9px 7px!important}
+ .right-stack{width:min(48vw,255px)!important;right:7px!important;top:7px!important;bottom:58px!important;max-height:none!important;padding:0 2px 8px!important;overflow-y:auto}
+ .workspace-panel-head{position:sticky;top:0;z-index:6;background:rgba(8,8,9,.97);padding:5px 3px 7px;margin-bottom:6px}
+ .left-panel .menu-brandline{display:none}
+ .left-panel .menu-section>summary{min-height:40px;padding:6px}
+ .left-panel .menu-section>summary small{font-size:8px}
+ .left-panel .planet-row{min-height:33px;padding:5px 6px;font-size:10px}
+ .right-stack .editor-card,.right-stack .destroyer-console,.right-stack .action-card{padding:9px}
+ .right-stack .status-card{display:none!important}
+ .right-stack .editor-field>span{font-size:8px}
+ .destroyer-console .destroyer-note{display:none}
+ .destroyer-console .destroyer-weapon-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobile-panel-dock{bottom:calc(7px + env(safe-area-inset-bottom));max-width:calc(100vw - 10px);gap:3px;padding:4px}
+ .mobile-panel-dock button{min-height:34px;padding:6px 8px;font-size:7px}
+}
+@media(max-width:380px){
+ .left-panel{width:41vw!important;left:5px!important}
+ .right-stack{width:51vw!important;right:5px!important}
+ .mobile-panel-dock button{padding:5px 6px;font-size:6px}
+}
