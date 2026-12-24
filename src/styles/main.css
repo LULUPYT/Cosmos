@@ -646,3 +646,30 @@ body.mode-creator:not(.creator-empty-scene) .left-panel .menu-section:nth-of-typ
 .menu-search-wrap button{border:0;background:transparent;color:#fff;font-size:17px;cursor:pointer}
 .menu-search-empty{padding:10px 8px;color:#aaa;font-size:10px;line-height:1.5;text-align:center}
 .left-panel .menu-section[hidden],.left-panel .menu-quick-links[hidden],.left-panel .planet-row[hidden]{display:none!important}
+
+
+/* Accessibility and resilient viewport handling */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+ outline:2px solid rgba(255,255,255,.92);
+ outline-offset:3px;
+}
+button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.48}
+#universe{touch-action:pan-x pan-y;overscroll-behavior:contain}
+@supports(height:100dvh){
+ .interface{min-height:calc(100dvh - 72px)}
+ .left-panel,.right-stack{max-height:calc(100dvh - 96px)}
+}
+@media(max-width:900px) and (orientation:landscape){
+ .interface{padding-bottom:env(safe-area-inset-bottom)}
+ .left-panel{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .right-stack{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .mobile-panel-dock{bottom:max(7px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
+}
