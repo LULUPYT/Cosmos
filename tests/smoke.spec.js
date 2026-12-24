@@ -89,15 +89,15 @@ test('keeps the complete sidebar reachable on a desktop-height viewport', async 
 });
 
 test('frames all visible planets when the overview control is pressed', async ({ page }) => {
-  const initial = await page.evaluate(() => window.COSMOS_GAME.getCameraOverview());
   await page.locator('#reset-camera').click();
   const overview = await page.evaluate(() => window.COSMOS_GAME.getCameraOverview());
-  expect(overview.distance).toBeGreaterThan(initial.distance);
+  expect(overview.visiblePlanets).toBe(8);
   expect(overview.distance).toBeGreaterThan(60);
   expect(overview.target).not.toEqual([0,0,0]);
   await page.locator('[data-mode="destroyer"]').click();
   await page.locator('#reset-camera').click();
   const destroyerOverview = await page.evaluate(() => window.COSMOS_GAME.getCameraOverview());
+  expect(destroyerOverview.visiblePlanets).toBe(8);
   expect(destroyerOverview.distance).toBeGreaterThan(60);
 });
 
