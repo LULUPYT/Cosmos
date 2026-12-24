@@ -141,6 +141,28 @@ test('Creator saves custom stars and planets and restores them in the empty scen
   expect(restored.scene).toBe('empty');
 });
 
+test('Creator quick-galaxy action leaves the empty scene intact when the galaxy limit is reached', async ({ page }) => {
+  await page.locator('[data-mode="creator"]').click();
+  await page.evaluate(() => {
+    for (let index = 0; index < 11; index++) {
+      if (!window.COSMOS_GAME.createGalaxy()) throw new Error('Could not fill the galaxy catalog');
+    }
+  });
+  await page.locator('#creator-scene-empty').click();
+  const before = await page.evaluate(() => ({
+    active: window.COSMOS_GAME.getActiveGalaxyId(),
+    count: window.COSMOS_GAME.getGalaxyCatalog().length
+  }));
+  await page.locator('#creator-quick-galaxy').click();
+  const after = await page.evaluate(() => ({
+    active: window.COSMOS_GAME.getActiveGalaxyId(),
+    count: window.COSMOS_GAME.getGalaxyCatalog().length,
+    scene: window.COSMOS_GAME.getCreatorScenePreset()
+  }));
+  expect(before.count).toBe(12);
+  expect(after).toEqual({ ...before, scene: 'empty' });
+});
+
 test('Creator quick-galaxy action opens its ready-made worlds from an empty scene', async ({ page }) => {
   await page.locator('[data-mode="creator"]').click();
   await page.locator('#creator-scene-empty').click();
