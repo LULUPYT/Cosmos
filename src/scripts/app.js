@@ -679,7 +679,7 @@ function createPlanet(opts={}){
   if(Object.keys(planets).length>=100){toast('В этой галактике уже достигнут предел в 100 планет');return false}
   let index=1;while(planets['World-'+index])index++;
   const requestedName=typeof opts.name==='string'?opts.name.trim():'',name=requestedName||'World-'+index;
-  if(name.length>24||/[<>\u0000-\u001f\u007f]/.test(name)||planets[name]){toast('Название планеты пустое, слишком длинное или уже занято');return false}
+  if(name.length>24||/[<>\u0000-\u001f\u007f]/.test(name)||Object.keys(planets).some(existing=>existing.toLowerCase()===name.toLowerCase())){toast('Название планеты пустое, слишком длинное или уже занято');return false}
   const radius=opts.radius===undefined?THREE.MathUtils.randFloat(1,3.2):Number(opts.radius);
   if(!Number.isFinite(radius)||radius<.6||radius>5){toast('Размер планеты должен быть от 0,6 до 5');return false}
   const position=opts.position===undefined?[THREE.MathUtils.randFloat(-42,42),THREE.MathUtils.randFloat(-18,18),THREE.MathUtils.randFloat(-42,42)]:opts.position;

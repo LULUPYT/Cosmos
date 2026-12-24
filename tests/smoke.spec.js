@@ -974,6 +974,7 @@ test('creates configurable custom planets and stars with validated names and coo
       clouds: true
     });
     const duplicatePlanet = window.COSMOS_GAME.createPlanet({ name: 'Тестовая планета' });
+    const duplicatePlanetCase = window.COSMOS_GAME.createPlanet({ name: 'ТЕСТОВАЯ ПЛАНЕТА' });
     const invalidPlanet = window.COSMOS_GAME.createPlanet({ name: 'Слишком большая', radius: 8 });
     const invalidPlanetPosition = window.COSMOS_GAME.createPlanet({ name: 'Вне галактики', position: [101, 0, 0] });
     const planetUnlocked = window.COSMOS_GAME.getUnlocked().includes('Тестовая планета');
@@ -985,6 +986,7 @@ test('creates configurable custom planets and stars with validated names and coo
       invalidStar: !!invalidStar,
       planet,
       duplicatePlanet: !!duplicatePlanet,
+      duplicatePlanetCase: !!duplicatePlanetCase,
       invalidPlanet: !!invalidPlanet,
       invalidPlanetPosition: !!invalidPlanetPosition,
       planetUnlocked,
@@ -998,6 +1000,7 @@ test('creates configurable custom planets and stars with validated names and coo
     invalidStar: false,
     planet: 'Тестовая планета',
     duplicatePlanet: false,
+    duplicatePlanetCase: false,
     invalidPlanet: false,
     invalidPlanetPosition: false,
     planetUnlocked: true,
