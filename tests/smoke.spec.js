@@ -2164,3 +2164,23 @@ test('mobile panel dock can collapse and restore both workspace panels', async (
   await page.locator('#mobile-tools-toggle').click();
   await expect(right).toBeVisible();
 });
+
+
+test('monochrome mobile controls expose galaxy creation, sound closing and working destruction', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#creator-quick-galaxy')).toBeVisible();
+  const before = await page.evaluate(() => window.COSMOS_GAME.getActiveGalaxyId());
+  await page.locator('#creator-quick-galaxy').click();
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getActiveGalaxyId())).not.toBe(before);
+  await page.locator('#mobile-sound-toggle').click();
+  await expect(page.locator('#sound-panel')).toBeVisible();
+  await page.locator('#sound-panel-close').click();
+  await expect(page.locator('#sound-panel')).toBeHidden();
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+  await page.locator('#destroyer-weapon').selectOption({ label: 'Астероид' });
+  await page.locator('#destroyer-fire').click();
+  await page.evaluate(() => window.COSMOS_GAME.stepProjectiles(120));
+  const damage = await page.evaluate(() => window.COSMOS_GAME.getPlanetaryDamage('Earth').damage);
+  expect(damage).toBeGreaterThan(0);
+});
