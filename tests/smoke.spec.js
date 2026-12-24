@@ -2186,3 +2186,21 @@ test('monochrome mobile controls expose galaxy creation, sound closing and worki
   const damage = await page.evaluate(() => window.COSMOS_GAME.getPlanetaryDamage('Earth').damage);
   expect(damage).toBeGreaterThan(0);
 });
+
+
+test('workspace panels can be closed from their headers and restored from the dock', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const left = page.locator('#mobile-left-panel');
+  const right = page.locator('#mobile-right-panel');
+  await expect(left).toBeVisible();
+  await expect(right).toBeVisible();
+  await page.locator('#close-left-panel').click();
+  await expect(left).toBeHidden();
+  await expect(page.locator('#mobile-menu-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#mobile-menu-toggle').click();
+  await expect(left).toBeVisible();
+  await page.locator('#close-right-panel').click();
+  await expect(right).toBeHidden();
+  await page.locator('#mobile-tools-toggle').click();
+  await expect(right).toBeVisible();
+});
