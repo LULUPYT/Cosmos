@@ -2146,3 +2146,21 @@ test('phone layout hides secondary controls and keeps the selected mode compact'
   const navSections = await page.locator('.left-panel details.menu-section').evaluateAll(els => els.filter(el => getComputedStyle(el).display !== 'none').length);
   expect(navSections).toBe(1);
 });
+
+
+test('mobile panel dock can collapse and restore both workspace panels', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const left = page.locator('#mobile-left-panel');
+  const right = page.locator('#mobile-right-panel');
+  await expect(page.locator('#mobile-panel-dock')).toBeVisible();
+  await page.locator('#mobile-menu-toggle').click();
+  await expect(left).toBeHidden();
+  await expect(page.locator('#mobile-menu-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#mobile-menu-toggle').click();
+  await expect(left).toBeVisible();
+  await page.locator('#mobile-tools-toggle').click();
+  await expect(right).toBeHidden();
+  await expect(page.locator('#mobile-tools-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#mobile-tools-toggle').click();
+  await expect(right).toBeVisible();
+});
