@@ -538,3 +538,18 @@ body.mobile-left-collapsed #mobile-left-panel,body.mobile-right-collapsed #mobil
  .workspace-panel-head{padding-bottom:4px;margin-bottom:4px}
  .workspace-panel-head span{font-size:8px}
 }
+
+
+/* Compact command dock: modes, objects, tools and sound stay one tap away. */
+.mobile-panel-dock{gap:4px;padding:5px 7px}
+.mobile-panel-dock button{min-width:0;min-height:34px;padding:7px 10px;font-size:8px;letter-spacing:.045em}
+.mobile-panel-dock button.mode-current{background:#f1f1f1!important;color:#080808!important;border-color:#fff!important}
+.mobile-panel-dock button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (orientation:landscape) and (max-height:520px) and (max-width:900px){
+ .mobile-panel-dock{left:50%;bottom:max(4px,env(safe-area-inset-bottom));gap:3px;padding:4px 5px}
+ .mobile-panel-dock button{min-height:30px;padding:5px 8px;font-size:7px}
+ .mobile-panel-dock #mobile-sound-toggle{min-width:48px}
+}
+@media (min-width:901px){
+ .mobile-panel-dock{bottom:12px}
+}
