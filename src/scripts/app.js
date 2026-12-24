@@ -417,8 +417,14 @@ document.querySelector('#creator-scene-template')?.addEventListener('click',()=>
 document.querySelector('#destroyer-galaxy')?.addEventListener('change',event=>switchGalaxy(event.target.value));
 document.querySelector('#destroyer-target')?.addEventListener('change',event=>{weaponTarget=event.target.value;selectPlanet(weaponTarget);renderDestroyerConsole()});
 document.querySelector('#destroyer-weapon')?.addEventListener('change',()=>renderDestroyerConsole());document.querySelector('#destroyer-open-shop')?.addEventListener('click',()=>{document.querySelector('#cosmos-hub').hidden=false;document.querySelector('[data-hub-tab="weapons"]')?.click()});
-document.querySelector('#mobile-sound-toggle')?.addEventListener('click',()=>{const panel=document.querySelector('#sound-panel');if(!panel)return;panel.classList.toggle('sound-hidden');const open=!panel.classList.contains('sound-hidden');document.querySelector('#mobile-sound-toggle')?.setAttribute('aria-expanded',String(open))});
-document.querySelector('#sound-panel-close')?.addEventListener('click',()=>{document.querySelector('#sound-panel')?.classList.add('sound-hidden');document.querySelector('#mobile-sound-toggle')?.setAttribute('aria-expanded','false')});
+(()=>{
+ const panel=document.querySelector('#sound-panel'),button=document.querySelector('#mobile-sound-toggle');
+ if(!panel||!button)return;
+ const sync=()=>{const open=!panel.classList.contains('sound-hidden');button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Скрыть настройки звука':'Открыть настройки звука');button.title=open?'Скрыть настройки звука':'Открыть настройки звука';button.classList.toggle('is-active',open)};
+ button.addEventListener('click',()=>{panel.classList.toggle('sound-hidden');sync()});
+ document.querySelector('#sound-panel-close')?.addEventListener('click',()=>{panel.classList.add('sound-hidden');sync()});
+ sync();
+})();
 document.querySelector('#destroyer-fire')?.addEventListener('click',()=>{const name=document.querySelector('#destroyer-weapon').value;if(!name)return;weaponTarget=document.querySelector('#destroyer-target').value;if(!weaponTarget){toast('Нет доступных целей');return}if(['Энергетический луч','Гравитационная волна','Кристаллический импульс'].includes(name)&&!manualAimPoint){armManualWeapon(name);toast('Прицеливание включено · нажми на планету в сцене, затем снова запусти орудие');return}launchWeapon(name)});
 document.querySelector('#destroyer-aim-cancel')?.addEventListener('click',cancelManualAim);
 
@@ -1059,8 +1065,7 @@ let t=0;function animate(){if(window.__COSMOS_TEST_MODE__){controls.autoRotate=f
   destroyer?.classList.toggle('mode-current',!isCreator);
   creator?.setAttribute('aria-pressed',String(isCreator));
   destroyer?.setAttribute('aria-pressed',String(!isCreator));
-  if(tools)tools.textContent=isCreator?'ИНСТРУМЕНТЫ':'ОРУДИЯ';
-  if(objects)objects.textContent=isCreator?'ОБЪЕКТЫ':'ПЛАНЕТЫ';
+  // Panel labels and expanded state are owned by the panel-visibility controller below.
  };
  creator?.addEventListener('click',()=>document.querySelector('[data-mode="creator"]')?.click());
  destroyer?.addEventListener('click',()=>document.querySelector('[data-mode="destroyer"]')?.click());

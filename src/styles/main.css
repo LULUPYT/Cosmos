@@ -813,3 +813,14 @@ body.mode-destroyer .left-panel .menu-section:nth-of-type(2) .planet-list{flex-d
   .mobile-panel-dock button{font-size:6px;letter-spacing:.015em}
   .action-card h2{font-size:17px}
 }
+
+
+/* Keep the mobile command dock usable on narrow landscape screens. */
+@media(max-width:700px){
+ #mobile-panel-dock{box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;gap:5px;padding:5px 7px;border-radius:16px}
+ #mobile-panel-dock button{flex:1 1 auto;min-width:0;padding:7px 9px;min-height:32px;font-size:8px;letter-spacing:.045em}
+}
+@media(max-width:420px){
+ #mobile-panel-dock{max-width:calc(100vw - 10px);gap:4px;padding:4px}
+ #mobile-panel-dock button{padding:6px 7px;font-size:7px}
+}
