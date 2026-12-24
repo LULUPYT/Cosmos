@@ -99,7 +99,8 @@ function unlockAudio(){
   unlocked=true;const ctx=ensureContext();
   if(ctx)ctx.resume().then(()=>{play('ready');startAmbient()}).catch(()=>{});
 }
-document.addEventListener('pointerdown',unlockAudio,{once:true});
+document.addEventListener('pointerdown',unlockAudio,{once:true,passive:true});
+document.addEventListener('touchstart',unlockAudio,{once:true,passive:true});
 document.addEventListener('keydown',unlockAudio,{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAmbient();else startAmbient()});
 document.addEventListener('pagehide',stopAmbient);
