@@ -2034,3 +2034,68 @@ test('keeps Creator and Destroyer workspaces separated in phone landscape orient
     await expect(page.locator('#weapon-stat-shots')).toHaveText(String(index + 1));
   }
 });
+
+
+test('preserves the mobile Creator universe and Destroyer damage through galaxy travel and reload', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const created = await page.evaluate(() => window.COSMOS_GAME.createStar({
+    name: 'Mobile Galaxy Persistence Star', color: '#ffcc88', size: 0.9, brightness: 1.3, position: [10, 2, -6]
+  }));
+  expect(created).toBeTruthy();
+
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+  const hit = await page.evaluate(() => {
+    window.COSMOS_GAME.setWeaponTarget('Earth');
+    const launched = window.COSMOS_GAME.fire('Астероид');
+    const impacts = window.COSMOS_GAME.stepProjectiles(120);
+    return { launched, impacts, damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage };
+  });
+  expect(hit).toEqual({ launched: true, impacts: 1, damage: 18 });
+
+  const assertMobilePanels = async () => {
+    const bounds = await page.evaluate(() => {
+      const left = document.querySelector('.left-panel').getBoundingClientRect();
+      const right = document.querySelector('.right-stack').getBoundingClientRect();
+      return {
+        left: { x:left.x, right:left.right, top:left.top, bottom:left.bottom },
+        right: { x:right.x, right:right.right, top:right.top, bottom:right.bottom },
+        overflowX: document.documentElement.scrollWidth > innerWidth
+      };
+    });
+    expect(bounds.left.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.left.bottom).toBeLessThanOrEqual(845);
+    expect(bounds.left.right).toBeLessThan(bounds.right.x);
+    expect(bounds.right.right).toBeLessThanOrEqual(391);
+    expect(bounds.right.bottom).toBeLessThanOrEqual(845);
+    expect(bounds.overflowX).toBe(false);
+  };
+  await assertMobilePanels();
+
+  await page.locator('[data-mode="creator"]').click();
+  await expect(page.locator('#creator-actions')).toBeVisible();
+  await assertMobilePanels();
+  await page.locator('#create-galaxy').click();
+  await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-2');
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+
+  let restored = await page.evaluate(() => ({
+    damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
+    star: window.COSMOS_GAME.getCreatedStars().some(item => item.name === 'Mobile Galaxy Persistence Star')
+  }));
+  expect(restored).toEqual({ damage: 18, star: true });
+
+  await page.reload();
+  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  restored = await page.evaluate(() => ({
+    damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
+    star: window.COSMOS_GAME.getCreatedStars().some(item => item.name === 'Mobile Galaxy Persistence Star')
+  }));
+  expect(restored).toEqual({ damage: 18, star: true });
+
+  await page.locator('[data-mode="destroyer"]').click();
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+  await expect(page.locator('#weapon-stat-shots')).toHaveText('1');
+  await assertMobilePanels();
+});
