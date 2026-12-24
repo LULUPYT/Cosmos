@@ -512,34 +512,35 @@ function refreshPlanetList(){
 function applyMenuSearch(){
  const input=document.querySelector('#menu-search'),clear=document.querySelector('#menu-search-clear'),empty=document.querySelector('#menu-search-empty');
  if(!input)return;
- const query=input.value.trim().toLocaleLowerCase('ru');
- const active=!!query;
- if(clear)clear.hidden=!active;
+ const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+ const query=normalize(input.value),active=!!query;
+ if(clear){clear.hidden=!active;clear.setAttribute('aria-label','Очистить поиск');}
+ input.setAttribute('aria-label',active?'Поиск по меню: '+input.value.trim():'Поиск по меню');
  let matches=0;
  document.querySelectorAll('.left-panel .planet-row').forEach(row=>{
-  const match=!active||row.textContent.toLocaleLowerCase('ru').includes(query);
+  const match=!active||normalize(row.textContent).includes(query);
   row.hidden=!match;if(match)matches++;
  });
  document.querySelectorAll('.left-panel .menu-section').forEach(section=>{
   const summary=section.querySelector(':scope > summary');
-  const summaryMatch=!active||(summary?.textContent||'').toLocaleLowerCase('ru').includes(query);
+  const summaryMatch=!active||normalize(summary?.textContent).includes(query);
   const rows=[...section.querySelectorAll('.planet-row')];
   const rowMatch=rows.some(row=>!row.hidden);
-  const contentText=[...section.querySelectorAll(':scope > .menu-section-content button, :scope > .menu-section-content label, :scope > .menu-section-content .eyebrow')].map(el=>el.textContent).join(' ').toLocaleLowerCase('ru');
-  const contentMatch=active&&contentText.includes(query);
+  const contentText=[...section.querySelectorAll(':scope > .menu-section-content button, :scope > .menu-section-content label, :scope > .menu-section-content .eyebrow')].map(el=>el.textContent).join(' ');
+  const contentMatch=active&&normalize(contentText).includes(query);
   const visible=!active||summaryMatch||rowMatch||contentMatch;
   section.hidden=!visible;
   if(active&&visible)section.open=true;
  });
  const quick=document.querySelector('.menu-quick-links');
- if(quick)quick.hidden=active&&!quick.textContent.toLocaleLowerCase('ru').includes(query);
+ if(quick)quick.hidden=active&&!normalize(quick.textContent).includes(query);
  const chooser=document.querySelector('#creator-scene-chooser');
- if(chooser)chooser.style.display=active&&!chooser.textContent.toLocaleLowerCase('ru').includes(query)?'none':'';
+ if(chooser)chooser.hidden=active&&!normalize(chooser.textContent).includes(query);
  const sections=[...document.querySelectorAll('.left-panel .menu-section')].filter(el=>!el.hidden).length;
  const quickVisible=quick&&!quick.hidden;
- const chooserVisible=chooser&&getComputedStyle(chooser).display!=='none';
+ const chooserVisible=chooser&&!chooser.hidden;
  const hasResults=matches>0||sections>0||quickVisible||chooserVisible;
- if(empty)empty.hidden=!active||hasResults;
+ if(empty){empty.hidden=!active||hasResults;empty.setAttribute('role','status');empty.setAttribute('aria-live','polite');}
 }
 const menuSearch=document.querySelector('#menu-search');
 menuSearch?.addEventListener('input',applyMenuSearch);
