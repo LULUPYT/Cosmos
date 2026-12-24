@@ -2286,3 +2286,20 @@ test('quick dock switches modes and exposes context-specific object and weapon p
   await expect(page.locator('#mobile-tools-toggle')).toHaveText('ОРУДИЯ');
   await expect(page.locator('#destroyer-console')).toBeVisible();
 });
+
+test('filters sidebar sections and planets with the menu search shortcut', async ({ page }) => {
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#menu-search')).toBeFocused();
+  await page.locator('#menu-search').fill('Mars');
+  await expect(page.locator('#planet-list .planet-row:visible')).toHaveCount(1);
+  await expect(page.locator('#planet-list .planet-row:visible').first()).toContainText('Mars');
+  await expect(page.locator('#menu-search-clear')).toBeVisible();
+  await page.locator('#menu-search-clear').click();
+  await expect(page.locator('#planet-list .planet-row:visible')).toHaveCount(8);
+  await expect(page.locator('#menu-search')).toBeFocused();
+  await page.locator('#menu-search').fill('неттакогораздела');
+  await expect(page.locator('#menu-search-empty')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menu-search')).toHaveValue('');
+  await expect(page.locator('#menu-search-empty')).toBeHidden();
+});

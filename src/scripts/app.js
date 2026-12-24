@@ -507,6 +507,50 @@ function refreshPlanetList(){
   custom.forEach((name,index)=>appendRow(galaxyList,name,index));
   document.querySelector('.life-section-label').hidden=!custom.length;
 }
+
+/* Fast sidebar search: filter navigation and object lists without changing the saved workspace. */
+function applyMenuSearch(){
+ const input=document.querySelector('#menu-search'),clear=document.querySelector('#menu-search-clear'),empty=document.querySelector('#menu-search-empty');
+ if(!input)return;
+ const query=input.value.trim().toLocaleLowerCase('ru');
+ const active=!!query;
+ if(clear)clear.hidden=!active;
+ let matches=0;
+ document.querySelectorAll('.left-panel .planet-row').forEach(row=>{
+  const match=!active||row.textContent.toLocaleLowerCase('ru').includes(query);
+  row.hidden=!match;if(match)matches++;
+ });
+ document.querySelectorAll('.left-panel .menu-section').forEach(section=>{
+  const summary=section.querySelector(':scope > summary');
+  const summaryMatch=!active||(summary?.textContent||'').toLocaleLowerCase('ru').includes(query);
+  const rows=[...section.querySelectorAll('.planet-row')];
+  const rowMatch=rows.some(row=>!row.hidden);
+  const contentText=[...section.querySelectorAll(':scope > .menu-section-content button, :scope > .menu-section-content label, :scope > .menu-section-content .eyebrow')].map(el=>el.textContent).join(' ').toLocaleLowerCase('ru');
+  const contentMatch=active&&contentText.includes(query);
+  const visible=!active||summaryMatch||rowMatch||contentMatch;
+  section.hidden=!visible;
+  if(active&&visible)section.open=true;
+ });
+ const quick=document.querySelector('.menu-quick-links');
+ if(quick)quick.hidden=active&&!quick.textContent.toLocaleLowerCase('ru').includes(query);
+ const chooser=document.querySelector('#creator-scene-chooser');
+ if(chooser)chooser.style.display=active&&!chooser.textContent.toLocaleLowerCase('ru').includes(query)?'none':'';
+ const sections=[...document.querySelectorAll('.left-panel .menu-section')].filter(el=>!el.hidden).length;
+ const quickVisible=quick&&!quick.hidden;
+ const chooserVisible=chooser&&getComputedStyle(chooser).display!=='none';
+ const hasResults=matches>0||sections>0||quickVisible||chooserVisible;
+ if(empty)empty.hidden=!active||hasResults;
+}
+const menuSearch=document.querySelector('#menu-search');
+menuSearch?.addEventListener('input',applyMenuSearch);
+document.querySelector('#menu-search-clear')?.addEventListener('click',()=>{menuSearch.value='';applyMenuSearch();menuSearch.focus()});
+addEventListener('keydown',event=>{
+ if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
+  event.preventDefault();menuSearch?.focus();menuSearch?.select();
+ }
+ if(event.key==='Escape'&&menuSearch?.value){menuSearch.value='';applyMenuSearch();menuSearch.blur()}
+});
+
 function frameVisibleObjects(options={}){
  const points=[];
  Object.entries(planets).forEach(([name,planet])=>{if(planet.group.visible){const p=planet.group.position,r=planet.radius||2;points.push({x:p.x,y:p.y,z:p.z,r})}});
