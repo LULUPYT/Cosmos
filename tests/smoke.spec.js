@@ -88,6 +88,19 @@ test('keeps the complete sidebar reachable on a desktop-height viewport', async 
   await expect(page.locator('#import-world')).toBeVisible();
 });
 
+test('frames all visible planets when the overview control is pressed', async ({ page }) => {
+  const initial = await page.evaluate(() => window.COSMOS_GAME.getCameraOverview());
+  await page.locator('#reset-camera').click();
+  const overview = await page.evaluate(() => window.COSMOS_GAME.getCameraOverview());
+  expect(overview.distance).toBeGreaterThan(initial.distance);
+  expect(overview.distance).toBeGreaterThan(60);
+  expect(overview.target).not.toEqual([0,0,0]);
+  await page.locator('[data-mode="destroyer"]').click();
+  await page.locator('#reset-camera').click();
+  const destroyerOverview = await page.evaluate(() => window.COSMOS_GAME.getCameraOverview());
+  expect(destroyerOverview.distance).toBeGreaterThan(60);
+});
+
 test('renders each sidebar section heading only once', async ({ page }) => {
   await expect(page.locator('.left-panel .eyebrow', { hasText: 'ИНСТРУМЕНТЫ СЦЕНЫ' })).toHaveCount(1);
   await expect(page.locator('#create-galaxy')).toBeVisible();
