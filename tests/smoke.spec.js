@@ -1872,6 +1872,33 @@ test('persists zero-population civilizations and zero settlements across reload 
   expect(restored).toEqual({ population: 0, settlements: 0, destroyed: true });
 });
 
+test('rejects imported Creator planets whose names differ only by letter case', async ({ page }) => {
+  await page.evaluate(() => window.COSMOS_GAME.createPlanet({
+    name: 'Keep-Existing-World', color: '#66aa88', radius: 1.4, position: [18, 2, -12]
+  }));
+  const invalidSnapshot = {
+    version: 1,
+    coins: 0,
+    energy: 100,
+    unlocked: ['Earth'],
+    currentPlanet: 'Earth',
+    planets: [
+      { name: 'Earth', radius: 2, color: '#3366aa', position: [0, 0, 0] },
+      { name: 'earth', radius: 1.5, color: '#aa6633', position: [8, 0, 0] }
+    ]
+  };
+  await page.locator('#import-file').setInputFiles({
+    name: 'duplicate-case-worlds.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(invalidSnapshot))
+  });
+  await expect.poll(() => page.evaluate(() => ({
+    kept: !!window.COSMOS_GAME.getPlanetDetails('Keep-Existing-World'),
+    lowerCaseDuplicate: !!window.COSMOS_GAME.getPlanetDetails('earth'),
+    current: window.COSMOS_GAME.getCurrentPlanet()
+  }))).toEqual({ kept: true, lowerCaseDuplicate: false, current: 'Keep-Existing-World' });
+});
+
 test('JSON import restores the full Creator scene including binary stars, orbits and small bodies', async ({ page }) => {
   const snapshot = await page.evaluate(() => {
     window.COSMOS_GAME.createStar({name:'Импорт-звезда',position:[8,2,-4],size:.8,color:'#ffcc88',brightness:1.4,binary:{center:[8,2,-4],radius:3,speed:.01,side:1,phase:.2}});
