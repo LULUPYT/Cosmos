@@ -2225,3 +2225,19 @@ test('Destroyer keeps the planet list visible beside the weapon console on a lan
   await expect(page.locator('#destroyer-target')).toBeVisible();
   await expect(page.locator('#destroyer-weapon')).toBeVisible();
 });
+
+
+test('quick dock switches modes and exposes context-specific object and weapon panels', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const creator = page.locator('#dock-mode-creator');
+  const destroyer = page.locator('#dock-mode-destroyer');
+  await expect(creator).toBeVisible();
+  await creator.click();
+  await expect(creator).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#mobile-tools-toggle')).toHaveText('ИНСТРУМЕНТЫ');
+  await destroyer.click();
+  await expect(destroyer).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#mobile-menu-toggle')).toHaveText('ПЛАНЕТЫ');
+  await expect(page.locator('#mobile-tools-toggle')).toHaveText('ОРУДИЯ');
+  await expect(page.locator('#destroyer-console')).toBeVisible();
+});
