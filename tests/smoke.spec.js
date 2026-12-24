@@ -2122,6 +2122,18 @@ test('Creator offers an empty canvas and a ready-made star system', async ({ pag
   expect(await page.evaluate(() => window.COSMOS_GAME.isGalaxyVisualVisible())).toBe(true);
 });
 
+test('Creator keeps all solar planets visible and focuses the selected world', async ({ page }) => {
+  await page.locator('[data-mode="creator"]').click();
+  await page.locator('#creator-scene-template').click();
+  const names = ['Earth','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'];
+  const before = await page.evaluate(names => names.filter(name => window.COSMOS_GAME.isPlanetVisible(name)), names);
+  expect(before).toEqual(names);
+  await page.locator('#planet-list .planet-row[data-planet="Earth"]').click();
+  const after = await page.evaluate(names => names.filter(name => window.COSMOS_GAME.isPlanetVisible(name)), names);
+  expect(after).toEqual(names);
+  await expect(page.locator('#object-title')).toContainText('Earth');
+});
+
 test('Destroyer opens the prepared planets and provides galaxy switching', async ({ page }) => {
   await page.locator('[data-mode="destroyer"]').click();
   await expect(page.locator('#destroyer-console')).toBeVisible();
