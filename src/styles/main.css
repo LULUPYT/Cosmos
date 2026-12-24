@@ -735,3 +735,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 @media (prefers-reduced-motion:reduce){
  .creator-scene-option,.mobile-panel-dock button,.workspace-panel-head button{transition:none!important}
 }
+
+
+/* Creator scene helper text */
+.creator-scene-hint{
+ margin:9px 3px 1px;
+ padding:9px 10px;
+ border:1px solid rgba(255,255,255,.12);
+ border-radius:8px;
+ background:rgba(255,255,255,.035);
+ color:#bdbdbd;
+ font-size:10px;
+ line-height:1.55;
+}
+.creator-scene-hint::before{
+ content:"i";
+ display:inline-grid;
+ place-items:center;
+ width:14px;height:14px;
+ margin-right:7px;
+ border:1px solid rgba(255,255,255,.38);
+ border-radius:50%;
+ color:#fff;
+ font:700 9px 'DM Mono',monospace;
+ vertical-align:middle;
+}
+@media(max-width:600px){
+ .creator-scene-hint{font-size:9px;padding:8px;line-height:1.45}
+}
