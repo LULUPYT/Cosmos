@@ -2180,10 +2180,12 @@ test('monochrome mobile controls expose galaxy creation, sound closing and worki
   await expect(page.locator('#sound-panel')).toBeHidden();
   await page.locator('[data-mode="destroyer"]').click();
   await expect(page.locator('#destroyer-console')).toBeVisible();
+  await expect(page.locator('#destroyer-target')).toHaveValue(/.+/);
+  const target = await page.locator('#destroyer-target').inputValue();
   await page.locator('#destroyer-weapon').selectOption({ label: 'Астероид' });
   await page.locator('#destroyer-fire').click();
   await page.evaluate(() => window.COSMOS_GAME.stepProjectiles(120));
-  const damage = await page.evaluate(() => window.COSMOS_GAME.getPlanetaryDamage('Earth').damage);
+  const damage = await page.evaluate(name => window.COSMOS_GAME.getPlanetaryDamage(name).damage, target);
   expect(damage).toBeGreaterThan(0);
 });
 
