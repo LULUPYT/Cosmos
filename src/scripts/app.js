@@ -302,7 +302,16 @@ function createStarCluster(opts={}){
   if(star)members.push(star.name);
  }
  isSwitchingGalaxy=previousSwitch;
- if(members.length!==count){toast('Не удалось создать все звёзды скопления');return false}
+ if(members.length!==count){
+  const rollbackSwitch=isSwitchingGalaxy,previousSelection=selectedStarId;
+  isSwitchingGalaxy=true;
+  members.slice().reverse().forEach(starName=>{const star=createdStars.find(item=>item.name===starName);if(star){selectedStarId=star.id;removeStar()}});
+  isSwitchingGalaxy=rollbackSwitch;
+  selectedStarId=previousSelection;
+  if(previousSelection&&createdStars.some(item=>item.id===previousSelection))selectStar(previousSelection);else selectPlanet(currentPlanet);
+  objects=Object.keys(planets).length+createdStars.length+satellites.length;
+  updateHud();saveUniverse();toast('Не удалось создать всё скопление · частично созданные звёзды отменены');return false
+ }
  const record={name,stars:members,center:center.slice(),spread,shape,color:'#'+color.getHexString(),visual:null};
  starClusters.push(record);buildStarClusterVisual(record);starClusterSequence=Math.max(starClusterSequence,id);saveUniverse();toast(name+' создано · '+count+' звёзд');return {name,stars:members.slice(),shape,spread};
 }

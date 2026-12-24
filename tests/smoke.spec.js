@@ -1441,6 +1441,30 @@ test('creates star clusters with selected shape and restores all member stars af
   expect((await page.evaluate(() => window.COSMOS_GAME.getCreatedStars())).map(star => star.name)).not.toEqual(expect.arrayContaining(created.stars));
 });
 
+test('rolls back partial star-cluster creation when the star capacity is reached', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    for (let i = 0; i < 98; i++) {
+      if (!game.createStar({ name: 'Capacity-Star-' + i, position: [i % 20, 0, Math.floor(i / 20)] })) {
+        throw new Error('Could not prepare star-capacity scenario at ' + i);
+      }
+    }
+    const before = game.getCreatedStars().map(star => star.name);
+    const cluster = game.createStarCluster({ name: 'Must-Rollback', count: 4, shape: 'line' });
+    return {
+      cluster,
+      beforeCount: before.length,
+      after: game.getCreatedStars().map(star => star.name),
+      clusters: game.getStarClusters().map(item => item.name)
+    };
+  });
+  expect(result.cluster).toBe(false);
+  expect(result.beforeCount).toBe(98);
+  expect(result.after).toHaveLength(98);
+  expect(result.after).not.toContain('Кластер-1-01');
+  expect(result.clusters).not.toContain('Must-Rollback');
+});
+
 test('creates a star cluster from the visible editor with a chosen center position', async ({ page }) => {
   await page.locator('#cluster-count').selectOption('4');
   await page.locator('#cluster-shape').selectOption('spherical');
