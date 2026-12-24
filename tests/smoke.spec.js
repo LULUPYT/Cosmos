@@ -88,6 +88,26 @@ test('keeps the complete sidebar reachable on a desktop-height viewport', async 
   await expect(page.locator('#import-world')).toBeVisible();
 });
 
+test('Creator overview frames custom stars, comets, belts and clusters', async ({ page }) => {
+  await page.locator('[data-mode="creator"]').click();
+  await page.locator('#creator-scene-empty').click();
+  await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    game.createStar({ name: 'Frame-Star-A', position: [42, 8, 30], size: 0.8 });
+    game.createStar({ name: 'Frame-Star-B', position: [48, 9, 33], size: 0.7 });
+    game.createStar({ name: 'Frame-Star-C', position: [45, 12, 38], size: 0.6 });
+    game.createComet({ name: 'Frame-Comet', center: [-38, 0, 28], radius: 8, speed: 0.01 });
+    game.createAsteroidBelt({ name: 'Frame-Belt', center: [12, 0, -48], innerRadius: 4, outerRadius: 8, count: 48 });
+    game.createStarCluster({ name: 'Frame-Cluster', count: 4, shape: 'ring', spread: 12, center: [-42, 5, -36] });
+    game.createConstellation('Frame-Constellation');
+  });
+  await page.locator('#reset-camera').click();
+  const overview = await page.evaluate(() => window.COSMOS_GAME.getCameraOverview());
+  expect(overview.visiblePlanets).toBe(0);
+  expect(overview.visibleObjects).toBeGreaterThanOrEqual(10);
+  expect(overview.distance).toBeGreaterThan(70);
+});
+
 test('frames all visible planets when the overview control is pressed', async ({ page }) => {
   await page.locator('#reset-camera').click();
   const overview = await page.evaluate(() => window.COSMOS_GAME.getCameraOverview());
