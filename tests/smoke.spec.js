@@ -88,6 +88,59 @@ test('keeps the complete sidebar reachable on a desktop-height viewport', async 
   await expect(page.locator('#import-world')).toBeVisible();
 });
 
+test('Creator saves custom stars and planets and restores them in the empty scene', async ({ page }) => {
+  await page.locator('[data-mode="creator"]').click();
+  await page.locator('#creator-scene-empty').click();
+
+  const created = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const star = game.createStar({
+      name: 'Persisted-Star',
+      color: '#f4e3b2',
+      size: 0.9,
+      brightness: 1.4,
+      position: [24, 3, -18]
+    });
+    const planet = game.createPlanet({
+      name: 'Persisted-World',
+      color: '#8faecb',
+      radius: 1.4,
+      position: [30, 0, -12],
+      ring: true,
+      clouds: false
+    });
+    const snapshot = JSON.parse(localStorage.getItem('cosmos-universe-v1'));
+    return {
+      starCreated: !!star,
+      planetCreated: !!planet,
+      starSaved: snapshot.stars.some(item => item.name === 'Persisted-Star'),
+      planetSaved: snapshot.planets.some(item => item.name === 'Persisted-World' && item.customCreated)
+    };
+  });
+
+  expect(created).toEqual({
+    starCreated: true,
+    planetCreated: true,
+    starSaved: true,
+    planetSaved: true
+  });
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.isPlanetVisible('Persisted-World'))).toBe(true);
+  await page.reload();
+
+  const restored = await page.evaluate(() => ({
+    star: window.COSMOS_GAME.getCreatedStars().find(item => item.name === 'Persisted-Star'),
+    planet: window.COSMOS_GAME.getPlanetDetails('Persisted-World'),
+    customVisible: window.COSMOS_GAME.isPlanetVisible('Persisted-World'),
+    starterHidden: !window.COSMOS_GAME.isPlanetVisible('Earth'),
+    scene: window.COSMOS_GAME.getCreatorScenePreset()
+  }));
+  expect(restored.star).toBeTruthy();
+  expect(restored.planet).toMatchObject({ name: 'Persisted-World', radius: 1.4, ring: true, clouds: false });
+  expect(restored.customVisible).toBe(true);
+  expect(restored.starterHidden).toBe(true);
+  expect(restored.scene).toBe('empty');
+});
+
 test('Creator overview frames custom stars, comets, belts and clusters', async ({ page }) => {
   await page.locator('[data-mode="creator"]').click();
   await page.locator('#creator-scene-empty').click();
