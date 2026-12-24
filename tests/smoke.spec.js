@@ -2287,6 +2287,18 @@ test('quick dock switches modes and exposes context-specific object and weapon p
   await expect(page.locator('#destroyer-console')).toBeVisible();
 });
 
+test('flushes the current universe when the page becomes hidden', async ({ page }) => {
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('cosmos-universe-v1') || 'null'));
+  expect(saved).toBeTruthy();
+  expect(saved.version).toBe(1);
+  expect(Array.isArray(saved.planets)).toBe(true);
+  expect(saved.planets.length).toBeGreaterThan(0);
+});
+
 test('filters sidebar sections and planets with the menu search shortcut', async ({ page }) => {
   await page.keyboard.press('Control+k');
   await expect(page.locator('#menu-search')).toBeFocused();

@@ -802,7 +802,19 @@ addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||e.target
 refreshPlanetList();populatePlanetEditor();
 try{initializeGalaxySystem()}catch(err){updateGalaxyUI()}
 const homeGalaxy=galaxies.find(g=>g.id===activeGalaxyId);if(homeGalaxy&&homeGalaxy.name==='Моя галактика'&&!satellites.some(s=>s.owner==='Earth'&&s.name==='Moon')){addSatellite('Earth',{name:'Moon',life:'lunar-aliens',orbitRadius:5.2,size:.55,color:0xb8bdc9,silent:true});persistGalaxyCatalog()}
-addEventListener('pagehide',()=>{try{localStorage.setItem('cosmos-universe-v1',JSON.stringify(universeSnapshot()));persistGalaxyCatalog()}catch(err){/* storage is optional */}});
+function flushUniverseAutosave(){
+ if(isSwitchingGalaxy)return false;
+ try{
+  localStorage.setItem('cosmos-universe-v1',JSON.stringify(universeSnapshot()));
+  persistGalaxyCatalog();
+  return true;
+ }catch(err){return false}
+}
+addEventListener('pagehide',flushUniverseAutosave);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden')flushUniverseAutosave();
+});
+
 
 let planetTravelActive=false;
 let activeSurfacePatch=null;
