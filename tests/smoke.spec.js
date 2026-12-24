@@ -2075,10 +2075,12 @@ test('preserves the mobile Creator universe and Destroyer damage through galaxy 
   await page.locator('[data-mode="creator"]').click();
   await expect(page.locator('#creator-actions')).toBeVisible();
   await assertMobilePanels();
+  const galaxySection = page.locator('.left-panel details.menu-section').filter({ hasText: 'Галактика' });
+  await galaxySection.locator('summary').click();
   await page.locator('#create-galaxy').click();
   await expect(page.locator('#galaxy-select')).toHaveValue('galaxy-2');
   await page.locator('#galaxy-select').selectOption('galaxy-home');
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('МОЯ ВСЕЛЕННАЯ');
 
   let restored = await page.evaluate(() => ({
     damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
@@ -2087,7 +2089,7 @@ test('preserves the mobile Creator universe and Destroyer damage through galaxy 
   expect(restored).toEqual({ damage: 18, star: true });
 
   await page.reload();
-  await expect(page.locator('#world-name')).toHaveText('EARTH SYSTEM');
+  await expect(page.locator('#world-name')).toHaveText('МОЯ ВСЕЛЕННАЯ');
   restored = await page.evaluate(() => ({
     damage: window.COSMOS_GAME.getPlanetaryDamage('Earth').damage,
     star: window.COSMOS_GAME.getCreatedStars().some(item => item.name === 'Mobile Galaxy Persistence Star')
