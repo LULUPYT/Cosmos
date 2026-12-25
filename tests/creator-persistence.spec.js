@@ -1,0 +1,107 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { window.__COSMOS_TEST_MODE__ = true; });
+  await page.goto('/');
+  await expect(page.locator('#galaxy-select')).toBeVisible();
+  await page.locator('#intro .intro-skip').click().catch(() => {});
+});
+
+test('keeps Creator objects isolated per galaxy and restores linked objects after switching', async ({ page }) => {
+  const created = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const stars = [
+      ['Persistence Star A', '#ffd28a', [5, 1, 0]],
+      ['Persistence Star B', '#a8d7ff', [-5, 2, 1]],
+      ['Persistence Star C', '#d2b2ff', [0, -2, 6]]
+    ];
+    for (const [name, color, position] of stars) {
+      if (!game.createStar({ name, color, size: 0.8, brightness: 1.2, position })) {
+        throw new Error('Could not create ' + name);
+      }
+    }
+    if (!game.createPlanet({
+      name: 'Persistence World',
+      color: '#6e9fc8',
+      radius: 1.7,
+      position: [12, 0, 4],
+      ring: true,
+      clouds: false
+    })) throw new Error('Could not create custom planet');
+    if (!game.addSatellite('Persistence World', {
+      name: 'Persistence Moon',
+      orbitRadius: 3.8,
+      size: 0.3,
+      speed: 0.012,
+      color: '#c9d2df'
+    })) throw new Error('Could not create satellite');
+    if (!game.createConstellation('Persistence Constellation')) {
+      throw new Error('Could not create constellation');
+    }
+    game.save();
+    return {
+      stars: game.getCreatedStars().map(star => star.name),
+      planet: game.getPlanetDetails('Persistence World'),
+      constellation: game.getConstellations().find(item => item.name === 'Persistence Constellation'),
+      satellites: game.getSatellites().map(item => item.name)
+    };
+  });
+
+  expect(created.stars).toEqual([
+    'Persistence Star A',
+    'Persistence Star B',
+    'Persistence Star C'
+  ]);
+  expect(created.planet?.name).toBe('Persistence World');
+  expect(created.constellation?.stars).toHaveLength(3);
+  expect(created.satellites).toContain('Persistence Moon');
+
+  await page.locator('#create-galaxy').click();
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getActiveGalaxyId())).toBe('galaxy-2');
+
+  const isolated = await page.evaluate(() => ({
+    stars: window.COSMOS_GAME.getCreatedStars().map(star => star.name),
+    customWorld: window.COSMOS_GAME.getPlanetDetails('Persistence World')
+  }));
+  expect(isolated.stars).not.toContain('Persistence Star A');
+  expect(isolated.customWorld).toBeNull();
+
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  const homeRestored = await page.evaluate(() => ({
+    stars: window.COSMOS_GAME.getCreatedStars().map(star => star.name),
+    planet: window.COSMOS_GAME.getPlanetDetails('Persistence World'),
+    constellation: window.COSMOS_GAME.getConstellations().find(item => item.name === 'Persistence Constellation'),
+    satellites: window.COSMOS_GAME.getSatellites().map(item => item.name)
+  }));
+  expect(homeRestored.stars).toEqual(created.stars);
+  expect(homeRestored.planet?.name).toBe('Persistence World');
+  expect(homeRestored.constellation?.stars).toHaveLength(3);
+  expect(homeRestored.satellites).toContain('Persistence Moon');
+
+  await page.reload();
+  const afterReload = await page.evaluate(() => ({
+    activeGalaxy: window.COSMOS_GAME.getActiveGalaxyId(),
+    stars: window.COSMOS_GAME.getCreatedStars().map(star => star.name),
+    planet: window.COSMOS_GAME.getPlanetDetails('Persistence World'),
+    constellation: window.COSMOS_GAME.getConstellations().find(item => item.name === 'Persistence Constellation'),
+    satellites: window.COSMOS_GAME.getSatellites().map(item => item.name)
+  }));
+  expect(afterReload.activeGalaxy).toBe('galaxy-home');
+  expect(afterReload.stars).toEqual(created.stars);
+  expect(afterReload.planet?.name).toBe('Persistence World');
+  expect(afterReload.constellation?.stars).toHaveLength(3);
+  expect(afterReload.satellites).toContain('Persistence Moon');
+});
+
+test('keeps the empty Creator preset available after switching galaxies and reloading', async ({ page }) => {
+  await page.locator('#creator-scene-empty').click();
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatorScenePreset())).toBe('empty');
+
+  await page.locator('#create-galaxy').click();
+  await page.locator('#galaxy-select').selectOption('galaxy-home');
+  await page.reload();
+
+  expect(await page.evaluate(() => window.COSMOS_GAME.getCreatorScenePreset())).toBe('empty');
+  expect(await page.evaluate(() => window.COSMOS_GAME.isPlanetVisible('Earth'))).toBe(false);
+  expect(await page.evaluate(() => window.COSMOS_GAME.isGalaxyVisualVisible())).toBe(false);
+});
