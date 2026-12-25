@@ -102,14 +102,14 @@ test('Creator planet removal cleans up its satellites and all saved references',
     if (!game.addSatellite(name, { name: 'Temporary-Moon', orbitRadius: 2.8 })) {
       throw new Error('Could not add temporary satellite');
     }
-    const before = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
-    const active = before.galaxies.find(galaxy => galaxy.id === before.activeGalaxyId);
-    return {
-      created: !!game.getPlanetDetails(name),
-      satelliteSaved: active.data.satellites.some(item => item.owner === name && item.name === 'Temporary-Moon')
-    };
+    return { created: !!game.getPlanetDetails(name) };
   });
-  expect(created).toEqual({ created: true, satelliteSaved: true });
+  expect(created).toEqual({ created: true });
+  await expect.poll(() => page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const active = data.galaxies.find(galaxy => galaxy.id === data.activeGalaxyId);
+    return active.data.satellites.some(item => item.owner === 'Temporary-World' && item.name === 'Temporary-Moon');
+  })).toBe(true);
 
   const removed = await page.evaluate(() => {
     const game = window.COSMOS_GAME;
