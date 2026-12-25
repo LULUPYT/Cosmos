@@ -68,6 +68,34 @@ test('changes galaxy shape and restores the selected layout after reload', async
   await expect(page.locator('#galaxy-layout')).toHaveValue('elliptical');
 });
 
+test('shows the mobile intro above the portrait orientation prompt', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.setItem('cosmos-intro-seen-v1', '1'));
+  await page.reload();
+  await expect(page.locator('#orientation-prompt')).toBeVisible();
+  await expect(page.locator('#intro')).toBeVisible();
+  const layers = await page.evaluate(() => ({
+    intro: Number(getComputedStyle(document.querySelector('#intro')).zIndex),
+    orientation: Number(getComputedStyle(document.querySelector('#orientation-prompt')).zIndex)
+  }));
+  expect(layers.intro).toBeGreaterThan(layers.orientation);
+  await page.locator('.intro-skip').click();
+  await expect(page.locator('#intro')).toHaveCount(0);
+});
+
+test('Creator quick actions create a star and a planet from the visible palette', async ({ page }) => {
+  await page.locator('[data-mode="creator"]').click();
+  await page.locator('#creator-scene-empty').click();
+  await expect(page.locator('#creator-quick-star')).toBeVisible();
+  await page.locator('#creator-quick-star').click();
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
+  await page.locator('#creator-quick-planet').click();
+  await expect.poll(() => page.evaluate(() => Object.keys(window.COSMOS_GAME.getPlanetDetailsMap?.() || {}).length)).toBeGreaterThan(0);
+  await expect(page.locator('#creator-quick-constellation')).toBeVisible();
+  await expect(page.locator('#creator-quick-system')).toBeVisible();
+  await expect(page.locator('#creator-quick-cluster')).toBeVisible();
+});
+
 test('boots the universe without uncaught browser errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
