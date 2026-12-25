@@ -30,13 +30,16 @@ test('keeps Creator objects isolated per galaxy and restores linked objects afte
       ring: true,
       clouds: false
     })) throw new Error('Could not create custom planet');
-    if (!game.addSatellite('Persistence World', {
+    game.addSatellite('Persistence World', {
       name: 'Persistence Moon',
       orbitRadius: 3.8,
       size: 0.3,
       speed: 0.012,
       color: '#c9d2df'
-    })) throw new Error('Could not create satellite');
+    });
+    if (!game.getSatellites().some(item => item.name === 'Persistence Moon')) {
+      throw new Error('Could not create satellite');
+    }
     if (!game.createConstellation('Persistence Constellation')) {
       throw new Error('Could not create constellation');
     }
