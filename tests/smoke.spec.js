@@ -90,7 +90,7 @@ test('Creator quick actions create a star and a planet from the visible palette'
   await page.locator('#creator-quick-star').click();
   await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getCreatedStars().length)).toBeGreaterThan(0);
   await page.locator('#creator-quick-planet').click();
-  await expect.poll(() => page.evaluate(() => Object.keys(window.COSMOS_GAME.getPlanetDetailsMap?.() || {}).length)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => !!window.COSMOS_GAME.getPlanetDetails('World-1'))).toBe(true);
   await expect(page.locator('#creator-quick-constellation')).toBeVisible();
   await expect(page.locator('#creator-quick-system')).toBeVisible();
   await expect(page.locator('#creator-quick-cluster')).toBeVisible();
