@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => { window.__COSMOS_TEST_MODE__ = true; });
+  await page.addInitScript(() => {
+    window.__COSMOS_TEST_MODE__ = true;
+    localStorage.setItem('cosmos-intro-seen-v1', '1');
+  });
   await page.goto('/');
   await expect(page.locator('#galaxy-select')).toBeVisible();
-  await page.locator('#intro .intro-skip').click().catch(() => {});
 });
 
 test('keeps Creator objects isolated per galaxy and restores linked objects after switching', async ({ page }) => {
