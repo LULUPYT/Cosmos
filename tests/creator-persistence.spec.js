@@ -158,3 +158,21 @@ test('rejects malformed Creator satellite records before galaxy restoration', as
   expect(result.badPhase).toBe(false);
   expect(result.badLife).toBe(false);
 });
+
+
+test('preserves an explicitly selected zero satellite phase', async ({ page }) => {
+  const phase = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const owner = game.getCurrentPlanet();
+    game.addSatellite(owner, {
+      name: 'Zero Phase Check',
+      orbitRadius: 5,
+      size: 0.3,
+      speed: 0.01,
+      phase: 0,
+      color: '#aabbcc'
+    });
+    return game.getSatellites().find(item => item.name === 'Zero Phase Check')?.phase;
+  });
+  expect(phase).toBe(0);
+});
