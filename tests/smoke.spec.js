@@ -1899,6 +1899,30 @@ test('rejects imported Creator planets whose names differ only by letter case', 
   }))).toEqual({ kept: true, lowerCaseDuplicate: false, current: 'Keep-Existing-World' });
 });
 
+test('rejects Creator imports with broken star references without changing the current universe', async ({ page }) => {
+  await page.evaluate(() => {
+    window.COSMOS_GAME.createStar({ name: 'Stable-Star', position: [8, 2, -4] });
+    window.COSMOS_GAME.createPlanet({ name: 'Stable-World', position: [18, 2, -4] });
+  });
+  const invalidSnapshot = {
+    version: 1, coins: 0, energy: 100, unlocked: ['Earth'], currentPlanet: 'Earth',
+    planets: [{ name: 'Earth', radius: 2, color: '#3366aa', position: [0, 0, 0] }],
+    stars: [{ name: 'Valid-Star', color: '#ffffff', size: .5, brightness: 1, position: [0, 0, 0] }],
+    constellations: [{ name: 'Broken-Constellation', stars: ['Valid-Star', 'Missing-Star', 'Third-Star'] }]
+  };
+  await page.locator('#import-file').setInputFiles({
+    name: 'broken-star-links.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(invalidSnapshot))
+  });
+  await expect(page.locator('#toast')).toContainText('Ошибка импорта');
+  const current = await page.evaluate(() => ({
+    planet: !!window.COSMOS_GAME.getPlanetDetails('Stable-World'),
+    stars: window.COSMOS_GAME.getCreatedStars().map(star => star.name)
+  }));
+  expect(current).toEqual({ planet: true, stars: ['Stable-Star'] });
+});
+
 test('JSON import restores the full Creator scene including binary stars, orbits and small bodies', async ({ page }) => {
   const snapshot = await page.evaluate(() => {
     window.COSMOS_GAME.createStar({name:'Импорт-звезда',position:[8,2,-4],size:.8,color:'#ffcc88',brightness:1.4,binary:{center:[8,2,-4],radius:3,speed:.01,side:1,phase:.2}});
