@@ -110,3 +110,47 @@ test('keeps the empty Creator preset available after switching galaxies and relo
   expect(await page.evaluate(() => window.COSMOS_GAME.isPlanetVisible('Earth'))).toBe(false);
   expect(await page.evaluate(() => window.COSMOS_GAME.isGalaxyVisualVisible())).toBe(false);
 });
+
+
+test('rejects malformed Creator satellite records before galaxy restoration', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const catalog = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const active = catalog.galaxies.find(item => item.id === catalog.activeGalaxyId);
+    const base = structuredClone(active.data);
+    const validSatellite = {
+      owner: base.planets[0].name,
+      name: 'Validation Moon',
+      orbitRadius: Math.max(base.planets[0].radius + 1, 2),
+      size: 0.3,
+      speed: 0.01,
+      phase: 0,
+      color: '#aabbcc',
+      life: null
+    };
+    const check = satellites => game.validateSnapshot({ ...structuredClone(base), satellites });
+    return {
+      valid: check([validSatellite]),
+      missingOwner: check([{ ...validSatellite, owner: 'Unknown World' }]),
+      badRadius: check([{ ...validSatellite, orbitRadius: 999 }]),
+      badSpeed: check([{ ...validSatellite, speed: 0 }]),
+      badColor: check([{ ...validSatellite, color: 'not-a-color' }]),
+      tooMany: check(Array.from({ length: 6 }, (_, index) => ({
+        ...validSatellite,
+        name: 'Moon ' + index
+      }))),
+      duplicateName: check([
+        validSatellite,
+        { ...validSatellite }
+      ])
+    };
+  });
+
+  expect(result.valid).toBe(true);
+  expect(result.missingOwner).toBe(false);
+  expect(result.badRadius).toBe(false);
+  expect(result.badSpeed).toBe(false);
+  expect(result.badColor).toBe(false);
+  expect(result.tooMany).toBe(false);
+  expect(result.duplicateName).toBe(false);
+});
