@@ -1,9 +1,10 @@
 const root=document.querySelector('#intro');
 const canvas=document.querySelector('#intro-canvas');
 if(root&&canvas){
-  let seen=false;try{seen=sessionStorage.getItem('cosmos-intro-seen-v1')==='1'}catch{}
+  let seen=false;try{seen=localStorage.getItem('cosmos-intro-seen-v1')==='1'}catch{}
+  const mobileIntro=matchMedia('(max-width: 900px)').matches;
   const skip=root.querySelector('.intro-skip');
-  if(seen){root.remove()}
+  if(seen&&!mobileIntro){root.remove()}
   else{
     const ctx=canvas.getContext('2d');
     let w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2),start=performance.now(),raf=0,stopped=false;
@@ -91,12 +92,12 @@ if(root&&canvas){
     function finish(){
       if(stopped)return;stopped=true;cancelAnimationFrame(raf);
       skip?.removeEventListener('click',finish);removeEventListener('keydown',onKeydown);removeEventListener('resize',resizeAndSeed);
-      try{sessionStorage.setItem('cosmos-intro-seen-v1','1')}catch{}
+      try{localStorage.setItem('cosmos-intro-seen-v1','1')}catch{}
       root.classList.add('hide');setTimeout(()=>root.remove(),1150);
     }
     function resizeAndSeed(){if(!stopped){resize();seed()}}
     skip?.addEventListener('click',finish);addEventListener('keydown',onKeydown);addEventListener('resize',resizeAndSeed);
     resizeAndSeed();
-    if(reduce){draw(start+6900);cancelAnimationFrame(raf);setTimeout(finish,1500)}else raf=requestAnimationFrame(draw);
+    if(reduce){if(mobileIntro){draw(start+6900);cancelAnimationFrame(raf);setTimeout(finish,1400)}else finish()}else raf=requestAnimationFrame(draw);
   }
 }
