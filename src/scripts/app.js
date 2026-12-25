@@ -191,7 +191,7 @@ function addSatellite(owner=currentPlanet,opts={}){
   const guide=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0xb4a8ff,transparent:true,opacity:showOrbits?.36:0,depthWrite:false}));
   planet.group.add(guide);
   const record={owner,name:typeof opts.name==='string'?opts.name:'Спутник',life:opts.life||null,pivot,mesh,guide,orbitRadius,speed:THREE.MathUtils.clamp(Math.abs(Number(opts.speed))||THREE.MathUtils.randFloat(.004,.012),.001,.03)};
-  pivot.rotation.y=Number(opts.phase)||Math.random()*Math.PI*2;satellites.push(record);objects++;updateSatelliteHud();updateHud();populateSatelliteEditor();if(!opts.silent)toast((opts.name||'Спутник')+' добавлен на орбиту '+owner);return record;
+  pivot.rotation.y=Number.isFinite(Number(opts.phase))?Number(opts.phase):Math.random()*Math.PI*2;satellites.push(record);objects++;updateSatelliteHud();updateHud();populateSatelliteEditor();if(!opts.silent)toast((opts.name||'Спутник')+' добавлен на орбиту '+owner);return record;
 }
 function removeSatellite(){
   const index=satellites.map(s=>s.owner).lastIndexOf(currentPlanet);if(index<0){toast('Вокруг этой планеты нет спутников');return}
