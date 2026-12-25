@@ -139,10 +139,12 @@ test('rejects malformed Creator satellite records before galaxy restoration', as
         ...validSatellite,
         name: 'Moon ' + index
       }))),
-      duplicateName: check([
+      duplicateNameAllowed: check([
         validSatellite,
         { ...validSatellite }
-      ])
+      ]),
+      badPhase: check([{ ...validSatellite, phase: Infinity }]),
+      badLife: check([{ ...validSatellite, life: 'unknown-life-state' }])
     };
   });
 
@@ -152,5 +154,7 @@ test('rejects malformed Creator satellite records before galaxy restoration', as
   expect(result.badSpeed).toBe(false);
   expect(result.badColor).toBe(false);
   expect(result.tooMany).toBe(false);
-  expect(result.duplicateName).toBe(false);
+  expect(result.duplicateNameAllowed).toBe(true);
+  expect(result.badPhase).toBe(false);
+  expect(result.badLife).toBe(false);
 });
