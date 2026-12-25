@@ -702,6 +702,8 @@ function removeCreatedPlanet(name=currentPlanet){
   satellites.filter(item=>item.owner===name).forEach(item=>{disposeObjectTree(item.pivot);disposeObjectTree(item.guide)});
   for(let i=satellites.length-1;i>=0;i--)if(satellites[i].owner===name)satellites.splice(i,1);
   clearPlanetOrbitGuide(p);disposeObjectTree(p.group);delete planets[name];unlocked.delete(name);delete civilizationStates[name];
+  destroyedPlanets.delete(name);delete planetaryDamageState[name];
+  try{localStorage.setItem('cosmos-destruction-state-v1',JSON.stringify(planetaryDamageState))}catch{}
   Object.values(civilizationStates).forEach(state=>{state.tradePartners=state.tradePartners.filter(x=>x!==name);state.diplomacyPartners=state.diplomacyPartners.filter(x=>x!==name)});
   currentPlanet=Object.keys(planets)[0];if(!currentPlanet)return false;
   objects=Object.keys(planets).length+createdStars.length+satellites.length;selectPlanet(currentPlanet);updateSatelliteHud();updateHud();saveUniverse();toast(name+' удалена');return true;

@@ -88,6 +88,62 @@ test('keeps the complete sidebar reachable on a desktop-height viewport', async 
   await expect(page.locator('#import-world')).toBeVisible();
 });
 
+test('Creator planet removal cleans up its satellites and all saved references', async ({ page }) => {
+  await page.locator('[data-mode="creator"]').click();
+  const created = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const name = game.createPlanet({
+      name: 'Temporary-World',
+      color: '#91abc8',
+      radius: 1.3,
+      position: [18, 2, -16]
+    });
+    if (!name) throw new Error('Could not create temporary world');
+    if (!game.addSatellite(name, { name: 'Temporary-Moon', orbitRadius: 2.8 })) {
+      throw new Error('Could not add temporary satellite');
+    }
+    const before = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const active = before.galaxies.find(galaxy => galaxy.id === before.activeGalaxyId);
+    return {
+      created: !!game.getPlanetDetails(name),
+      satelliteSaved: active.data.satellites.some(item => item.owner === name && item.name === 'Temporary-Moon')
+    };
+  });
+  expect(created).toEqual({ created: true, satelliteSaved: true });
+
+  const removed = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const result = game.removeCreatedPlanet('Temporary-World');
+    const snapshot = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const active = snapshot.galaxies.find(galaxy => galaxy.id === snapshot.activeGalaxyId);
+    return {
+      result,
+      planetExists: !!game.getPlanetDetails('Temporary-World'),
+      satelliteOwners: active.data.satellites.filter(item => item.owner === 'Temporary-World').length,
+      civilizationExists: Object.hasOwn(active.data.civilizations || {}, 'Temporary-World'),
+      currentPlanet: game.getCurrentPlanet()
+    };
+  });
+  expect(removed).toEqual({
+    result: true,
+    planetExists: false,
+    satelliteOwners: 0,
+    civilizationExists: false,
+    currentPlanet: 'Earth'
+  });
+  await page.reload();
+  await expect(page.locator('#object-title')).not.toContainText('Temporary-World');
+  const persisted = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const active = data.galaxies.find(galaxy => galaxy.id === data.activeGalaxyId);
+    return {
+      planetExists: active.data.planets.some(item => item.name === 'Temporary-World'),
+      satelliteExists: active.data.satellites.some(item => item.owner === 'Temporary-World')
+    };
+  });
+  expect(persisted).toEqual({ planetExists: false, satelliteExists: false });
+});
+
 test('Creator saves custom stars and planets and restores them in the empty scene', async ({ page }) => {
   await page.locator('[data-mode="creator"]').click();
   await page.locator('#creator-scene-empty').click();
