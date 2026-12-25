@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start:test": "node tests/server.mjs",
-    "test:ci": "playwright test"
+    "test:ci": "playwright test",
+    "test:creator": "playwright test tests/creator-persistence.spec.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.0"
