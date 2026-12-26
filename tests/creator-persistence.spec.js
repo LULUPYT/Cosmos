@@ -178,6 +178,23 @@ test('preserves an explicitly selected zero satellite phase', async ({ page }) =
 });
 
 
+test('shows Creator-owned objects in a selectable object browser', async ({ page }) => {
+  await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    game.createStar({ name: 'Browser Star', color: '#ffe0a3', size: 0.7, brightness: 1.1, position: [4, 2, -3] });
+    game.createPlanet({ name: 'Browser Planet', color: '#76a9d8', radius: 1.6, position: [-7, 0, 5] });
+  });
+  const list = page.locator('#creator-object-list');
+  await expect(list.locator('[data-object-name="Browser Star"]')).toBeVisible();
+  await expect(list.locator('[data-object-name="Browser Planet"]')).toBeVisible();
+  await list.locator('[data-object-name="Browser Star"]').click();
+  await expect(page.locator('#star-editor')).toBeVisible();
+  await expect(page.locator('#star-name')).toHaveValue('Browser Star');
+  await list.locator('[data-object-name="Browser Planet"]').click();
+  await expect(page.locator('#planet-editor')).toBeVisible();
+  await expect(page.locator('#edit-name')).toHaveValue('Browser Planet');
+});
+
 test('exports a complete, validated backup of the galaxy catalog', async ({ page }) => {
   const result = await page.evaluate(() => {
     const game = window.COSMOS_GAME;
