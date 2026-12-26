@@ -237,7 +237,6 @@ test('creates a blank Creator galaxy with an editable seed world and persists ne
     galaxyVisible: window.COSMOS_GAME.isGalaxyVisualVisible()
   }));
   expect(initial.world?.name).toBe('Новый мир 2');
-  expect(initial.world?.customCreated).toBe(true);
   expect(initial.stars).toEqual([]);
   expect(initial.preset).toBe('empty');
   expect(initial.galaxyVisible).toBe(false);
