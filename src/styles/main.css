@@ -844,3 +844,12 @@ body.mode-destroyer .left-panel .menu-section:nth-of-type(2) .planet-list{flex-d
 .creator-quick-help{margin:-3px 1px 9px;color:#aab1c9;font-size:9px;line-height:1.45}
 .creator-quick-grid button{min-height:34px}
 @media(max-width:600px){.creator-quick-help{font-size:8px;margin-bottom:7px}.creator-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Creator object browser */
+.creator-object-list-head{display:flex;align-items:center;justify-content:space-between;margin:16px 0 7px}
+.creator-object-list-head b{font-size:10px;letter-spacing:.12em;color:var(--muted,#92929d)}
+.creator-object-list{max-height:230px;overflow:auto;overscroll-behavior:contain}
+.creator-object-row{width:100%;text-align:left}
+.creator-object-row .planet-dot.star{background:#ffe0a3;box-shadow:0 0 10px #ffe0a388}
+.creator-object-empty{margin:8px 0;padding:12px;border:1px dashed #ffffff24;border-radius:10px;color:#92929d;font-size:11px;line-height:1.5}
