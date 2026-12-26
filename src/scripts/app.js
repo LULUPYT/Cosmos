@@ -895,7 +895,7 @@ function validGalaxyBackup(data){
   if(!data||data.format!=='COSMOS_GALAXY_BACKUP'||data.formatVersion!==1||!Array.isArray(data.galaxies)||data.galaxies.length<1||data.galaxies.length>12||typeof data.activeGalaxyId!=='string')return false;
   const ids=new Set(),names=new Set();
   for(const g of data.galaxies){
-    if(!g||typeof g.id!=='string'||!/^galaxy-[a-zA-Z0-9-]{1,40}$/.test(g.id)||typeof g.name!=='string'||!g.name.trim()||g.name!==g.name.trim()||g.name.length>24||/[<>\\u0000-\\u001f\\u007f]/.test(g.name)||!validGalaxySnapshot(g.data))return false;
+    if(!g||typeof g.id!=='string'||!/^galaxy-[a-zA-Z0-9-]{1,40}$/.test(g.id)||typeof g.name!=='string'||!g.name.trim()||g.name!==g.name.trim()||g.name.length>24||/[<>\x00-\x1f\x7f]/.test(g.name)||!validGalaxySnapshot(g.data))return false;
     if(ids.has(g.id)||names.has(g.name.toLocaleLowerCase()))return false;
     if(g.theme!==undefined&&!Object.hasOwn(galaxyThemes,g.theme))return false;
     if(g.layout!==undefined&&!['spiral','elliptical','ring','scattered'].includes(g.layout))return false;
