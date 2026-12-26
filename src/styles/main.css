@@ -853,3 +853,8 @@ body.mode-destroyer .left-panel .menu-section:nth-of-type(2) .planet-list{flex-d
 .creator-object-row{width:100%;text-align:left}
 .creator-object-row .planet-dot.star{background:#ffe0a3;box-shadow:0 0 10px #ffe0a388}
 .creator-object-empty{margin:8px 0;padding:12px;border:1px dashed #ffffff24;border-radius:10px;color:#92929d;font-size:11px;line-height:1.5}
+
+
+/* Distinguish the from-scratch galaxy constructor action. */
+.quick-empty-galaxy-create{margin-top:6px;background:rgba(255,255,255,.025);border-style:dashed;color:#e8e8e8}
+.quick-empty-galaxy-create:hover{background:rgba(255,255,255,.09)}
