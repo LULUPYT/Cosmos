@@ -176,3 +176,35 @@ test('preserves an explicitly selected zero satellite phase', async ({ page }) =
   });
   expect(phase).toBe(0);
 });
+
+
+test('exports a complete, validated backup of the galaxy catalog', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const backup = game.buildGalaxyBackup();
+    return {
+      format: backup.format,
+      version: backup.formatVersion,
+      count: backup.galaxies.length,
+      activeExists: backup.galaxies.some(g => g.id === backup.activeGalaxyId),
+      valid: game.validateGalaxyBackup(backup),
+      invalidActive: game.validateGalaxyBackup({ ...backup, activeGalaxyId: 'missing-galaxy' }),
+      duplicateIds: game.validateGalaxyBackup({
+        ...backup,
+        galaxies: [...backup.galaxies, { ...backup.galaxies[0], name: 'Another name' }]
+      }),
+      invalidSnapshot: game.validateGalaxyBackup({
+        ...backup,
+        galaxies: backup.galaxies.map((g, index) => index ? g : { ...g, data: { version: 1, planets: [] } })
+      })
+    };
+  });
+  expect(result.format).toBe('COSMOS_GALAXY_BACKUP');
+  expect(result.version).toBe(1);
+  expect(result.count).toBeGreaterThan(0);
+  expect(result.activeExists).toBe(true);
+  expect(result.valid).toBe(true);
+  expect(result.invalidActive).toBe(false);
+  expect(result.duplicateIds).toBe(false);
+  expect(result.invalidSnapshot).toBe(false);
+});
