@@ -9,6 +9,7 @@
     "test:creator": "playwright test tests/creator-persistence.spec.js"
   },
   "devDependencies": {
-    "@playwright/test": "^1.51.0"
+    "@playwright/test": "^1.51.0",
+    "three": "0.160.0"
   }
 }
