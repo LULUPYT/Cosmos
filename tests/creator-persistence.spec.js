@@ -6,6 +6,10 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('cosmos-intro-seen-v1', '1');
   });
   await page.goto('/');
+  const galaxySection = page.locator('.menu-section').filter({ has: page.locator('#galaxy-select') });
+  if (await galaxySection.locator('summary').count()) {
+    await galaxySection.locator('summary').click();
+  }
   await expect(page.locator('#galaxy-select')).toBeVisible();
 });
 
