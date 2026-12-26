@@ -14,7 +14,9 @@ const mime = {
 createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const requested = pathname === '/' ? '/index.html' : pathname;
+    const requested = pathname.startsWith('/__test_modules/three/')
+      ? '/node_modules/three/' + pathname.slice('/__test_modules/three/'.length)
+      : pathname === '/' ? '/index.html' : pathname;
     const file = resolve(root, '.' + normalize(requested));
     if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403).end('Forbidden');
