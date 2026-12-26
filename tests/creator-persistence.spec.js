@@ -7,12 +7,13 @@ test.beforeEach(async ({ page }) => {
   });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', route => {
+  await page.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', async route => {
     const localUrl = route.request().url().replace(
       'https://cdn.jsdelivr.net/npm/three@0.160.0/',
       'http://127.0.0.1:4173/__test_modules/three/'
     );
-    return route.continue({ url: localUrl });
+    const response = await page.request.get(localUrl);
+    await route.fulfill({ response });
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
