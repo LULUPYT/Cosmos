@@ -62,7 +62,7 @@ test('keeps Creator objects isolated per galaxy and restores linked objects afte
     if (!game.getSatellites().some(item => item.name === 'Persistence Moon')) {
       throw new Error('Could not create satellite');
     }
-    if (!game.createConstellation('Persistence Constellation')) {
+    if (!game.createConstellation('Persistence Sky')) {
       throw new Error('Could not create constellation');
     }
     game.save();
