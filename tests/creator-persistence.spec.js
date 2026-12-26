@@ -7,6 +7,13 @@ test.beforeEach(async ({ page }) => {
   });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  await page.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', route => {
+    const localUrl = route.request().url().replace(
+      'https://cdn.jsdelivr.net/npm/three@0.160.0/',
+      'http://127.0.0.1:4173/__test_modules/three/'
+    );
+    return route.continue({ url: localUrl });
+  });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   const galaxySection = page.locator('.menu-section').filter({ has: page.locator('#galaxy-select') });
@@ -15,8 +22,8 @@ test.beforeEach(async ({ page }) => {
     if (!isOpen) await galaxySection.locator('summary').click();
   }
   await expect(page.locator('#galaxy-select')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => !!window.COSMOS_GAME), { timeout: 30000 }).toBe(true);
   expect(pageErrors, pageErrors.join('\\n')).toEqual([]);
+  await expect.poll(() => page.evaluate(() => !!window.COSMOS_GAME), { timeout: 30000 }).toBe(true);
 });
 
 test('keeps Creator objects isolated per galaxy and restores linked objects after switching', async ({ page }) => {
