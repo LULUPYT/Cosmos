@@ -264,3 +264,48 @@ test('creates a blank Creator galaxy with an editable seed world and persists ne
   expect(restored.stars).toContain('Blank Galaxy Star');
   expect(restored.preset).toBe('empty');
 });
+
+
+test('edits, saves and removes Creator stars and planets through the visible editors', async ({ page }) => {
+  await page.locator('[data-mode="creator"]').click();
+  await page.locator('#creator-scene-empty').click();
+
+  await page.locator('#custom-star-name').fill('Editor Star');
+  await page.locator('#custom-star-color').fill('#ffcc88');
+  await page.locator('#create-star').click();
+  const starRow = page.locator('.creator-object-row[data-object-kind="star"]').filter({ hasText: 'Editor Star' });
+  await expect(starRow).toBeVisible();
+  await starRow.click();
+  await expect(page.locator('#star-editor')).toBeVisible();
+  await page.locator('#star-name').fill('Edited Star');
+  await page.locator('#star-size').fill('0.9');
+  await page.locator('#star-color').fill('#aaccff');
+  await page.locator('#apply-star').click();
+  await expect(page.locator('.creator-object-row[data-object-kind="star"]')).toContainText('Edited Star');
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(star => star.name === 'Edited Star' && star.size === 0.9 && star.color.toLowerCase() === '#aaccff'))).toBe(true);
+
+  await page.locator('#custom-planet-name').fill('Editor Planet');
+  await page.locator('#create-planet').click();
+  const planetRow = page.locator('.creator-object-row[data-object-kind="planet"]').filter({ hasText: 'Editor Planet' });
+  await expect(planetRow).toBeVisible();
+  await planetRow.click();
+  await expect(page.locator('#planet-editor')).toBeVisible();
+  await page.locator('#edit-name').fill('Edited Planet');
+  await page.locator('#edit-size').fill('2.8');
+  await page.locator('#edit-color').fill('#77aa99');
+  await page.locator('#apply-planet').click();
+  await expect(page.locator('.creator-object-row[data-object-kind="planet"]')).toContainText('Edited Planet');
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getPlanetDetails('Edited Planet')?.radius)).toBe(2.8);
+
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(star => star.name === 'Edited Star'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getPlanetDetails('Edited Planet')?.radius)).toBe(2.8);
+
+  const restoredStar = page.locator('.creator-object-row[data-object-kind="star"]').filter({ hasText: 'Edited Star' });
+  await restoredStar.click();
+  await page.locator('#remove-star').click();
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(star => star.name === 'Edited Star'))).toBe(false);
+
+  await page.locator('#remove-created-planet').click();
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getPlanetDetails('Edited Planet'))).toBe(null);
+});
