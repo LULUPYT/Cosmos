@@ -5,12 +5,18 @@ test.beforeEach(async ({ page }) => {
     window.__COSMOS_TEST_MODE__ = true;
     localStorage.setItem('cosmos-intro-seen-v1', '1');
   });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
+  await page.waitForLoadState('networkidle');
   const galaxySection = page.locator('.menu-section').filter({ has: page.locator('#galaxy-select') });
   if (await galaxySection.locator('summary').count()) {
-    await galaxySection.locator('summary').click();
+    const isOpen = await galaxySection.evaluate(element => element.open);
+    if (!isOpen) await galaxySection.locator('summary').click();
   }
   await expect(page.locator('#galaxy-select')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!window.COSMOS_GAME), { timeout: 30000 }).toBe(true);
+  expect(pageErrors, pageErrors.join('\\n')).toEqual([]);
 });
 
 test('keeps Creator objects isolated per galaxy and restores linked objects after switching', async ({ page }) => {
