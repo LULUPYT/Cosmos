@@ -18,11 +18,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   const galaxySection = page.locator('.menu-section').filter({ has: page.locator('#galaxy-select') });
-  if (await galaxySection.locator('summary').count()) {
-    const isOpen = await galaxySection.evaluate(element => element.open);
-    if (!isOpen) await galaxySection.locator('summary').click();
+  const worldsSection = page.locator('.menu-section').filter({ has: page.locator('#creator-object-list') });
+  for (const section of [galaxySection, worldsSection]) {
+    if (await section.locator('summary').count()) {
+      const isOpen = await section.evaluate(element => element.open);
+      if (!isOpen) await section.locator('summary').click();
+    }
   }
   await expect(page.locator('#galaxy-select')).toBeVisible();
+  await expect(page.locator('#creator-object-list')).toBeVisible();
   expect(pageErrors, pageErrors.join('\\n')).toEqual([]);
   await expect.poll(() => page.evaluate(() => !!window.COSMOS_GAME), { timeout: 30000 }).toBe(true);
 });
@@ -139,7 +143,7 @@ test('rejects malformed Creator satellite records before galaxy restoration', as
     const validSatellite = {
       owner: base.planets[0].name,
       name: 'Validation Moon',
-      orbitRadius: Math.max(base.planets[0].radius + 1, 2),
+      orbitRadius: Math.max(base.planets[0].radius + 1.05, 2.05),
       size: 0.3,
       speed: 0.01,
       phase: 0,
