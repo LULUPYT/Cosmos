@@ -225,3 +225,39 @@ test('exports a complete, validated backup of the galaxy catalog', async ({ page
   expect(result.duplicateIds).toBe(false);
   expect(result.invalidSnapshot).toBe(false);
 });
+
+test('creates a blank Creator galaxy with an editable seed world and persists new objects', async ({ page }) => {
+  await page.locator('#creator-quick-empty-galaxy').click();
+  await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getActiveGalaxyId())).toBe('galaxy-2');
+  await expect(page.locator('#creator-scene-empty')).toHaveAttribute('aria-pressed', 'true');
+  const initial = await page.evaluate(() => ({
+    world: window.COSMOS_GAME.getPlanetDetails('Новый мир 2'),
+    stars: window.COSMOS_GAME.getCreatedStars().map(star => star.name),
+    preset: window.COSMOS_GAME.getCreatorScenePreset(),
+    galaxyVisible: window.COSMOS_GAME.isGalaxyVisualVisible()
+  }));
+  expect(initial.world?.name).toBe('Новый мир 2');
+  expect(initial.world?.customCreated).toBe(true);
+  expect(initial.stars).toEqual([]);
+  expect(initial.preset).toBe('empty');
+  expect(initial.galaxyVisible).toBe(false);
+  await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    if (!game.createStar({ name: 'Blank Galaxy Star', color: '#ffe0a3', size: 0.8, brightness: 1.2, position: [3, 0, 0] })) throw new Error('Star creation failed');
+    if (!game.createPlanet({ name: 'Blank Galaxy Planet', color: '#76a9d8', radius: 1.5, position: [-5, 0, 2] })) throw new Error('Planet creation failed');
+    game.save();
+  });
+  await page.reload();
+  const restored = await page.evaluate(() => ({
+    active: window.COSMOS_GAME.getActiveGalaxyId(),
+    world: window.COSMOS_GAME.getPlanetDetails('Новый мир 2'),
+    extraWorld: window.COSMOS_GAME.getPlanetDetails('Blank Galaxy Planet'),
+    stars: window.COSMOS_GAME.getCreatedStars().map(star => star.name),
+    preset: window.COSMOS_GAME.getCreatorScenePreset()
+  }));
+  expect(restored.active).toBe('galaxy-2');
+  expect(restored.world?.name).toBe('Новый мир 2');
+  expect(restored.extraWorld?.name).toBe('Blank Galaxy Planet');
+  expect(restored.stars).toContain('Blank Galaxy Star');
+  expect(restored.preset).toBe('empty');
+});
