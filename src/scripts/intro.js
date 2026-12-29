@@ -2,7 +2,7 @@ const root=document.querySelector('#intro');
 const canvas=document.querySelector('#intro-canvas');
 if(root&&canvas){
   let seen=false;
-  try{seen=localStorage.getItem('cosmos-intro-seen-v1')==='1'}catch{}
+  try{seen=localStorage.getItem('cosmos-intro-seen-v2')==='1'}catch{}
   const mobileIntro=matchMedia('(max-width: 900px)').matches;
   const skip=root.querySelector('.intro-skip');
   if(seen&&!mobileIntro)root.remove();
@@ -47,7 +47,7 @@ if(root&&canvas){
           if(b!==undefined)candidates.push({a,b,key:(x+y+dx+dy*.35)+Math.random()*.2});
         }
       }
-      candidates.sort((a,b)=>a.key-b.key);
+      candidates.sort((a,b)=>{const A=nodes[a.a],B=nodes[b.a];return (A.x*.72+A.y*.28)-(B.x*.72+B.y*.28);});
       edges=candidates;
       nodes.forEach((n,i)=>n.order=i);
     }
