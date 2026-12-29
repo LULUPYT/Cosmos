@@ -1093,7 +1093,7 @@ function travelToPlanet(name){
   if(destroyedPlanets.has(name)){toast('Планета уничтожена · восстановите её в разделе «Орудия»');return false}
   if(!unlocked.has(name)&&!allTools){toast('Сначала купите эту планету в магазине');return false}
   Object.entries(planets).forEach(([planetName,planet])=>{planet.group.visible=planetName===name});
-  createdStars.forEach(star=>{star.orb.visible=false;star.glow.visible=false;if(star.light)star.light.visible=false});starClusters.forEach(cluster=>{if(cluster.visual)cluster.visual.visible=false});
+  createdStars.forEach(star=>{star.orb.visible=false;star.glow.visible=false;if(star.light)star.light.visible=false});starClusters.forEach(cluster=>{if(cluster.visual)cluster.visual.visible=false});createdComets.forEach(item=>{item.group.visible=false;if(item.orbitGuide)item.orbitGuide.visible=false});asteroidBelts.forEach(item=>{item.group.visible=false;if(item.orbitGuide)item.orbitGuide.visible=false});constellations.forEach(item=>{if(item.line)item.line.visible=false});systemNetworks.forEach(item=>{if(item.visual)item.visual.visible=false});
   debris.forEach(item=>{item.mesh.visible=false});
   satellites.forEach(item=>{item.pivot.visible=item.owner===name;item.guide.visible=item.owner===name});
   sun.visible=false;sunGlow.visible=false;stars.visible=true;nebula.visible=false;if(galaxyVisual)galaxyVisual.visible=false;orbitGuides.forEach(line=>line.visible=false);tradeRouteLines.forEach(line=>line.visible=false);
@@ -1108,7 +1108,7 @@ function travelToPlanet(name){
 function returnToGalaxyView(){
   removeSurfacePatch();
   Object.values(planets).forEach(planet=>planet.group.visible=true);
-  createdStars.forEach(star=>{star.orb.visible=true;star.glow.visible=true;if(star.light)star.light.visible=true});starClusters.forEach(cluster=>{if(cluster.visual)cluster.visual.visible=true});
+  createdStars.forEach(star=>{star.orb.visible=true;star.glow.visible=true;if(star.light)star.light.visible=true});starClusters.forEach(cluster=>{if(cluster.visual)cluster.visual.visible=true});createdComets.forEach(item=>{item.group.visible=true;if(item.orbitGuide)item.orbitGuide.visible=true});asteroidBelts.forEach(item=>{item.group.visible=true;if(item.orbitGuide)item.orbitGuide.visible=true});constellations.forEach(item=>{if(item.line)item.line.visible=true});systemNetworks.forEach(item=>{if(item.visual)item.visual.visible=true});
   debris.forEach(item=>item.mesh.visible=true);satellites.forEach(item=>{item.pivot.visible=true;item.guide.visible=true});
   sun.visible=true;sunGlow.visible=true;stars.visible=true;nebula.visible=true;if(galaxyVisual)galaxyVisual.visible=true;orbitGuides.forEach(line=>line.visible=true);tradeRouteLines.forEach(line=>line.visible=true);
   planetTravelActive=false;controls.minDistance=5;controls.maxDistance=85;camera.position.set(0,9,24);controls.target.set(0,0,0);controls.update();saveUniverse();toast('Общий вид галактики');
