@@ -1096,7 +1096,7 @@ function travelToPlanet(name){
   createdStars.forEach(star=>{star.orb.visible=false;star.glow.visible=false;if(star.light)star.light.visible=false});starClusters.forEach(cluster=>{if(cluster.visual)cluster.visual.visible=false});
   debris.forEach(item=>{item.mesh.visible=false});
   satellites.forEach(item=>{item.pivot.visible=item.owner===name;item.guide.visible=item.owner===name});
-  sun.visible=false;sunGlow.visible=false;stars.visible=false;nebula.visible=false;if(galaxyVisual)galaxyVisual.visible=false;orbitGuides.forEach(line=>line.visible=false);tradeRouteLines.forEach(line=>line.visible=false);
+  sun.visible=false;sunGlow.visible=false;stars.visible=true;nebula.visible=false;if(galaxyVisual)galaxyVisual.visible=false;orbitGuides.forEach(line=>line.visible=false);tradeRouteLines.forEach(line=>line.visible=false);
   currentPlanet=name;planetTravelActive=true;selectedStarId=null;
   document.querySelector('#star-editor').hidden=true;document.querySelector('#planet-editor').hidden=false;
   setObjectTitle(name,'ПЛАНЕТА');document.querySelector('#world-name').textContent=name.toUpperCase()+' · ПОВЕРХНОСТЬ';
