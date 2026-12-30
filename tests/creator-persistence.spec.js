@@ -234,6 +234,9 @@ test('shows Creator-owned objects in a selectable object browser', async ({ page
   const list = page.locator('#creator-object-list');
   await expect(list.locator('[data-object-name="Browser Star"]')).toBeVisible();
   await expect(list.locator('[data-object-name="Browser Planet"]')).toBeVisible();
+  await expect(list.locator('[data-object-name="Browser Planet"]')).toContainText('РАДИУС 1.6');
+  await expect(list.locator('[data-object-name="Browser Planet"]')).toContainText('млрд');
+  await expect(list.locator('[data-object-name="Browser Star"]')).toContainText('РАЗМЕР 0.7');
   await list.locator('[data-object-name="Browser Star"]').click();
   await expect(page.locator('#star-editor')).toBeVisible();
   await expect(page.locator('#star-name')).toHaveValue('Browser Star');
