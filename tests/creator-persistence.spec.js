@@ -31,6 +31,30 @@ test.beforeEach(async ({ page }) => {
   await expect.poll(() => page.evaluate(() => !!window.COSMOS_GAME), { timeout: 30000 }).toBe(true);
 });
 
+test('creates and restores large Creator planets with billion-scale civilization data', async ({ page }) => {
+  const created = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const name = 'Giant Creator World';
+    if (!game.createPlanet({ name, color: '#7198c8', radius: 11.5, position: [18, 0, -12] })) {
+      throw new Error('Could not create large planet');
+    }
+    return {
+      planet: game.getPlanetDetails(name),
+      civilization: game.getCivilizationSummary(name)
+    };
+  });
+
+  expect(created.planet?.radius).toBe(11.5);
+  expect(created.civilization.population).toBeGreaterThanOrEqual(1_000_000_000);
+  await page.reload();
+  const restored = await page.evaluate(() => ({
+    planet: window.COSMOS_GAME.getPlanetDetails('Giant Creator World'),
+    civilization: window.COSMOS_GAME.getCivilizationSummary('Giant Creator World')
+  }));
+  expect(restored.planet?.radius).toBe(11.5);
+  expect(restored.civilization.population).toBe(created.civilization.population);
+});
+
 test('keeps Creator objects isolated per galaxy and restores linked objects after switching', async ({ page }) => {
   const created = await page.evaluate(() => {
     const game = window.COSMOS_GAME;
