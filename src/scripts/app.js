@@ -591,8 +591,8 @@ function renderCreatorObjectList(){
   list.replaceChildren();
   const customPlanets=Object.values(planets).filter(planet=>planet.customCreated);
   const entries=[
-    ...customPlanets.map(planet=>({kind:'planet',name:planet.name,detail:'ПЛАНЕТА',active:currentPlanet===planet.name,run:()=>selectPlanet(planet.name)})),
-    ...createdStars.map(star=>({kind:'star',name:star.name,detail:'ЗВЕЗДА',active:selectedStarId===star.id,run:()=>selectStar(star.id)}))
+    ...customPlanets.map(planet=>({kind:'planet',name:planet.name,detail:'ПЛАНЕТА · РАДИУС '+planet.radius.toFixed(1)+' · '+formatPopulation(civilizationStateFor(planet.name).population),active:currentPlanet===planet.name,run:()=>selectPlanet(planet.name)})),
+    ...createdStars.map(star=>({kind:'star',name:star.name,detail:'ЗВЕЗДА · РАЗМЕР '+star.size.toFixed(1),active:selectedStarId===star.id,run:()=>selectStar(star.id)}))
   ];
   if(count)count.textContent=String(entries.length).padStart(2,'0');
   if(!entries.length){
