@@ -31,24 +31,36 @@ if(root&&canvas){
       c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';
       c.fillText('COSMOS',off.width/2,off.height/2);
       const data=c.getImageData(0,0,off.width,off.height).data;
-      const step=Math.max(4,Math.round(fontSize/19));
+      const step=Math.max(3,Math.round(fontSize/34));
+      const alpha=(x,y)=>x<0||y<0||x>=off.width||y>=off.height?0:data[(y*off.width+x)*4+3];
       const lookup=new Map();
-      for(let y=0;y<off.height;y+=step)for(let x=0;x<off.width;x+=step){
-        if(data[(y*off.width+x)*4+3]>100){
-          const node={x:w/2-off.width/2+x,y:h/2-off.height/2+y,order:0};
-          const id=nodes.length;nodes.push(node);lookup.set(x+','+y,id);
+      for(let y=1;y<off.height-1;y+=step)for(let x=1;x<off.width-1;x+=step){
+        if(alpha(x,y)>100&&(
+          alpha(x-step,y)<=100||alpha(x+step,y)<=100||
+          alpha(x,y-step)<=100||alpha(x,y+step)<=100
+        )){
+          const id=nodes.length;
+          nodes.push({x:w/2-off.width/2+x,y:h/2-off.height/2+y,order:0});
+          lookup.set(x+','+y,id);
         }
       }
-      const candidates=[];
-      for(let y=0;y<off.height;y+=step)for(let x=0;x<off.width;x+=step){
+      const candidates=[],seen=new Set();
+      for(let y=1;y<off.height-1;y+=step)for(let x=1;x<off.width-1;x+=step){
         const a=lookup.get(x+','+y);if(a===undefined)continue;
         for(const [dx,dy] of [[step,0],[0,step],[step,step],[-step,step]]){
           const b=lookup.get((x+dx)+','+(y+dy));
-          if(b!==undefined)candidates.push({a,b,key:(x+y+dx+dy*.35)+Math.random()*.2});
+          if(b===undefined)continue;
+          const key=a<b?a+':'+b:b+':'+a;
+          if(!seen.has(key)){seen.add(key);candidates.push({a,b})}
         }
       }
-      candidates.sort((a,b)=>{const A=nodes[a.a],B=nodes[b.a];return (A.x*.72+A.y*.28)-(B.x*.72+B.y*.28);});
+      candidates.sort((a,b)=>{
+        const ax=(nodes[a.a].x+nodes[a.b].x)*.5,bx=(nodes[b.a].x+nodes[b.b].x)*.5;
+        const ay=(nodes[a.a].y+nodes[a.b].y)*.5,by=(nodes[b.a].y+nodes[b.b].y)*.5;
+        return ax-bx||ay-by;
+      });
       edges=candidates;
+      nodes.sort((a,b)=>a.x-b.x||a.y-b.y);
       nodes.forEach((n,i)=>n.order=i);
     }
     function drawBackground(now){
@@ -63,7 +75,7 @@ if(root&&canvas){
       }
     }
     function drawLogoNetwork(now,t){
-      const reveal=smooth((t-3.1)/5.8);
+      const reveal=smooth((t-3.2)/7.1);
       const edgeCount=Math.floor(edges.length*reveal);
       if(edgeCount>0){
         ctx.lineCap='round';
@@ -81,8 +93,8 @@ if(root&&canvas){
         ctx.fillStyle='rgba(248,250,255,'+(.62*pulse+.3*reveal)+')';
         ctx.beginPath();ctx.arc(n.x,n.y,.75+pulse*.45,0,Math.PI*2);ctx.fill();
       }
-      if(t>8.3){
-        const glow=smooth((t-8.3)/1.8);
+      if(t>9.2){
+        const glow=smooth((t-9.2)/1.6);
         ctx.save();ctx.globalAlpha=glow*.42;
         ctx.shadowBlur=28;ctx.shadowColor='rgba(205,215,255,.9)';
         ctx.strokeStyle='rgba(226,232,255,.7)';ctx.lineWidth=1.2;
@@ -95,7 +107,7 @@ if(root&&canvas){
       const t=(now-start)/1000;
       drawBackground(now);
       drawLogoNetwork(now,t);
-      if(t>11.2){root.style.opacity=String(Math.max(0,1-(t-11.2)/1.2));if(t>12.4){finish();return}}
+      if(t>11.8){root.style.opacity=String(Math.max(0,1-(t-11.8)/1.2));if(t>13){finish();return}}
       raf=requestAnimationFrame(draw);
     }
     function finish(){
@@ -103,7 +115,7 @@ if(root&&canvas){
       skip?.removeEventListener('click',finish);
       removeEventListener('keydown',onKeydown);
       removeEventListener('resize',resizeAndSeed);
-      try{localStorage.setItem('cosmos-intro-seen-v1','1')}catch{}
+      try{localStorage.setItem('cosmos-intro-seen-v2','1')}catch{}
       root.classList.add('hide');setTimeout(()=>root.remove(),1150);
     }
     function onKeydown(e){if(e.key==='Escape'||e.key===' '){e.preventDefault();finish()}}
@@ -112,7 +124,7 @@ if(root&&canvas){
     addEventListener('keydown',onKeydown);
     addEventListener('resize',resizeAndSeed);
     resizeAndSeed();
-    if(reduce){if(mobileIntro){draw(start+10500);cancelAnimationFrame(raf);setTimeout(finish,1400)}else finish()}
+    if(reduce){if(mobileIntro){draw(start+11500);cancelAnimationFrame(raf);setTimeout(finish,1600)}else finish()}
     else raf=requestAnimationFrame(draw);
   }
 }
