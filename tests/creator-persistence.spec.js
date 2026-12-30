@@ -46,6 +46,7 @@ test('creates and restores large Creator planets with billion-scale civilization
 
   expect(created.planet?.radius).toBe(11.5);
   expect(created.civilization.population).toBeGreaterThanOrEqual(1_000_000_000);
+  await expect(page.locator('#civilization-population')).toContainText('млрд');
   await page.reload();
   const restored = await page.evaluate(() => ({
     planet: window.COSMOS_GAME.getPlanetDetails('Giant Creator World'),
