@@ -207,6 +207,46 @@ test('rejects malformed Creator satellite records before galaxy restoration', as
 });
 
 
+
+test('rejects malformed civilization data in Creator snapshots', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const game = window.COSMOS_GAME;
+    const catalog = JSON.parse(localStorage.getItem('cosmos-galaxies-v1'));
+    const active = catalog.galaxies.find(item => item.id === catalog.activeGalaxyId);
+    const base = structuredClone(active.data);
+    const name = base.planets[0].name;
+    const civilization = {
+      level: 2,
+      contacts: 3,
+      population: 8200000000,
+      settlements: 4,
+      lastUpdated: Date.now(),
+      events: [{ time: Date.now(), text: 'Valid event' }],
+      tradePartners: [],
+      diplomacyPartners: [],
+      cityStyle: 'dome'
+    };
+    const check = state => game.validateSnapshot({
+      ...structuredClone(base),
+      civilizations: { [name]: state }
+    });
+    return {
+      valid: check(civilization),
+      excessivePopulation: check({ ...civilization, population: 99000000001 }),
+      invalidLevel: check({ ...civilization, level: 6 }),
+      excessiveEvents: check({ ...civilization, events: Array.from({ length: 9 }, () => ({ time: Date.now(), text: 'Event' })) }),
+      unknownTradePartner: check({ ...civilization, tradePartners: ['Unknown World'] }),
+      invalidCityStyle: check({ ...civilization, cityStyle: 'script' })
+    };
+  });
+  expect(result.valid).toBe(true);
+  expect(result.excessivePopulation).toBe(false);
+  expect(result.invalidLevel).toBe(false);
+  expect(result.excessiveEvents).toBe(false);
+  expect(result.unknownTradePartner).toBe(false);
+  expect(result.invalidCityStyle).toBe(false);
+});
+
 test('preserves an explicitly selected zero satellite phase', async ({ page }) => {
   const phase = await page.evaluate(() => {
     const game = window.COSMOS_GAME;
