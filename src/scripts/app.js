@@ -40,7 +40,8 @@ function lifeProfileFor(name){
   return {level:'EXTRATERRESTRIAL CIVILIZATION',roster:[['Alien species','Native inhabitants'],['Ancient guardians','Unknown origin'],['Local settlements','Growing planetary communities']],kind:'alien'};
 }
 function civilizationStateFor(name){
-  if(!civilizationStates[name])civilizationStates[name]={level:1,contacts:0,population:lifeProfileFor(name).kind==='human'?1200:240,settlements:2,lastContact:null,lastUpdated:Date.now(),events:[{time:Date.now(),text:'Civilization profile discovered'}]};
+  if(!civilizationStates[name])civilizationStates[name]={level:1,contacts:0,population:1200000000+(Array.from(name).reduce((seed,ch)=>(seed*31+ch.charCodeAt(0))%8800000000,7)),settlements:2,lastContact:null,lastUpdated:Date.now(),events:[{time:Date.now(),text:'Civilization profile discovered'}]};
+  if(!Number.isFinite(civilizationStates[name].population)||civilizationStates[name].population<1000000000)civilizationStates[name].population=1200000000+(Array.from(name).reduce((seed,ch)=>(seed*31+ch.charCodeAt(0))%8800000000,7));
   const state=civilizationStates[name];if(!Array.isArray(state.events))state.events=[];if(!Number.isFinite(state.lastUpdated))state.lastUpdated=Date.now();if(!Number.isFinite(state.technology))state.technology=Math.max(1,Math.min(5,state.level||1));if(!Array.isArray(state.tradePartners))state.tradePartners=[];if(!Array.isArray(state.diplomacyPartners))state.diplomacyPartners=[];if(!Number.isFinite(state.supplies))state.supplies=100;if(!Number.isFinite(state.research))state.research=20;if(!Number.isFinite(state.prosperity))state.prosperity=50;if(!Number.isFinite(state.lastEconomyUpdate))state.lastEconomyUpdate=Date.now();if(!state.cityStyle){let seed=0;for(const ch of name)seed=(seed*31+ch.charCodeAt(0))>>>0;state.cityStyle=['dome','spire','terrace','crystal','temple'][seed%5]}return state;
 }
 function addCivilizationSites(name,planet){
@@ -72,7 +73,7 @@ function rebuildCivilizationSites(name){
 }
 function interactWithCivilization(){
   const state=civilizationStateFor(currentPlanet),profile=lifeProfileFor(currentPlanet),isDeity=profile.kind==='deity';
-  state.contacts++;const previousLevel=state.level;state.level=Math.min(5,state.level+1);state.population=Math.min(999999,state.population+Math.round(350*state.level));state.settlements=Math.min(6,state.settlements+1);state.lastContact=new Date().toISOString();state.lastUpdated=Date.now();state.research=Math.min(999999,state.research+25);const milestone=isDeity?'A pact was formed with the cosmic guardian':state.contacts===1?'First contact strengthened the community':state.level===5&&state.level>previousLevel?'Civilization reached its golden age':'A new settlement joined the network';state.events.unshift({time:Date.now(),text:milestone});state.events=state.events.slice(0,8);
+  state.contacts++;const previousLevel=state.level;state.level=Math.min(5,state.level+1);state.population=Math.min(99000000000,state.population+Math.round(350000*state.level));state.settlements=Math.min(6,state.settlements+1);state.lastContact=new Date().toISOString();state.lastUpdated=Date.now();state.research=Math.min(999999,state.research+25);const milestone=isDeity?'A pact was formed with the cosmic guardian':state.contacts===1?'First contact strengthened the community':state.level===5&&state.level>previousLevel?'Civilization reached its golden age':'A new settlement joined the network';state.events.unshift({time:Date.now(),text:milestone});state.events=state.events.slice(0,8);
   if(state.level>previousLevel){state.technology=Math.min(5,Math.max(state.technology,state.level));state.events.unshift({time:Date.now(),text:'New technology era unlocked · Tier '+state.technology})}
   rebuildCivilizationSites(currentPlanet);updateLifePanel(currentPlanet);saveUniverse();
   const message=isDeity?'A cosmic pact has strengthened the civilization.':'Contact established · the civilization is growing.';
@@ -688,7 +689,7 @@ function selectPlanet(name){
 }
 function updateLifePanel(name){
   const profile=lifeProfileFor(name),state=civilizationStateFor(name),roster=document.querySelector('#life-roster');
-  const now=Date.now(),elapsed=Math.max(0,Math.min(8*60*60*1000,now-state.lastUpdated));if(elapsed>=60000&&state.population<999999){const growth=Math.max(1,Math.floor(state.population*.012*(elapsed/3600000)));if(growth){state.population=Math.min(999999,state.population+growth);state.events.unshift({time:now,text:'Population grew by '+growth.toLocaleString('en-US')+' during your absence'});state.events=state.events.slice(0,8)}}state.lastUpdated=now;
+  const now=Date.now(),elapsed=Math.max(0,Math.min(8*60*60*1000,now-state.lastUpdated));if(elapsed>=60000&&state.population<99000000000){const growth=Math.max(1,Math.floor(state.population*.00012*(elapsed/3600000)));if(growth){state.population=Math.min(99000000000,state.population+growth);state.events.unshift({time:now,text:'Population grew by '+growth.toLocaleString('en-US')+' during your absence'});state.events=state.events.slice(0,8)}}state.lastUpdated=now;
   const economyElapsed=Math.max(0,Math.min(8*60*60*1000,now-state.lastEconomyUpdate));if(economyElapsed>=60000&&state.tradePartners.length){const routeCount=state.tradePartners.length,deliveries=Math.floor(economyElapsed/3600000*routeCount);if(deliveries){const suppliesGained=deliveries*4,researchGained=deliveries*2;state.supplies=Math.min(999999,state.supplies+suppliesGained);state.research=Math.min(999999,state.research+researchGained);state.prosperity=Math.min(100,state.prosperity+Math.min(5,deliveries));state.events.unshift({time:now,text:'Trade network delivered '+suppliesGained+' supplies and '+researchGained+' research'});state.events=state.events.slice(0,8);state.lastEconomyUpdate+=deliveries/routeCount*3600000}}
   document.querySelector('#life-world').textContent=name.toUpperCase();
   document.querySelector('#life-level').textContent=profile.level;
@@ -727,7 +728,7 @@ function createPlanet(opts={}){
   const requestedName=typeof opts.name==='string'?opts.name.trim():'',name=requestedName||'World-'+index;
   if(name.length>24||/[<>\u0000-\u001f\u007f]/.test(name)||Object.keys(planets).some(existing=>existing.toLowerCase()===name.toLowerCase())){toast('Название планеты пустое, слишком длинное или уже занято');return false}
   const radius=opts.radius===undefined?THREE.MathUtils.randFloat(1,3.2):Number(opts.radius);
-  if(!Number.isFinite(radius)||radius<.6||radius>5){toast('Размер планеты должен быть от 0,6 до 5');return false}
+  if(!Number.isFinite(radius)||radius<.6||radius>12){toast('Размер планеты должен быть от 0,6 до 12');return false}
   const position=opts.position===undefined?[THREE.MathUtils.randFloat(-42,42),THREE.MathUtils.randFloat(-18,18),THREE.MathUtils.randFloat(-42,42)]:opts.position;
   if(!Array.isArray(position)||position.length!==3||!position.every(v=>Number.isFinite(v)&&Math.abs(v)<=100)){toast('Координаты должны быть в диапазоне от −100 до 100');return false}
   let color;try{color=new THREE.Color(opts.color||new THREE.Color().setHSL(Math.random(),.58,.52))}catch{toast('Некорректный цвет планеты');return false}
@@ -764,7 +765,7 @@ function applyPlanetEdits(){
   if(name!==currentPlanet&&Object.keys(planets).some(existing=>existing.toLowerCase()===name.toLowerCase())){toast('Это название планеты уже занято');return}
   const radius=Number(document.querySelector('#edit-size').value);
   const coords=['x','y','z'].map(axis=>Number(document.querySelector('#edit-'+axis).value));
-  if(!Number.isFinite(radius)||radius<.6||radius>5||coords.some(v=>!Number.isFinite(v)||Math.abs(v)>100)){toast('Размер должен быть 0,6–5, координаты — от −100 до 100');return}
+  if(!Number.isFinite(radius)||radius<.6||radius>12||coords.some(v=>!Number.isFinite(v)||Math.abs(v)>100)){toast('Размер должен быть 0,6–12, координаты — от −100 до 100');return}
   const color=document.querySelector('#edit-color').value;
   if(!/^#[0-9a-f]{6}$/i.test(color)){toast('Выберите корректный цвет планеты');return}
   const hasRing=document.querySelector('#edit-ring').checked,hasClouds=document.querySelector('#edit-clouds').checked;
