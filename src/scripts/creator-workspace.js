@@ -33,10 +33,8 @@ if(input&&clear&&list&&status){
   const query=normalize(input.value);
   const rows=getRows();
   const ordered=sortRows(rows);
-  ordered.forEach((row,index)=>{
-   const current=rows[index];
-   if(row!==current)list.appendChild(row);
-  });
+  const needsReorder=ordered.some((row,index)=>row!==rows[index]);
+  if(needsReorder)ordered.forEach(row=>list.appendChild(row));
 
   let shown=0;
   ordered.forEach(row=>{
