@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/styles/main.css">
-</head>
+<style>.creator-object-search{display:flex;align-items:center;gap:8px;margin:9px 0 5px;padding:0 10px;min-height:38px;border:1px solid rgba(220,225,245,.13);border-radius:10px;background:rgba(255,255,255,.035);color:#aeb5c9}.creator-object-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f2f3f8;font:inherit;font-size:12px}.creator-object-search input::placeholder{color:#777f93}.creator-object-search button{border:0;background:transparent;color:#cbd0df;font-size:18px;cursor:pointer}.creator-object-filter-status{min-height:16px;margin:2px 2px 5px;color:#9299aa;font-size:10px;letter-spacing:.04em}.creator-object-list [hidden]{display:none!important}</style></head>
 <body>
   <section class="orientation-prompt" id="orientation-prompt" role="dialog" aria-modal="true" aria-labelledby="orientation-title"><div class="orientation-card"><div class="orientation-phone" aria-hidden="true"><span></span></div><div class="orientation-kicker">COSMOS · МОБИЛЬНЫЙ РЕЖИМ</div><h1 id="orientation-title">Поверни телефон</h1><p>Для удобного управления вселенной переверни устройство горизонтально.</p><div class="orientation-hint">АЛЬБОМНАЯ ОРИЕНТАЦИЯ</div></div></section>
   <div id="intro" class="intro" aria-label="Заставка COSMOS"><canvas id="intro-canvas"></canvas><button class="intro-skip" type="button">ПРОПУСТИТЬ · ESC</button></div>
@@ -44,7 +44,7 @@
       <div class="eyebrow">ПЛАНЕТЫ СИСТЕМЫ</div>
       <div class="planet-list" id="planet-list"></div>
       <div class="eyebrow life-section-label">МИРЫ ГАЛАКТИКИ</div>
-      <div class="planet-list galaxy-world-list" id="galaxy-world-list"></div><div class="creator-object-list-head"><span class="eyebrow">МОИ ОБЪЕКТЫ</span><b id="creator-object-count">00</b></div><div class="planet-list creator-object-list" id="creator-object-list"><p class="creator-object-empty">Пока нет собственных объектов.</p></div>
+      <div class="planet-list galaxy-world-list" id="galaxy-world-list"></div><div class="creator-object-list-head"><span class="eyebrow">МОИ ОБЪЕКТЫ</span><b id="creator-object-count">00</b></div><label class="creator-object-search"><span aria-hidden="true">⌕</span><input id="creator-object-search" type="search" maxlength="40" placeholder="Поиск своих объектов…" autocomplete="off" aria-label="Поиск собственных объектов"><button id="creator-object-search-clear" type="button" aria-label="Очистить поиск" hidden>×</button></label><div class="creator-object-filter-status" id="creator-object-filter-status" role="status" aria-live="polite"></div><div class="planet-list creator-object-list" id="creator-object-list"><p class="creator-object-empty">Пока нет собственных объектов.</p></div>
       </div></details>
       <div class="panel-line"></div>
       <details class="menu-section" open><summary><span class="menu-section-icon">✧</span><span><b>Галактика</b><small>Создание и оформление</small></span><i>⌄</i></summary><div class="menu-section-content">
@@ -154,5 +154,5 @@
       }
     }
   </script>
-  <script type="module" src="./src/scripts/intro.js?v=4"></script><script type="module" src="./src/scripts/app.js"></script><script type="module" src="./src/scripts/progression.js"></script><script type="module" src="./src/scripts/observatory.js"></script><script type="module" src="./src/scripts/audio.js"></script>
+  <script type="module" src="./src/scripts/intro.js?v=4"></script><script type="module" src="./src/scripts/app.js"></script><script type="module" src="./src/scripts/progression.js"></script><script type="module" src="./src/scripts/observatory.js"></script><script type="module" src="./src/scripts/creator-workspace.js"></script><script type="module" src="./src/scripts/audio.js"></script>
 </body></html>
