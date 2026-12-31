@@ -589,10 +589,26 @@ function renderCreatorObjectList(){
   const count=document.querySelector('#creator-object-count');
   if(!list)return;
   list.replaceChildren();
+  const focusPoint=(point,name,kind)=>{
+    if(!point)return;
+    const target=point.clone(),offset=camera.position.clone().sub(controls.target);
+    if(offset.lengthSq()<.001)offset.set(0,9,24);
+    offset.normalize().multiplyScalar(24);
+    controls.target.copy(target);camera.position.copy(target).add(offset);controls.update();
+    document.querySelector('#planet-editor').hidden=true;
+    document.querySelector('#star-editor').hidden=true;
+    setObjectTitle(name,kind);document.querySelector('#world-name').textContent='ОБЪЕКТ СОЗДАТЕЛЯ';
+    updateHud();
+  };
   const customPlanets=Object.entries(planets).filter(([,planet])=>planet.customCreated);
   const entries=[
-    ...customPlanets.map(([name,planet])=>({kind:'planet',name,detail:'ПЛАНЕТА · РАДИУС '+planet.radius.toFixed(1)+' · '+formatPopulation(civilizationStateFor(name).population),active:currentPlanet===name,run:()=>selectPlanet(name)})),
-    ...createdStars.map(star=>({kind:'star',name:star.name,detail:'ЗВЕЗДА · РАЗМЕР '+star.size.toFixed(1),active:selectedStarId===star.id,run:()=>selectStar(star.id)}))
+    ...customPlanets.map(([name,planet])=>({kind:'planet',name,detail:'ПЛАНЕТА · РАДИУС '+planet.radius.toFixed(1),active:currentPlanet===name,run:()=>selectPlanet(name)})),
+    ...createdStars.map(star=>({kind:'star',name:star.name,detail:'ЗВЕЗДА · РАЗМЕР '+star.size.toFixed(1),active:selectedStarId===star.id,run:()=>selectStar(star.id)})),
+    ...createdComets.map(item=>({kind:'comet',name:item.name,detail:'КОМЕТА · ОРБИТА '+item.radius.toFixed(1),run:()=>focusPoint(item.group.getWorldPosition(new THREE.Vector3()),item.name,'КОМЕТА')})),
+    ...asteroidBelts.map(item=>({kind:'belt',name:item.name,detail:'ПОЯС · '+item.count+' АСТЕРОИДОВ',run:()=>focusPoint(item.group.getWorldPosition(new THREE.Vector3()),item.name,'ПОЯС АСТЕРОИДОВ')})),
+    ...constellations.map(item=>({kind:'constellation',name:item.name,detail:'СОЗВЕЗДИЕ · '+item.stars.length+' ЗВЁЗД',run:()=>{const points=item.stars.map(starName=>createdStars.find(star=>star.name===starName)?.orb.position).filter(Boolean);if(points.length){const center=points.reduce((sum,p)=>sum.add(p),new THREE.Vector3()).multiplyScalar(1/points.length);focusPoint(center,item.name,'СОЗВЕЗДИЕ')}}})),
+    ...starClusters.map(item=>({kind:'cluster',name:item.name,detail:'СКОПЛЕНИЕ · '+item.stars.length+' ЗВЁЗД',run:()=>focusPoint(new THREE.Vector3(...item.center),item.name,'ЗВЁЗДНОЕ СКОПЛЕНИЕ')})),
+    ...satellites.map((item,index)=>({kind:'satellite',name:item.name+' · '+item.owner,detail:'СПУТНИК · '+item.owner,run:()=>focusPoint(item.mesh.getWorldPosition(new THREE.Vector3()),item.name,'СПУТНИК')}))
   ];
   if(count)count.textContent=String(entries.length).padStart(2,'0');
   if(!entries.length){
@@ -600,7 +616,8 @@ function renderCreatorObjectList(){
   }
   entries.forEach(entry=>{
     const row=document.createElement('button');row.type='button';row.className='planet-row creator-object-row'+(entry.active?' selected':'');row.dataset.objectKind=entry.kind;row.dataset.objectName=entry.name;
-    const dot=document.createElement('i');dot.className='planet-dot '+(entry.kind==='star'?'star':'custom');
+    row.setAttribute('aria-label',entry.name+' — '+entry.detail);
+    const dot=document.createElement('i');dot.className='planet-dot '+(entry.kind==='star'?'star':entry.kind==='planet'?'custom':'');dot.setAttribute('aria-hidden','true');
     const label=document.createElement('span');label.textContent=entry.name;
     const meta=document.createElement('small');meta.textContent=entry.detail;
     row.append(dot,label,meta);row.addEventListener('click',entry.run);list.append(row);
