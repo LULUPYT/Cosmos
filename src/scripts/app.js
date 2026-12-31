@@ -945,6 +945,7 @@ function exportGalaxyBackup(){
 }
 function importGalaxyBackupFile(file){
   if(!file)return;
+  if(!Number.isFinite(file.size)||file.size<=0){toast('Файл пустой или недоступен');return}
   if(file.size>8*1024*1024){toast('Файл слишком большой · максимум 8 МБ');return}
   const reader=new FileReader();
   reader.onload=()=>{
@@ -960,10 +961,16 @@ function importGalaxyBackupFile(file){
 }
 function importUniverseFile(file){
   if(!file)return;
+  // Keep imports bounded before parsing untrusted user-provided JSON.
+  const maxImportBytes=8*1024*1024;
+  if(!Number.isFinite(file.size)||file.size<=0){toast('Файл пустой или недоступен');return}
+  if(file.size>maxImportBytes){toast('Файл слишком большой · максимум 8 МБ');return}
   const reader=new FileReader();
   reader.onload=()=>{
     try{
-      const data=JSON.parse(String(reader.result||''));
+      const raw=String(reader.result||'');
+      if(!raw.trim()||raw.length>maxImportBytes)throw new Error('Invalid import size');
+      const data=JSON.parse(raw);
       if(!validGalaxySnapshot(data))throw new Error('Unsupported or invalid universe');
       // Validate the complete snapshot before touching the current scene, then
       // use the same restoration path as galaxy switching so JSON imports keep
