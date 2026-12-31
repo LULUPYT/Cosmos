@@ -6,7 +6,7 @@ if(input&&clear&&list&&status){
  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('ru').trim();
  const refresh=()=>{
   const query=normalize(input.value);
-  const rows=[...list.children].filter(node=>node.matches('button,[role="button"],.planet-item,.creator-object-item'));
+  const rows=[...list.children].filter(node=>node.matches('button,[role="button"],.planet-row,.planet-item,.creator-object-item'));
   let shown=0;
   rows.forEach(row=>{const match=!query||normalize(row.textContent).includes(query);row.hidden=!match;if(match)shown++});
   clear.hidden=!input.value;
