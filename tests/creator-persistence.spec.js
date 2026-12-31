@@ -356,9 +356,10 @@ test('edits, saves and removes Creator stars and planets through the visible edi
   await page.locator('[data-mode="creator"]').click();
   await page.locator('#creator-scene-empty').click();
   await page.evaluate(() => {
-    if (document.body.classList.contains('mobile-left-collapsed')) {
-      document.getElementById('mobile-menu-toggle')?.click();
-    }
+    document.body.classList.remove('mobile-left-collapsed');
+    const list = document.getElementById('creator-object-list');
+    const section = list?.closest('details.menu-section');
+    if (section) section.open = true;
   });
 
   await page.locator('#custom-star-name').fill('Editor Star');
@@ -390,9 +391,10 @@ test('edits, saves and removes Creator stars and planets through the visible edi
 
   await page.reload();
   await page.evaluate(() => {
-    if (document.body.classList.contains('mobile-left-collapsed')) {
-      document.getElementById('mobile-menu-toggle')?.click();
-    }
+    document.body.classList.remove('mobile-left-collapsed');
+    const list = document.getElementById('creator-object-list');
+    const section = list?.closest('details.menu-section');
+    if (section) section.open = true;
   });
   await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(star => star.name === 'Edited Star'))).toBe(true);
   await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getPlanetDetails('Edited Planet')?.radius)).toBe(2.8);
