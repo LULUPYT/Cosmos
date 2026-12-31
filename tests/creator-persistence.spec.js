@@ -94,7 +94,7 @@ test('keeps Creator objects isolated per galaxy and restores linked objects afte
     return {
       stars: game.getCreatedStars().map(star => star.name),
       planet: game.getPlanetDetails('Persistence World'),
-      constellation: game.getConstellations().find(item => item.name === 'Persistence Constellation'),
+      constellation: game.getConstellations().find(item => item.name === 'Persistence Sky'),
       satellites: game.getSatellites().map(item => item.name)
     };
   });
@@ -122,7 +122,7 @@ test('keeps Creator objects isolated per galaxy and restores linked objects afte
   const homeRestored = await page.evaluate(() => ({
     stars: window.COSMOS_GAME.getCreatedStars().map(star => star.name),
     planet: window.COSMOS_GAME.getPlanetDetails('Persistence World'),
-    constellation: window.COSMOS_GAME.getConstellations().find(item => item.name === 'Persistence Constellation'),
+    constellation: window.COSMOS_GAME.getConstellations().find(item => item.name === 'Persistence Sky'),
     satellites: window.COSMOS_GAME.getSatellites().map(item => item.name)
   }));
   expect(homeRestored.stars).toEqual(created.stars);
@@ -135,7 +135,7 @@ test('keeps Creator objects isolated per galaxy and restores linked objects afte
     activeGalaxy: window.COSMOS_GAME.getActiveGalaxyId(),
     stars: window.COSMOS_GAME.getCreatedStars().map(star => star.name),
     planet: window.COSMOS_GAME.getPlanetDetails('Persistence World'),
-    constellation: window.COSMOS_GAME.getConstellations().find(item => item.name === 'Persistence Constellation'),
+    constellation: window.COSMOS_GAME.getConstellations().find(item => item.name === 'Persistence Sky'),
     satellites: window.COSMOS_GAME.getSatellites().map(item => item.name)
   }));
   expect(afterReload.activeGalaxy).toBe('galaxy-home');
@@ -355,6 +355,11 @@ test('creates a blank Creator galaxy with an editable seed world and persists ne
 test('edits, saves and removes Creator stars and planets through the visible editors', async ({ page }) => {
   await page.locator('[data-mode="creator"]').click();
   await page.locator('#creator-scene-empty').click();
+  await page.evaluate(() => {
+    if (document.body.classList.contains('mobile-left-collapsed')) {
+      document.getElementById('mobile-menu-toggle')?.click();
+    }
+  });
 
   await page.locator('#custom-star-name').fill('Editor Star');
   await page.locator('#custom-star-color').fill('#ffcc88');
@@ -384,6 +389,11 @@ test('edits, saves and removes Creator stars and planets through the visible edi
   await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getPlanetDetails('Edited Planet')?.radius)).toBe(2.8);
 
   await page.reload();
+  await page.evaluate(() => {
+    if (document.body.classList.contains('mobile-left-collapsed')) {
+      document.getElementById('mobile-menu-toggle')?.click();
+    }
+  });
   await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getCreatedStars().some(star => star.name === 'Edited Star'))).toBe(true);
   await expect.poll(() => page.evaluate(() => window.COSMOS_GAME.getPlanetDetails('Edited Planet')?.radius)).toBe(2.8);
 
