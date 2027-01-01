@@ -602,7 +602,7 @@ function renderCreatorObjectList(){
   };
   const customPlanets=Object.entries(planets).filter(([,planet])=>planet.customCreated);
   const entries=[
-    ...customPlanets.map(([name,planet])=>({kind:'planet',name,detail:'ПЛАНЕТА · РАДИУС '+planet.radius.toFixed(1),active:currentPlanet===name,run:()=>selectPlanet(name)})),
+    ...customPlanets.map(([name,planet])=>({kind:'planet',name,detail:'ПЛАНЕТА · РАДИУС '+planet.radius.toFixed(1)+' · НАСЕЛЕНИЕ '+formatPopulation(civilizationStateFor(name).population),active:currentPlanet===name,run:()=>selectPlanet(name)})),
     ...createdStars.map(star=>({kind:'star',name:star.name,detail:'ЗВЕЗДА · РАЗМЕР '+star.size.toFixed(1),active:selectedStarId===star.id,run:()=>selectStar(star.id)})),
     ...createdComets.map(item=>({kind:'comet',name:item.name,detail:'КОМЕТА · ОРБИТА '+item.radius.toFixed(1),run:()=>focusPoint(item.group.getWorldPosition(new THREE.Vector3()),item.name,'КОМЕТА')})),
     ...asteroidBelts.map(item=>({kind:'belt',name:item.name,detail:'ПОЯС · '+item.count+' АСТЕРОИДОВ',run:()=>focusPoint(item.group.getWorldPosition(new THREE.Vector3()),item.name,'ПОЯС АСТЕРОИДОВ')})),
