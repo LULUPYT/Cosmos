@@ -72,6 +72,13 @@ if(input&&clear&&list&&status){
   input.focus();
  });
  sort?.addEventListener('change',refresh);
- new MutationObserver(refresh).observe(list,{childList:true,subtree:true,characterData:true});
+ new MutationObserver(records=>{
+  const rebuilt=records.some(record=>record.type==='childList'&&record.removedNodes.length&&record.addedNodes.length);
+  if(rebuilt&&input.value){
+   input.value='';
+   sort&&(sort.value='default');
+  }
+  refresh();
+ }).observe(list,{childList:true,subtree:true,characterData:true});
  refresh();
 }
